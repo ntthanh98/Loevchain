@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoveChain — Nối Từ Tình Yêu</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.22), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(244, 63, 94, 0.18), transparent 45%),
+        linear-gradient(160deg, #120816 0%, #1f0d24 45%, #160918 100%);
+      color: #fdf2f8;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .glass-strong {
+      background: rgba(30, 12, 34, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(244, 114, 182, 0.28);
+    }
+    .glow-pink { box-shadow: 0 0 28px rgba(236, 72, 153, 0.35); }
+    @keyframes winPop {
+      0% { transform: scale(0.7) translateY(16px); opacity: 0; }
+      60% { transform: scale(1.06) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes crownFloat {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+    @keyframes victoryShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .win-modal-pop { animation: winPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .crown-float { animation: crownFloat 2.2s ease-in-out infinite; }
+    .victory-banner {
+      background: linear-gradient(90deg, rgba(236,72,153,0.3), rgba(244,63,94,0.35), rgba(168,85,247,0.3), rgba(236,72,153,0.3));
+      background-size: 200% 200%;
+      animation: victoryShimmer 3s ease infinite;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, #fbcfe8, #f472b6, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-2xl mx-auto px-4 py-5 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center glow-pink">
+          <i data-lucide="heart" class="w-5 h-5 text-white fill-white"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold gradient-text leading-tight">LoveChain</h1>
+          <p id="modeBadge" class="text-[11px] text-pink-200/70">Đang kiểm tra kết nối 2 máy...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="musicBtn" type="button" class="glass hover:bg-white/10 px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs font-semibold text-pink-100 cursor-pointer">
+          <i id="musicIcon" data-lucide="volume-x" class="w-4 h-4 text-pink-300"></i>
+          <span id="musicLabel" class="hidden sm:inline">Nhạc: Tắt</span>
+        </button>
+        <button id="leaveBtn" type="button" title="Rời trận" class="hidden glass hover:bg-rose-500/20 p-2 rounded-xl text-pink-200 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- LOBBY -->
+    <main id="lobbyView" class="flex-1 flex items-center justify-center">
+      <div class="w-full glass-strong rounded-3xl p-6 shadow-2xl">
+        <div class="text-center mb-5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-400/25 text-pink-200 text-xs font-medium mb-2.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            2 chế độ ghép đôi • Không cần tạo phòng
+          </div>
+          <h2 class="text-2xl font-extrabold text-white mb-1">Sẵn sàng ghép đôi?</h2>
+          <p class="text-xs text-pink-100/70">Ván 1 random người đi trước • Ván sau người thắng đi trước</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="nicknameInput" class="block text-xs font-semibold text-pink-200/80 mb-1.5">Tên / biệt danh của bạn</label>
+            <input id="nicknameInput" type="text" maxlength="24" placeholder="Ví dụ: Anh, Em, Bé Mèo..."
+              class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder-pink-200/40 text-sm focus:outline-none focus:border-pink-400" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-pink-200/80 mb-1.5">Mức độ thưởng / phạt</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-vibe="sweet" class="vibe-btn px-2 py-2.5 rounded-xl border text-xs font-semibold bg-white/5 border-white/10 text-pink-100 cursor-pointer">Ngọt ngào</button>
+              <button type="button" data-vibe="spicy" class="vibe-btn px-2 py-2.5 rounded-xl border text-xs font-semibold bg-pink-500/30 border-pink-400 text-white cursor-pointer">Tình tứ 18+</button>
+              <button type="button" data-vibe="bold" class="vibe-btn px-2 py-2.5 rounded-xl border text-xs font-semibold bg-white/5 border-white/10 text-pink-100 cursor-pointer">Táo bạo</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-xs font-semibold text-pink-100">Giới hạn mỗi lượt</span>
+            <select id="turnSecSelect" class="bg-[#231028] border border-pink-400/30 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-pink-100">
+              <option value="20">20 giây</option>
+              <option value="30" selected>30 giây</option>
+              <option value="45">45 giây</option>
+              <option value="0">Không giới hạn</option>
+            </select>
+          </div>
+
+          <div id="lobbyFeedback" class="hidden text-xs px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-100"></div>
+
+          <!-- 2 nút ghép đôi -->
+          <div class="space-y-2.5 pt-1">
+            <button id="randomMatchBtn" type="button"
+              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 hover:brightness-110 text-white font-bold text-sm glow-pink flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="shuffle" class="w-4 h-4"></i>
+              Ghép đôi ngẫu nhiên
+            </button>
+
+            <button id="toggleSecretBtn" type="button"
+              class="w-full py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-pink-300/30 text-pink-50 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="key-round" class="w-4 h-4 text-pink-300"></i>
+              Ghép riêng với người yêu (Từ khóa bí mật)
+            </button>
+
+            <div id="secretBox" class="hidden p-3.5 rounded-2xl bg-purple-500/15 border border-purple-300/30 space-y-2">
+              <p class="text-[11px] text-purple-100/85">Hai bạn chỉ cần nhập giống nhau 1 từ khóa (vd: <b>1402</b> hoặc <b>meobeo</b>) rồi bấm <b>Ghép ngay</b>.</p>
+              <div class="flex gap-2">
+                <input id="secretInput" type="text" placeholder="Nhập từ khóa bí mật..."
+                  class="flex-1 px-3 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-purple-200/40 text-sm focus:outline-none focus:border-purple-300" />
+                <button id="secretMatchBtn" type="button" class="px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs whitespace-nowrap cursor-pointer">
+                  Ghép ngay
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p id="setupTip" class="hidden text-[11px] text-amber-200/85 text-center pt-1 leading-relaxed"></p>
+        </div>
+      </div>
+    </main>
+
+    <!-- WAITING -->
+    <main id="waitingView" class="hidden flex-1 flex items-center justify-center">
+      <div class="w-full max-w-md glass-strong rounded-3xl p-8 text-center shadow-2xl">
+        <div class="w-16 h-16 mx-auto rounded-full bg-pink-500/20 border border-pink-400/40 flex items-center justify-center mb-4 animate-pulse">
+          <i data-lucide="loader-2" class="w-8 h-8 text-pink-300 animate-spin"></i>
+        </div>
+        <h2 id="waitTitle" class="text-xl font-extrabold text-white mb-2">Đang tìm nửa kia...</h2>
+        <p id="waitDesc" class="text-xs text-pink-100/75 mb-6"></p>
+        <button id="cancelWaitBtn" type="button" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-pink-100 cursor-pointer">
+          Hủy chờ
+        </button>
+      </div>
+    </main>
+
+    <!-- GAME -->
+    <main id="gameView" class="hidden flex-1 flex flex-col gap-3.5">
+      <div class="grid grid-cols-3 gap-2 items-center">
+        <div id="p1Card" class="glass rounded-2xl p-3">
+          <div class="flex items-center justify-between gap-1">
+            <span id="p1Name" class="text-xs font-bold truncate">P1</span>
+            <span id="p1TurnBadge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-pink-500 text-white">Lượt</span>
+          </div>
+          <div class="text-xl font-extrabold mt-0.5"><span id="p1Score">0</span> <span class="text-[10px] font-normal text-pink-200/60">thắng</span></div>
+        </div>
+
+        <div class="glass rounded-2xl p-3 text-center">
+          <div class="text-[10px] font-semibold uppercase text-pink-300">Ván <span id="roundNum">1</span></div>
+          <div id="turnTimer" class="text-xl font-extrabold tabular-nums">30s</div>
+        </div>
+
+        <div id="p2Card" class="glass rounded-2xl p-3">
+          <div class="flex items-center justify-between gap-1">
+            <span id="p2Name" class="text-xs font-bold truncate">P2</span>
+            <span id="p2TurnBadge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white">Lượt</span>
+          </div>
+          <div class="text-xl font-extrabold mt-0.5"><span id="p2Score">0</span> <span class="text-[10px] font-normal text-pink-200/60">thắng</span></div>
+        </div>
+      </div>
+
+      <div class="glass-strong rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div id="turnStatus" class="text-xs font-semibold text-pink-300 mb-0.5">Đang chờ...</div>
+          <div class="text-sm text-pink-100">
+            Từ bắt đầu bằng tiếng:
+            <span id="reqSyllable" class="ml-1 px-2.5 py-0.5 rounded-lg bg-pink-500/30 border border-pink-400/50 text-white font-extrabold uppercase">--</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="hintBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-40">
+            <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-300"></i>
+            Gợi ý
+          </button>
+          <button id="giveUpBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-xs font-semibold text-rose-200 flex items-center gap-1 cursor-pointer">
+            <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+            Chịu thua
+          </button>
+        </div>
+      </div>
+
+      <div id="chainBox" class="glass rounded-3xl p-4 flex-1 min-h-[240px] max-h-[380px] overflow-y-auto space-y-2.5"></div>
+
+      <form id="wordForm" class="glass-strong rounded-2xl p-3 space-y-2">
+        <div class="flex gap-2">
+          <input id="wordInput" type="text" autocomplete="off" placeholder="Nhập cụm từ 2 tiếng trở lên..."
+            class="flex-1 px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder-pink-200/40 text-sm focus:outline-none focus:border-pink-400 disabled:opacity-50" />
+          <button id="sendBtn" type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+            Gửi <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="gameFeedback" class="hidden text-xs px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+          <span id="gameFeedbackText"></span>
+          <button id="overrideBtn" type="button" class="hidden underline font-semibold whitespace-nowrap cursor-pointer">Chấp nhận từ này</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- RESULT MODAL -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-lg glass-strong rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto win-modal-pop border border-pink-400/40">
+      <div class="victory-banner rounded-2xl border border-pink-300/35 px-4 py-4 text-center mb-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold uppercase tracking-widest mb-2">
+          Chiến thắng
+        </div>
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 via-pink-500 to-rose-600 flex items-center justify-center mb-2.5 glow-pink crown-float">
+          <i data-lucide="crown" class="w-8 h-8 text-white"></i>
+        </div>
+        <h3 class="text-2xl font-extrabold text-white"><span id="winnerName"></span> thắng ván <span id="endedRound">1</span>!</h3>
+        <p id="winReason" class="text-xs text-pink-100/80 mt-1"></p>
+      </div>
+
+      <div class="rounded-2xl bg-pink-500/15 border border-pink-400/30 p-4 mb-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold uppercase text-pink-300 flex items-center gap-1">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i> Phần thưởng cảm xúc
+          </span>
+          <button id="rerollRewardBtn" type="button" class="text-[11px] underline text-pink-200 cursor-pointer">Đổi thưởng</button>
+        </div>
+        <p id="rewardText" class="text-sm text-white leading-relaxed"></p>
+      </div>
+
+      <div class="rounded-2xl bg-purple-500/15 border border-purple-400/30 p-4 mb-4">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-bold uppercase text-purple-200 flex items-center gap-1">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Hình phạt cho <span id="loserName"></span>
+          </span>
+          <button id="rerollPenaltyBtn" type="button" class="text-[11px] underline text-purple-200 cursor-pointer whitespace-nowrap">Quay lại tỷ lệ</button>
+        </div>
+        <div id="penaltyOddsBadge" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-400/20 border border-purple-300/30 text-purple-100 mb-2.5">
+          Tỷ lệ: 50% AI chọn • 30% Nhảy 2p • 20% Theo yêu cầu
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+          <button type="button" data-pmode="ai" class="pmode-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer">AI chọn (50%)</button>
+          <button type="button" data-pmode="dance" class="pmode-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer">Nhảy 2p (30%)</button>
+          <button type="button" data-pmode="dare" class="pmode-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer">Yêu cầu (20%)</button>
+        </div>
+        <p id="penaltyText" class="text-sm text-purple-50 leading-relaxed"></p>
+        <!-- Đồng hồ đếm ngược cho MỌI hình phạt -->
+        <div id="danceBox" class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <div id="penaltyTimerLabel" class="text-[11px] text-purple-200/80">Đồng hồ thực hiện hình phạt</div>
+            <div id="danceClock" class="text-2xl font-extrabold text-white tabular-nums">01:00</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="penaltyAddBtn" type="button" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-purple-100 text-xs font-semibold cursor-pointer">+30s</button>
+            <button id="danceStartBtn" type="button" class="px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold cursor-pointer">Bắt đầu</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="nextRoundBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 text-white font-bold text-sm glow-pink cursor-pointer">
+        Chơi ván tiếp theo (<span id="nextStarterName"></span> đi trước)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // >>> DÁN 2 MÃ SUPABASE CỦA BẠN VÀO ĐÂY ĐỂ CHƠI ONLINE 2 ĐIỆN THOẠI <<<
+    // (Lấy tại: Supabase -> Project Settings -> API)
+    // =========================================================================
+    const SUPABASE_URL = "https://qerwxzxctnbdstxgcpkh.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_y52OOPARjIMzPmvALb5XFg_dk8K3kg5";
+    // =========================================================================
+
+    const IS_ONLINE =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("DAN_URL") &&
+      SUPABASE_ANON_KEY.length > 20;
+
+    const sb = IS_ONLINE && window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // --- Kho từ mẫu & phần thưởng / hình phạt ---
+    const STARTERS = [
+      "tình yêu", "nụ hôn", "hạnh phúc", "ngọt ngào", "ấm áp",
+      "rung động", "thương nhớ", "yêu thương", "gắn bó", "đắm say", "lãng mạn", "trái tim"
+    ];
+    const DICT = new Set([
+      "tình yêu","yêu thương","thương nhớ","nhớ nhung","nhung lụa","lụa là","an ủi",
+      "yêu đời","đời người","người yêu","yêu dấu","dấu ấn","ấn tượng","nụ hôn","hôn môi",
+      "môi hồng","hồng hào","hào quang","môi mềm","mềm mại","hạnh phúc","kỷ niệm","ngọt ngào",
+      "ấm áp","áp sát","nắm tay","tay trong","trong sáng","rung động","động lòng","lòng tin",
+      "tin tưởng","ước mơ","mơ màng","đắm say","say mê","mê mẩn","say đắm","lãng mạn",
+      "trái tim","tim đập","tan chảy","tình cảm","cảm xúc","xúc động","bên nhau","tâm sự",
+      "sự thật","thật thà","hoa hồng","tâm trí","trí nhớ","gắn bó","bó hoa","ánh mắt",
+      "mắt cười","cười duyên","duyên dáng","đẹp đôi","đôi lứa","đôi môi","bờ vai","hơi thở",
+      "vuốt ve","riêng tư","ôm chặt","ôm ấp","gần gũi","thân mật","mật ngọt","quyến rũ",
+      "hẹn hò","cảm giác","quan tâm","ôm hôn","hôn nhẹ","nhẹ nhàng","dịu dàng","em yêu",
+      "anh yêu","yêu em","yêu anh","nhớ em","nhớ anh","đêm nay","bình yên","yên bình",
+      "chạm nhẹ","tình tứ","tình bạn","bạn đời","nồng nàn","cháy bỏng","cưng chiều",
+      "chiều chuộng","mộng mơ","bối rối","ngại ngùng","e ấp","thẹn thùng","đỏ mặt","má hồng",
+      "hôn má","đồng điệu","mặn nồng","nồng cháy","con tim","thân thương","thiết tha",
+      "dịu êm","êm ái","ái ân","mãi mãi","chung thủy","thủy chung","tình đầu","lời hứa",
+      "hứa hẹn","ngọn lửa","nước hoa","tình cờ","thì thầm","thầm yêu","ngủ ngon","sưởi ấm",
+      "ấm lòng","đồng hành","bày tỏ","tỏ tình","nhắn tin","tin nhắn","mùa xuân","cà phê","du lịch"
+    ]);
+    const BY_FIRST = {};
+    DICT.forEach(w => {
+      const f = w.split(" ")[0];
+      if (!BY_FIRST[f]) BY_FIRST[f] = [];
+      BY_FIRST[f].push(w);
+    });
+
+    const REWARDS = {
+      sweet: [
+        "Một cái ôm thật chặt từ phía sau trong 30 giây và thì thầm lý do bạn thích người ấy.",
+        "Hôn nhẹ lên trán và má đối phương, khen 3 điều bạn thấy ấm áp nhất ở người ấy.",
+        "Nhìn thẳng vào mắt nhau không chớp trong 45 giây; ai cười trước sẽ hôn má người kia.",
+        "Đổi cách xưng hô sang thật ngọt ngào suốt ván tiếp theo (bé yêu / chồng yêu)."
+      ],
+      spicy: [
+        "Một nụ hôn chậm kiểu Pháp trong 15 giây, không dùng tay để tăng cảm giác.",
+        "Thì thầm sát tai người ấy một câu tán tỉnh hoặc điều bạn muốn làm tối nay.",
+        "Người thắng chọn 1 vị trí (cổ, xương quai xanh, tai, mu bàn tay) để hôn chậm 10 giây.",
+        "Massage vai và cổ cho người thắng trong 2 phút với ánh đèn dịu nhẹ.",
+        "Người thua bịt mắt 30 giây để người thắng chạm nhẹ bằng môi hoặc ngón tay đoán vị trí."
+      ],
+      bold: [
+        "Một nụ hôn sâu 30 giây sát cổ hoặc tai kèm hơi thở chậm để trêu chọc đối phương.",
+        "Người thắng nhận 1 đặc quyền riêng tư tối nay (trong giới hạn cả hai thoải mái).",
+        "Ngồi sát bên nhau trong 1 phút, giữ ánh mắt thật gần không rời.",
+        "Dùng môi lần theo đường từ mu bàn tay lên đến vai đối phương thật chậm."
+      ]
+    };
+
+    const PENALTIES = {
+      sweet: [
+        "Gửi voice hoặc nói trực tiếp 'Nhớ người ấy lắm' bằng giọng dễ thương nhất.",
+        "Tạo dáng trái tim lầy lội để đối phương chụp làm kỷ niệm.",
+        "Hát 1 đoạn điệp khúc bài hát tình yêu mà bạn nhớ nhất."
+      ],
+      spicy: [
+        "Nhìn sâu vào mắt đối phương và nói 3 câu thả thính 'nguy hiểm' liên tiếp.",
+        "Để người thắng trêu nhẹ bên hông hoặc cổ trong 20 giây không được chạy.",
+        "Cởi bỏ 1 phụ kiện bất kỳ (đồng hồ, dây buộc tóc, áo khoác...) thật chậm.",
+        "Nhảy 1 điệu chậm gợi cảm trong 2 phút trước mặt người thắng."
+      ],
+      bold: [
+        "Hôn nhẹ lên 3 vị trí do người thắng chỉ định (mặt/cổ/tay).",
+        "Nhảy theo nhạc quyến rũ trong 2 phút, mắt không rời đối phương.",
+        "Nói thật 1 bí mật thầm kín về gu riêng tư của bạn khi ở bên nhau."
+      ]
+    };
+
+    const el = (id) => document.getElementById(id);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const norm = (s) => s.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,!?;:"'()]/g, "");
+    const mmss = (sec) => {
+      const s = Math.max(0, sec);
+      return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+    };
+
+    const PENALTY_DURATION = { ai: 60, dance: 120, dare: 90 };
+    const PENALTY_LABELS = {
+      ai: "AI chọn (50%)",
+      dance: "Nhảy 2 phút (30%)",
+      dare: "Theo yêu cầu (20%)"
+    };
+
+    // Tỷ lệ quay ra 1 loại hình phạt khi thua: 50% AI chọn, 30% Nhảy 2p, 20% Theo yêu cầu
+    function rollWeightedPenaltyMode() {
+      const r = Math.random();
+      if (r < 0.50) return "ai";
+      if (r < 0.80) return "dance";
+      return "dare";
+    }
+
+    function buildPenaltyText(mode, vibe, wName, lName) {
+      if (mode === "ai") return pick(PENALTIES[vibe] || PENALTIES.spicy);
+      if (mode === "dance") return `${lName} nhảy liên tục trong 2 phút theo nhạc do ${wName} chọn!`;
+      return `${lName} thực hiện 1 yêu cầu tùy ý của ${wName} (vui vẻ, tôn trọng nhau).`;
+    }
+
+    function playVictoryEffects() {
+      // Âm thanh chiến thắng (hợp âm C-E-G-C vui tươi)
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!musicCtx) musicCtx = new AC();
+        if (musicCtx.state === "suspended") musicCtx.resume();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const o = musicCtx.createOscillator(), g = musicCtx.createGain();
+          const t = musicCtx.currentTime + i * 0.11;
+          o.type = "triangle";
+          o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+          o.connect(g); g.connect(musicCtx.destination);
+          o.start(t); o.stop(t + 0.52);
+        });
+      } catch {}
+
+      // Bắn pháo giấy nhiều đợt
+      if (typeof confetti === "function") {
+        const colors = ["#f472b6", "#fb7185", "#c084fc", "#fde68a", "#ffffff"];
+        confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 }, colors });
+        setTimeout(() => {
+          confetti({ particleCount: 45, angle: 60, spread: 55, origin: { x: 0, y: 0.65 }, colors });
+          confetti({ particleCount: 45, angle: 120, spread: 55, origin: { x: 1, y: 0.65 }, colors });
+        }, 250);
+        setTimeout(() => {
+          confetti({ particleCount: 55, spread: 90, origin: { y: 0.45 }, colors });
+        }, 550);
+      }
+    }
+
+    function getPlayerId() {
+      try {
+        let id = localStorage.getItem("ntty_pid");
+        if (!id) { id = "p_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ntty_pid", id); }
+        return id;
+      } catch { return "p_" + Math.random().toString(36).slice(2, 10); }
+    }
+
+    const playerId = getPlayerId();
+    let selectedVibe = "spicy";
+    let myNickname = "";
+    let match = null;
+    let pollTimer = null;
+    let realtimeCh = null;
+    let pendingWord = null;
+    let lastShownRoundEnd = 0;
+    let timeoutKey = "";
+    let musicCtx = null;
+    let musicInt = null;
+    let musicOn = false;
+
+    // --- Init badge ---
+    if (IS_ONLINE) {
+      el("modeBadge").textContent = "Đã kết nối Online 2 máy (Supabase)";
+    } else {
+      el("modeBadge").textContent = "Chế độ chơi thử (chưa dán mã Supabase)";
+      el("setupTip").classList.remove("hidden");
+      el("setupTip").innerHTML = "Chưa dán <b>SUPABASE_URL</b> & <b>SUPABASE_ANON_KEY</b> ở cuối file nên bấm nút ghép đôi sẽ mở chế độ chơi thử 2 người trên 1 máy để bạn test giao diện.";
+    }
+
+    // --- Gentle Music ---
+    function toggleMusic() {
+      if (musicOn) {
+        musicOn = false;
+        clearInterval(musicInt); musicInt = null;
+        el("musicIcon").setAttribute("data-lucide", "volume-x");
+        el("musicLabel").textContent = "Nhạc: Tắt";
+        lucide.createIcons();
+        return;
+      }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!musicCtx) musicCtx = new AC();
+        if (musicCtx.state === "suspended") musicCtx.resume();
+        const chords = [
+          [261.63, 329.63, 392.0, 493.88],
+          [220.0, 261.63, 329.63, 392.0],
+          [174.61, 220.0, 261.63, 329.63],
+          [196.0, 246.94, 293.66, 392.0]
+        ];
+        let step = 0;
+        const play = (f, d, dur, v) => {
+          if (!musicOn || !musicCtx) return;
+          const o = musicCtx.createOscillator(), g = musicCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, musicCtx.currentTime + d);
+          g.gain.setValueAtTime(0.0001, musicCtx.currentTime + d);
+          g.gain.exponentialRampToValueAtTime(v, musicCtx.currentTime + d + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, musicCtx.currentTime + d + dur);
+          o.connect(g); g.connect(musicCtx.destination);
+          o.start(musicCtx.currentTime + d); o.stop(musicCtx.currentTime + d + dur + 0.05);
+        };
+        const loop = () => {
+          const c = chords[step++ % chords.length];
+          c.forEach((f, i) => play(f, i * 0.42, 2.2, 0.024));
+        };
+        musicOn = true;
+        el("musicIcon").setAttribute("data-lucide", "volume-2");
+        el("musicLabel").textContent = "Nhạc: Bật";
+        lucide.createIcons();
+        loop();
+        musicInt = setInterval(loop, 3400);
+      } catch {}
+    }
+
+    function showLobbyError(msg) {
+      el("lobbyFeedback").textContent = msg;
+      el("lobbyFeedback").classList.remove("hidden");
+    }
+
+    function setScreen(name) {
+      el("lobbyView").classList.toggle("hidden", name !== "lobby");
+      el("waitingView").classList.toggle("hidden", name !== "waiting");
+      el("gameView").classList.toggle("hidden", name !== "game");
+      el("leaveBtn").classList.toggle("hidden", name !== "game");
+      if (name !== "game") el("resultModal").classList.add("hidden");
+    }
+
+    // --- Matchmaking (Random + Secret Keyword) ---
+    async function joinMatchmaking(mode) {
+      el("lobbyFeedback").classList.add("hidden");
+      myNickname = el("nicknameInput").value.trim() || "Ẩn danh";
+      const secretRaw = norm(el("secretInput").value).replace(/\s+/g, "-");
+      const turnSec = Number(el("turnSecSelect").value);
+
+      if (mode === "secret" && !secretRaw) {
+        showLobbyError("Bạn chưa nhập từ khóa bí mật chung của hai bạn!");
+        return;
+      }
+
+      // Fallback demo mode if Supabase keys aren't filled yet
+      if (!IS_ONLINE) {
+        const starter = pick(STARTERS);
+        const last = starter.split(" ").pop();
+        match = {
+          id: "demo",
+          localDemo: true,
+          vibe: selectedVibe,
+          mode,
+          status: "playing",
+          round: 1,
+          turn_seconds: turnSec,
+          p1_id: playerId,
+          p1_name: myNickname,
+          p2_id: "demo_partner",
+          p2_name: "Người yêu (Thử)",
+          p1_score: 0,
+          p2_score: 0,
+          current_turn_id: Math.random() < 0.5 ? playerId : "demo_partner",
+          last_winner_id: null,
+          win_reason: "",
+          required_syllable: last,
+          used_words: [starter],
+          chain: [{ sender: "ai", name: "AI", word: starter }],
+          turn_ends_at: turnSec > 0 ? new Date(Date.now() + turnSec * 1000).toISOString() : null,
+          reward_text: "",
+          penalty_mode: "ai",
+          penalty_text: "",
+          dance_ends_at: null
+        };
+        setScreen("game");
+        renderMatch();
+        return;
+      }
+
+      // Online Supabase matchmaking
+      try {
+        await sb.from("match_queue").delete().eq("player_id", playerId);
+        let q = sb.from("match_queue").select("*").eq("mode", mode).neq("player_id", playerId).order("created_at", { ascending: true }).limit(1);
+        q = mode === "secret" ? q.eq("secret_key", secretRaw) : q.eq("vibe", selectedVibe);
+        const { data: waiting } = await q.maybeSingle();
+
+        if (waiting) {
+          const { data: del } = await sb.from("match_queue").delete().eq("id", waiting.id).select();
+          if (del && del.length > 0) {
+            const starter = pick(STARTERS);
+            const firstId = Math.random() < 0.5 ? waiting.player_id : playerId;
+            const effSec = Math.max(waiting.turn_seconds ?? 30, turnSec);
+            const { data: created, error } = await sb.from("matches").insert({
+              vibe: mode === "secret" ? selectedVibe : waiting.vibe,
+              mode,
+              status: "playing",
+              round: 1,
+              turn_seconds: effSec,
+              p1_id: waiting.player_id,
+              p1_name: waiting.nickname,
+              p2_id: playerId,
+              p2_name: myNickname,
+              p1_score: 0,
+              p2_score: 0,
+              current_turn_id: firstId,
+              required_syllable: starter.split(" ").pop(),
+              used_words: [starter],
+              chain: [{ sender: "ai", name: "AI", word: starter }],
+              turn_ends_at: effSec > 0 ? new Date(Date.now() + effSec * 1000).toISOString() : null
+            }).select().single();
+            if (error) throw error;
+            enterOnlineMatch(created);
+            return;
+          }
+        }
+
+        // Wait in queue
+        const { error: qErr } = await sb.from("match_queue").insert({
+          player_id: playerId,
+          nickname: myNickname,
+          vibe: selectedVibe,
+          mode,
+          secret_key: mode === "secret" ? secretRaw : null,
+          turn_seconds: turnSec
+        });
+        if (qErr) throw qErr;
+
+        el("waitTitle").textContent = mode === "secret" ? "Đang chờ người yêu..." : "Đang tìm nửa kia online...";
+        el("waitDesc").textContent = mode === "secret"
+          ? `Bảo người ấy nhập đúng từ khóa "${el("secretInput").value}" rồi bấm Ghép ngay.`
+          : "Đang chờ người chơi cùng gu bấm Ghép đôi ngẫu nhiên.";
+        setScreen("waiting");
+
+        clearInterval(pollTimer);
+        pollTimer = setInterval(async () => {
+          const { data: found } = await sb
+            .from("matches")
+            .select("*")
+            .in("status", ["playing", "round_end"])
+            .or(`p1_id.eq.${playerId},p2_id.eq.${playerId}`)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (found) {
+            clearInterval(pollTimer);
+            enterOnlineMatch(found);
+          }
+        }, 1800);
+      } catch (err) {
+        showLobbyError("Lỗi kết nối Supabase: " + (err.message || "Kiểm tra lại SQL & quyền bảng."));
+      }
+    }
+
+    function enterOnlineMatch(m) {
+      match = m;
+      setScreen("game");
+      renderMatch();
+      if (realtimeCh) sb.removeChannel(realtimeCh);
+      realtimeCh = sb.channel("m_" + m.id)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "matches", filter: `id=eq.${m.id}` }, (payload) => {
+          match = payload.new;
+          if (match.status === "closed") {
+            match = null;
+            setScreen("lobby");
+            showLobbyError("Đối phương đã rời trận.");
+            return;
+          }
+          renderMatch();
+        })
+        .subscribe();
+    }
+
+    async function persistMatch(patch) {
+      match = { ...match, ...patch };
+      renderMatch();
+      if (!match.localDemo && sb) {
+        await sb.from("matches").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", match.id);
+      }
+    }
+
+    // --- Render ---
+    function renderMatch() {
+      if (!match) return;
+      el("p1Name").textContent = match.p1_name + (match.p1_id === playerId ? " (Bạn)" : "");
+      el("p2Name").textContent = match.p2_name + (match.p2_id === playerId ? " (Bạn)" : "");
+      el("p1Score").textContent = match.p1_score;
+      el("p2Score").textContent = match.p2_score;
+      el("roundNum").textContent = match.round;
+      el("reqSyllable").textContent = match.required_syllable.toUpperCase();
+
+      const p1Turn = match.current_turn_id === match.p1_id;
+      el("p1Card").classList.toggle("ring-2", p1Turn);
+      el("p1Card").classList.toggle("ring-pink-400", p1Turn);
+      el("p1TurnBadge").classList.toggle("hidden", !p1Turn);
+      el("p2Card").classList.toggle("ring-2", !p1Turn);
+      el("p2Card").classList.toggle("ring-rose-400", !p1Turn);
+      el("p2TurnBadge").classList.toggle("hidden", p1Turn);
+
+      const canType = match.status === "playing" && (match.localDemo || match.current_turn_id === playerId);
+      el("wordInput").disabled = !canType;
+      el("sendBtn").disabled = !canType;
+      el("hintBtn").disabled = !canType;
+
+      const turnOwner = p1Turn ? match.p1_name : match.p2_name;
+      el("turnStatus").textContent = match.localDemo
+        ? `Lượt của ${turnOwner} (chế độ thử)`
+        : match.current_turn_id === playerId ? "Đến lượt BẠN rồi!" : `Đang chờ ${turnOwner} nối từ...`;
+
+      const box = el("chainBox");
+      box.innerHTML = "";
+      (match.chain || []).forEach(item => {
+        const d = document.createElement("div");
+        d.className = "flex " + (item.sender === "ai" ? "justify-center" : item.sender === "p1" ? "justify-start" : "justify-end");
+        if (item.sender === "ai") {
+          d.innerHTML = `<div class="px-4 py-2 rounded-2xl bg-pink-500/20 border border-pink-400/35 text-center"><div class="text-[10px] font-bold text-pink-300 uppercase">AI mở màn</div><div class="text-base font-extrabold text-white capitalize">${item.word}</div></div>`;
+        } else {
+          d.innerHTML = `<div class="max-w-[82%] px-3.5 py-2 rounded-2xl border ${item.sender === "p1" ? "bg-pink-500/20 border-pink-400/30" : "bg-rose-500/20 border-rose-400/30"}"><div class="text-[10px] text-pink-200/80 mb-0.5">${item.name}</div><div class="text-sm font-bold text-white">${item.word}</div></div>`;
+        }
+        box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+
+      if (match.status === "round_end") {
+        const winP1 = match.last_winner_id === match.p1_id;
+        el("winnerName").textContent = winP1 ? match.p1_name : match.p2_name;
+        el("loserName").textContent = winP1 ? match.p2_name : match.p1_name;
+        el("nextStarterName").textContent = winP1 ? match.p1_name : match.p2_name;
+        el("endedRound").textContent = match.round;
+        el("winReason").textContent = match.win_reason || "";
+        el("rewardText").textContent = match.reward_text || "";
+        el("penaltyText").textContent = match.penalty_text || "";
+        document.querySelectorAll(".pmode-btn").forEach(b => {
+          const act = b.dataset.pmode === match.penalty_mode;
+          b.className = "pmode-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer " +
+            (act ? "bg-purple-500/45 border-purple-300 text-white" : "bg-white/5 border-white/15 text-purple-100");
+        });
+        const pm = match.penalty_mode || "ai";
+        el("penaltyOddsBadge").textContent = `Đã quay trúng: ${PENALTY_LABELS[pm] || "AI chọn"} • Tỷ lệ: 50% / 30% / 20%`;
+        el("penaltyTimerLabel").textContent = pm === "dance"
+          ? "Đồng hồ nhảy 2 phút (đồng bộ 2 máy)"
+          : pm === "dare"
+          ? "Đồng hồ thực hiện yêu cầu (đồng bộ 2 máy)"
+          : "Đồng hồ hình phạt AI (đồng bộ 2 máy)";
+        el("danceBox").classList.remove("hidden");
+        if (!match.dance_ends_at) {
+          el("danceClock").textContent = mmss(PENALTY_DURATION[pm] || 60);
+          el("danceStartBtn").textContent = "Bắt đầu";
+        } else {
+          el("danceStartBtn").textContent = "Đếm lại";
+        }
+        el("resultModal").classList.remove("hidden");
+        if (lastShownRoundEnd !== match.round) {
+          lastShownRoundEnd = match.round;
+          playVictoryEffects();
+        }
+      } else {
+        el("resultModal").classList.add("hidden");
+      }
+    }
+
+    function showGameFeedback(text, isErr = true, allowOverride = false) {
+      const f = el("gameFeedback");
+      f.className = "text-xs px-3 py-2 rounded-xl flex items-center justify-between gap-2 " +
+        (isErr ? "bg-rose-500/20 border border-rose-400/35 text-rose-100" : "bg-emerald-500/20 border border-emerald-400/35 text-emerald-100");
+      el("gameFeedbackText").textContent = text;
+      el("overrideBtn").classList.toggle("hidden", !allowOverride);
+      f.classList.remove("hidden");
+    }
+
+    async function acceptWord(phrase) {
+      const isP1 = match.current_turn_id === match.p1_id;
+      const nextId = isP1 ? match.p2_id : match.p1_id;
+      const last = phrase.split(" ").pop();
+      el("wordInput").value = "";
+      el("gameFeedback").classList.add("hidden");
+      pendingWord = null;
+      await persistMatch({
+        current_turn_id: nextId,
+        required_syllable: last,
+        used_words: [...match.used_words, phrase],
+        chain: [...match.chain, { sender: isP1 ? "p1" : "p2", name: isP1 ? match.p1_name : match.p2_name, word: phrase }],
+        turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null
+      });
+    }
+
+    async function endRound(loserId, reason) {
+      if (!match || match.status !== "playing") return;
+      const loserIsP1 = loserId === match.p1_id;
+      const winnerId = loserIsP1 ? match.p2_id : match.p1_id;
+      const rolledMode = rollWeightedPenaltyMode();
+      const wName = loserIsP1 ? match.p2_name : match.p1_name;
+      const lName = loserIsP1 ? match.p1_name : match.p2_name;
+      await persistMatch({
+        status: "round_end",
+        p1_score: loserIsP1 ? match.p1_score : match.p1_score + 1,
+        p2_score: loserIsP1 ? match.p2_score + 1 : match.p2_score,
+        last_winner_id: winnerId,
+        win_reason: reason,
+        reward_text: pick(REWARDS[match.vibe] || REWARDS.spicy),
+        penalty_mode: rolledMode,
+        penalty_text: buildPenaltyText(rolledMode, match.vibe, wName, lName),
+        dance_ends_at: null,
+        turn_ends_at: null
+      });
+    }
+
+    // --- Shared clock loop (every 500ms) ---
+    setInterval(() => {
+      if (!match) return;
+      if (match.status === "playing") {
+        if (!match.turn_ends_at) { el("turnTimer").textContent = "∞"; return; }
+        const left = Math.ceil((new Date(match.turn_ends_at).getTime() - Date.now()) / 1000);
+        el("turnTimer").textContent = `${Math.max(0, left)}s`;
+        el("turnTimer").classList.toggle("text-rose-400", left <= 5);
+        const key = `${match.round}_${match.chain.length}`;
+        if (left <= 0 && timeoutKey !== key) {
+          timeoutKey = key;
+          const loser = match.current_turn_id === match.p1_id ? match.p1_name : match.p2_name;
+          endRound(match.current_turn_id, `Hết giờ! ${loser} không kịp nối từ.`);
+        }
+      }
+      if (match.status === "round_end") {
+        const pm = match.penalty_mode || "ai";
+        if (!match.dance_ends_at) {
+          el("danceClock").textContent = mmss(PENALTY_DURATION[pm] || 60);
+          el("danceClock").classList.remove("text-amber-300");
+        } else {
+          const dl = Math.max(0, Math.ceil((new Date(match.dance_ends_at).getTime() - Date.now()) / 1000));
+          el("danceClock").textContent = mmss(dl);
+          el("danceClock").classList.toggle("text-amber-300", dl <= 10 && dl > 0);
+          if (dl === 0) el("danceStartBtn").textContent = "Đếm lại";
+        }
+      }
+    }, 500);
+
+    // --- Events ---
+    document.querySelectorAll(".vibe-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedVibe = btn.dataset.vibe;
+        document.querySelectorAll(".vibe-btn").forEach(b => {
+          const act = b.dataset.vibe === selectedVibe;
+          b.className = "vibe-btn px-2 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer " +
+            (act ? "bg-pink-500/30 border-pink-400 text-white" : "bg-white/5 border-white/10 text-pink-100");
+        });
+      });
+    });
+
+    el("musicBtn").addEventListener("click", toggleMusic);
+    el("toggleSecretBtn").addEventListener("click", () => el("secretBox").classList.toggle("hidden"));
+    el("randomMatchBtn").addEventListener("click", () => joinMatchmaking("random"));
+    el("secretMatchBtn").addEventListener("click", () => joinMatchmaking("secret"));
+    el("cancelWaitBtn").addEventListener("click", async () => {
+      clearInterval(pollTimer);
+      if (sb) await sb.from("match_queue").delete().eq("player_id", playerId);
+      setScreen("lobby");
+    });
+
+    el("leaveBtn").addEventListener("click", async () => {
+      if (match && !match.localDemo && sb) {
+        await sb.from("matches").update({ status: "closed" }).eq("id", match.id);
+        if (realtimeCh) sb.removeChannel(realtimeCh);
+      }
+      match = null;
+      setScreen("lobby");
+    });
+
+    el("wordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!match || match.status !== "playing") return;
+      const phrase = norm(el("wordInput").value);
+      const parts = phrase.split(" ").filter(Boolean);
+      if (parts.length < 2) return showGameFeedback("Cụm từ cần ít nhất 2 tiếng!");
+      if (parts[0] !== match.required_syllable) return showGameFeedback(`Từ phải bắt đầu bằng tiếng "${match.required_syllable.toUpperCase()}".`);
+      if (match.used_words.includes(phrase)) return showGameFeedback(`Từ "${phrase}" đã dùng rồi!`);
+      if (DICT.has(phrase)) await acceptWord(phrase);
+      else {
+        pendingWord = phrase;
+        showGameFeedback(`"${phrase}" chưa có trong kho mẫu. Nếu hợp nghĩa, bấm:`, true, true);
+      }
+    });
+
+    el("overrideBtn").addEventListener("click", () => { if (pendingWord) acceptWord(pendingWord); });
+    el("hintBtn").addEventListener("click", () => {
+      if (!match) return;
+      const list = (BY_FIRST[match.required_syllable] || []).filter(w => !match.used_words.includes(w));
+      if (list.length) {
+        const w = pick(list);
+        el("wordInput").value = w;
+        showGameFeedback(`Gợi ý: "${w}" — bấm Gửi!`, false, false);
+      } else showGameFeedback("Kho mẫu chưa có sẵn gợi ý, bạn tự nghĩ nhé!", true, false);
+    });
+
+    el("giveUpBtn").addEventListener("click", () => {
+      if (!match || match.status !== "playing") return;
+      const loserId = match.localDemo ? match.current_turn_id : playerId;
+      const loserName = loserId === match.p1_id ? match.p1_name : match.p2_name;
+      endRound(loserId, `${loserName} đã chọn chịu thua.`);
+    });
+
+    el("rerollRewardBtn").addEventListener("click", () => persistMatch({ reward_text: pick(REWARDS[match.vibe] || REWARDS.spicy) }));
+    el("rerollPenaltyBtn").addEventListener("click", () => {
+      const m = rollWeightedPenaltyMode();
+      const winP1 = match.last_winner_id === match.p1_id;
+      const wName = winP1 ? match.p1_name : match.p2_name;
+      const lName = winP1 ? match.p2_name : match.p1_name;
+      persistMatch({ penalty_mode: m, penalty_text: buildPenaltyText(m, match.vibe, wName, lName), dance_ends_at: null });
+    });
+    document.querySelectorAll(".pmode-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        const m = b.dataset.pmode;
+        const winP1 = match.last_winner_id === match.p1_id;
+        const wName = winP1 ? match.p1_name : match.p2_name;
+        const lName = winP1 ? match.p2_name : match.p1_name;
+        const txt = m === "ai" ? pick(PENALTIES[match.vibe] || PENALTIES.spicy)
+          : m === "dance" ? `${lName} nhảy liên tục trong 2 phút theo nhạc do ${wName} chọn!`
+          : `${lName} thực hiện 1 yêu cầu tùy ý của ${wName} (vui vẻ, tôn trọng nhau).`;
+        persistMatch({ penalty_mode: m, penalty_text: txt, dance_ends_at: null });
+      });
+    });
+
+    el("danceStartBtn").addEventListener("click", () => {
+      const pm = match.penalty_mode || "ai";
+      const dur = PENALTY_DURATION[pm] || 60;
+      persistMatch({ dance_ends_at: new Date(Date.now() + dur * 1000).toISOString() });
+    });
+    el("penaltyAddBtn").addEventListener("click", () => {
+      const pm = match.penalty_mode || "ai";
+      const base = match.dance_ends_at && new Date(match.dance_ends_at).getTime() > Date.now()
+        ? new Date(match.dance_ends_at).getTime()
+        : Date.now() + (PENALTY_DURATION[pm] || 60) * 1000;
+      persistMatch({ dance_ends_at: new Date(base + 30 * 1000).toISOString() });
+    });
+    el("nextRoundBtn").addEventListener("click", () => {
+      lastShownRoundEnd = 0;
+      const starter = pick(STARTERS);
+      persistMatch({
+        status: "playing",
+        round: match.round + 1,
+        current_turn_id: match.last_winner_id || match.p1_id,
+        required_syllable: starter.split(" ").pop(),
+        used_words: [starter],
+        chain: [{ sender: "ai", name: "AI", word: starter }],
+        turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null,
+        reward_text: null,
+        penalty_text: null,
+        dance_ends_at: null,
+        win_reason: null
+      });
+    });
+
+    window.addEventListener("load", () => { if (window.lucide) lucide.createIcons(); });
+  </script>
+</body>
+</html>
