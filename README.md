@@ -1,29 +1,17 @@
-# LoveChain — Nối Từ Tình Yêu
+# LoveChain v5 — Nối Từ Tình Yêu & Rút Gỗ 3D
 
-Game **nối từ tình yêu online 2 máy** với chế độ ghép đôi tự động, bộ lọc thưởng/phạt cảm xúc và nhạc nền dịu nhẹ.
+Game cặp đôi online **2 máy qua Supabase**, đặt phẳng toàn bộ file cùng 1 chỗ để dễ upload và sửa ngay trên điện thoại.
 
-## Tính năng nổi bật
-- **Ghép đôi 2 máy không cần tạo phòng:**
-  - **Ghép đôi ngẫu nhiên** theo cùng gu (`Ngọt ngào` / `Tình tứ 18+` / `Táo bạo`).
-  - **Ghép riêng với người yêu** bằng từ khóa bí mật chung.
-- **Luật chơi chuẩn:** Ván đầu chọn ngẫu nhiên người đi trước, các ván sau người thắng đi trước, AI ra từ mở màn.
-- **Thưởng & Phạt tăng cảm xúc:** Phần thưởng lãng mạn/tình tứ 18+ tinh tế, hình phạt linh hoạt (AI chọn, **Nhảy 2 phút** có đồng hồ đếm ngược, hoặc theo yêu cầu người thắng).
-- **Nhạc nền hộp nhạc dịu nhẹ:** Bật/tắt độc lập trên từng thiết bị.
-- **Đồng bộ real-time:** Hoạt động qua Supabase Realtime, không cần thuê server WebSocket riêng.
+## Có gì mới ở v5?
+- **2 giao diện (Sáng kem hồng Pastel / Tối Rose-Gold):** đổi ngay ở nút góc trên màn hình.
+- **Chọn 1 trong 2 game:**
+  1. **Nối Từ Tình Yêu** (đúng 2 tiếng, chỉ đối phương duyệt từ mới, tự ghi nhớ vào kho từ chung `custom_words`).
+  2. **Rút Gỗ 3D (Three.js + OrbitControls):** vuốt xoay 360° trái/phải/lên/xuống, thanh gỗ giống hệt màu lúc đầu, rút ra ẩn **35% trống / 25% câu hỏi / 20% thử thách 18+ / 20% đặc quyền**.
+- **Chế độ ghép đôi 2 nút:** Ngẫu nhiên & Từ khóa bí mật.
+- **Hiệu ứng chiến thắng + đồng hồ đếm ngược cho MỌI hình phạt (50% AI chọn / 30% Nhảy 2p / 20% Yêu cầu).**
 
-## Công nghệ
-- HTML5 / Tailwind CSS / JavaScript (bản 1 file gọn nhẹ, triển khai nhanh trên Vercel)
-- [Supabase](https://supabase.com) (Database & Realtime sync giữa 2 máy)
-- Web Audio API (âm thanh nền tự tổng hợp)
-
-## Chạy & triển khai
-1. Chạy SQL tạo 2 bảng `match_queue` và `matches` trên Supabase (bật Realtime cho `matches`).
-2. `index.html` đã gắn sẵn `SUPABASE_URL` và `SUPABASE_ANON_KEY` (publishable key).
-3. Import repo GitHub này vào [Vercel](https://vercel.com) và bấm **Deploy**.
-
-## Lộ trình nâng cấp
-- Nạp kho từ điển tiếng Việt **100.000 từ** (`vi_100k.json`).
-- Tách backend Next.js + Vercel Serverless để gắn **Gemini API** kiểm tra nghĩa từ thông minh và bảo mật key.
-
-## Giấy phép
-Phát hành theo giấy phép [MIT](./LICENSE).
+## Cấu trúc file phẳng (đặt chung 1 thư mục trên GitHub)
+- `index.html` — Giao diện & logic chính
+- `data.js` — Kho từ Nối Từ, câu hỏi/thử thách Rút Gỗ, thưởng/phạt (dễ tự sửa trên điện thoại)
+- `jenga3d.js` — Tháp gỗ 3D Three.js xoay bằng tay
+- `README.md`, `LICENSE` (MIT), `vercel.json`
