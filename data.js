@@ -87,6 +87,14 @@ window.LOVECHAIN_DATA = {
       "Ấn tượng đầu tiên khiến bạn để ý tới đối phương là gì?",
       "Điều gì ở người ấy dễ làm bạn ghen nhẹ nhưng không muốn thừa nhận?"
     ],
+    // Thử thách cho mức "Ngọt ngào" (không có nội dung 18+)
+    sweet: [
+      "Nắm tay người ấy và kể một kỷ niệm khiến bạn vẫn cười khi nhớ lại.",
+      "Khen người ấy 3 điều mà hôm nay bạn để ý thấy.",
+      "Hát một câu tặng người ấy, hát sai cũng được.",
+      "Ôm người ấy 20 giây và nói điều bạn biết ơn về họ.",
+      "Cùng chụp một tấm ảnh mặt xấu nhất có thể để làm kỷ niệm."
+    ],
     spicy: [
       "Vị trí nào trên cơ thể người ấy khiến bạn dễ rung động và mất tập trung nhất?",
       "Nói thật: lần gần nhất bạn nghĩ đến cảnh táo bạo với người ấy là khi nào?",

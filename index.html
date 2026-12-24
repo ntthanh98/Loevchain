@@ -423,6 +423,9 @@
       <button id="nextRoundBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 text-white font-bold text-sm glow-pink cursor-pointer">
         Chơi ván tiếp theo (<span id="nextStarterName"></span> đi trước)
       </button>
+      <button id="resultLeaveBtn" type="button" class="w-full mt-2 py-3 rounded-2xl glass btn-soft font-bold text-sm cursor-pointer">
+        Về sảnh
+      </button>
     </div>
   </div>
 
@@ -526,6 +529,17 @@
     // --- Helpers ---
     const PENALTY_DURATION = { ai: 60, dance: 120, dare: 90 };
     const PENALTY_LABELS = { ai: "AI chọn (50%)", dance: "Nhảy 2 phút (30%)", dare: "Theo yêu cầu (20%)" };
+
+    // Hai người chọn khác mức thì luôn lấy mức nhẹ hơn
+    const VIBE_ORDER = ["sweet", "spicy", "bold"];
+    function mildestVibe(a, b) {
+      const rank = v => { const i = VIBE_ORDER.indexOf(v); return i < 0 ? 0 : i; };
+      return VIBE_ORDER[Math.min(rank(a), rank(b))];
+    }
+    function pickDareCard(vibe) {
+      if (vibe === "sweet") return { tag: "Thử thách ngọt ngào (20%)", text: pick(DATA.JENGA_CARDS.sweet || DATA.JENGA_CARDS.question) };
+      return { tag: "Thử thách 18+ (20%)", text: pick(DATA.JENGA_CARDS.spicy) };
+    }
 
     function rollWeightedPenaltyMode() {
       const r = Math.random();
@@ -650,53 +664,108 @@
         return;
       }
 
+      startQueue({ game: selectedGame, mode, vibe: selectedVibe, turnSec, nickname, queueKey });
+    }
+
+    // Hàng chờ: mỗi 2 giây làm mới dòng của mình (nhịp sống). Dòng quá 15 giây không làm mới
+    // là người đã thoát. Mọi mốc thời gian đều lấy từ giờ máy chủ (created_at).
+    const QUEUE_TICK_MS = 2000;
+    const QUEUE_STALE_MS = 15000;
+    let queueSession = null;
+
+    function stopQueue() {
+      queueSession = null;
+      clearTimeout(pollTimer);
+    }
+
+    async function removeMyQueueRow() {
+      const { data, error } = await sb.from("match_queue").delete().eq("player_id", playerId).select();
+      if (error) throw error;
+      return Boolean(data && data.length);
+    }
+
+    async function addMyQueueRow(q) {
+      const { data, error } = await sb.from("match_queue").insert({
+        player_id: playerId, nickname: q.nickname, vibe: q.vibe, mode: q.mode, secret_key: q.queueKey, turn_seconds: q.turnSec
+      }).select().single();
+      if (error) throw error;
+      q.now = data.created_at;
+      if (!q.joinedAt) q.joinedAt = data.created_at;
+    }
+
+    async function startQueue(q) {
+      stopQueue();
+      queueSession = q;
+      q.missing = 0;
+      el("waitTitle").textContent = q.game === "jenga" ? "Đang chờ ghép Rút Gỗ 3D..." : "Đang chờ ghép Nối Từ...";
+      el("waitDesc").textContent = q.mode === "secret"
+        ? `Bảo người ấy chọn ${q.game === "jenga" ? "Rút Gỗ 3D" : "Nối Từ"}, nhập đúng từ khóa "${el("secretInput").value}" rồi bấm Ghép ngay.`
+        : "Đang chờ người chơi cùng game & cùng gu online.";
+      setScreen("waiting");
       try {
-        await sb.from("match_queue").delete().eq("player_id", playerId);
-        const { data: waiting } = await sb
-          .from("match_queue")
-          .select("*")
-          .eq("mode", mode)
-          .eq("secret_key", queueKey)
-          .neq("player_id", playerId)
-          .order("created_at", { ascending: true })
-          .limit(1)
-          .maybeSingle();
-
-        if (waiting) {
-          const { data: del } = await sb.from("match_queue").delete().eq("id", waiting.id).select();
-          if (del && del.length > 0) {
-            const payload = createNewMatchObject(selectedGame, mode, selectedVibe, Math.max(waiting.turn_seconds ?? 30, turnSec), waiting.player_id, waiting.nickname, playerId, nickname, false);
-            const { data: created, error } = await sb.from("matches").insert(payload).select().single();
-            if (error) throw error;
-            openActiveMatch(created);
-            return;
-          }
-        }
-
-        const { error: qErr } = await sb.from("match_queue").insert({
-          player_id: playerId, nickname, vibe: selectedVibe, mode, secret_key: queueKey, turn_seconds: turnSec
-        });
-        if (qErr) throw qErr;
-
-        el("waitTitle").textContent = selectedGame === "jenga" ? "Đang chờ ghép Rút Gỗ 3D..." : "Đang chờ ghép Nối Từ...";
-        el("waitDesc").textContent = mode === "secret"
-          ? `Bảo người ấy chọn ${selectedGame === "jenga" ? "Rút Gỗ 3D" : "Nối Từ"}, nhập đúng từ khóa "${el("secretInput").value}" rồi bấm Ghép ngay.`
-          : "Đang chờ người chơi cùng game & cùng gu online.";
-        setScreen("waiting");
-
-        clearInterval(pollTimer);
-        pollTimer = setInterval(async () => {
-          const { data: found } = await sb
-            .from("matches").select("*")
-            .in("status", ["playing", "round_end"])
-            .or(`p1_id.eq.${playerId},p2_id.eq.${playerId}`)
-            .order("created_at", { ascending: false })
-            .limit(1).maybeSingle();
-          if (found) { clearInterval(pollTimer); openActiveMatch(found); }
-        }, 1800);
+        await removeMyQueueRow();
+        if (queueSession !== q) return;
+        await addMyQueueRow(q);
+        await queueTick(q);
       } catch (err) {
+        if (queueSession !== q) return;
+        stopQueue();
+        setScreen("lobby");
         showLobbyError("Lỗi kết nối Supabase: " + (err.message || "Kiểm tra SQL."));
       }
+    }
+
+    async function queueTick(q) {
+      if (queueSession !== q) return;
+      try {
+        // Đã có người tạo trận với mình chưa? Chỉ nhận trận tạo SAU khi bắt đầu chờ.
+        const { data: found } = await sb
+          .from("matches").select("*")
+          .in("status", ["playing", "round_end"])
+          .or(`p1_id.eq.${playerId},p2_id.eq.${playerId}`)
+          .gt("created_at", q.joinedAt)
+          .order("created_at", { ascending: false })
+          .limit(1).maybeSingle();
+        if (queueSession !== q) return;
+        if (found) { stopQueue(); openActiveMatch(found); return; }
+
+        // Làm mới dòng chờ. Nếu dòng đã bị người khác lấy thì đợi trận của họ (tối đa 3 nhịp).
+        const stillQueued = await removeMyQueueRow();
+        if (queueSession !== q) return;
+        if (stillQueued || ++q.missing >= 3) {
+          q.missing = 0;
+          await addMyQueueRow(q);
+          await tryClaimPartner(q);
+        }
+      } catch (err) {
+        console.warn("Lỗi hàng chờ, sẽ thử lại:", err);
+      }
+      if (queueSession === q) {
+        clearTimeout(pollTimer);
+        pollTimer = setTimeout(() => queueTick(q), QUEUE_TICK_MS);
+      }
+    }
+
+    async function tryClaimPartner(q) {
+      const freshAfter = new Date(new Date(q.now).getTime() - QUEUE_STALE_MS).toISOString();
+      const { data: rows, error } = await sb
+        .from("match_queue").select("*")
+        .eq("mode", q.mode).eq("secret_key", q.queueKey)
+        .neq("player_id", playerId)
+        .gt("created_at", freshAfter)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      // Chỉ bên có ID lớn hơn đứng ra tạo trận, nên 2 người bấm cùng lúc không đụng nhau
+      const waiting = (rows || []).find(r => r.player_id < playerId);
+      if (!waiting || queueSession !== q) return;
+      if (!(await removeMyQueueRow())) return; // người khác vừa lấy mình
+      const { data: del } = await sb.from("match_queue").delete().eq("id", waiting.id).select();
+      if (!del || !del.length) { await addMyQueueRow(q); return; }
+      const payload = createNewMatchObject(q.game, q.mode, mildestVibe(waiting.vibe, q.vibe), Math.max(waiting.turn_seconds ?? 30, q.turnSec), waiting.player_id, waiting.nickname, playerId, q.nickname, false);
+      const { data: created, error: createErr } = await sb.from("matches").insert(payload).select().single();
+      if (createErr) throw createErr;
+      stopQueue();
+      openActiveMatch(created);
     }
 
     function createNewMatchObject(gameType, mode, vibe, turnSec, p1Id, p1Name, p2Id, p2Name, isDemo) {
@@ -841,13 +910,17 @@
       (match.chain || []).forEach(item => {
         const d = document.createElement("div");
         d.className = "flex " + (item.sender === "ai" || item.sender === "pending" ? "justify-center" : item.sender === "p1" ? "justify-start" : "justify-end");
+        // textContent: chữ người chơi nhập không bao giờ được hiểu là HTML
+        const node = (cls, text) => { const n = document.createElement("div"); n.className = cls; n.textContent = text; return n; };
         if (item.sender === "ai") {
-          d.innerHTML = `<div class="px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-400/35 text-xs font-bold">AI mở màn • ${item.word}</div>`;
+          d.appendChild(node("px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-400/35 text-xs font-bold", `AI mở màn • ${item.word}`));
         } else if (item.sender === "pending") {
-          d.innerHTML = `<div class="px-4 py-2 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-xs font-bold">Chờ duyệt: ${item.word}</div>`;
+          d.appendChild(node("px-4 py-2 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-xs font-bold", `Chờ duyệt: ${item.word}`));
         } else {
           const note = item.note ? ` • ${item.note}` : "";
-          d.innerHTML = `<div class="max-w-[82%] px-3.5 py-2 rounded-2xl border ${item.sender === "p1" ? "bg-pink-500/15 border-pink-400/30" : "bg-rose-500/15 border-rose-400/30"}"><div class="text-[10px] muted">${item.name}${note}</div><div class="text-sm font-bold">${item.word}</div></div>`;
+          const bubble = node("max-w-[82%] px-3.5 py-2 rounded-2xl border " + (item.sender === "p1" ? "bg-pink-500/15 border-pink-400/30" : "bg-rose-500/15 border-rose-400/30"), "");
+          bubble.append(node("text-[10px] muted", `${item.name}${note}`), node("text-sm font-bold", item.word));
+          d.appendChild(bubble);
         }
         box.appendChild(d);
       });
@@ -946,7 +1019,7 @@
       } else if (r < 0.60) {
         card = { tag: "Câu hỏi tình yêu (25%)", by: actorName, text: pick(DATA.JENGA_CARDS.question) };
       } else if (r < 0.80) {
-        card = { tag: "Thử thách 18+ (20%)", by: actorName, text: pick(DATA.JENGA_CARDS.spicy) };
+        card = { ...pickDareCard(match.vibe), by: actorName };
       } else {
         const pow = pick(DATA.JENGA_CARDS.power);
         card = { tag: "Đặc quyền (20%)", by: actorName, text: pow.text };
@@ -1057,18 +1130,22 @@
     el("randomMatchBtn").addEventListener("click", () => joinMatchmaking("random"));
     el("secretMatchBtn").addEventListener("click", () => joinMatchmaking("secret"));
     el("cancelWaitBtn").addEventListener("click", async () => {
-      clearInterval(pollTimer);
+      stopQueue();
       if (sb) await sb.from("match_queue").delete().eq("player_id", playerId);
       setScreen("lobby");
     });
 
-    el("leaveBtn").addEventListener("click", async () => {
-      if (match && !match.localDemo && sb) {
-        await sb.from("matches").update({ status: "closed" }).eq("id", match.id);
-        if (realtimeCh) sb.removeChannel(realtimeCh);
+    async function leaveMatch() {
+      const current = match;
+      match = null;
+      if (realtimeCh && sb) { sb.removeChannel(realtimeCh); realtimeCh = null; }
+      setScreen("lobby");
+      if (current && !current.localDemo && sb) {
+        await sb.from("matches").update({ status: "closed" }).eq("id", current.id);
       }
-      match = null; setScreen("lobby");
-    });
+    }
+    el("leaveBtn").addEventListener("click", leaveMatch);
+    el("resultLeaveBtn").addEventListener("click", leaveMatch);
 
     el("wordForm").addEventListener("submit", async (e) => {
       e.preventDefault();
