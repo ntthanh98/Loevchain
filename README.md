@@ -1,21 +1,18 @@
-# LoveChain v5 — Nối Từ Tình Yêu & Rút Gỗ 3D
+# LoveChain v6 — Nối Từ, Rút Gỗ 3D, Gỡ Bom & Phỏm 2 Người
 
-Game cặp đôi online **2 máy qua Supabase**, đặt phẳng toàn bộ file cùng 1 chỗ để dễ upload và sửa ngay trên điện thoại.
+Bộ game cặp đôi & nhóm bạn online, đặt phẳng toàn bộ file cùng 1 thư mục gốc để dễ upload và sửa ngay trên điện thoại.
 
-## Có gì mới ở v5?
-- **2 giao diện (Sáng kem hồng Pastel / Tối Rose-Gold):** đổi ngay ở nút góc trên màn hình.
-- **Chọn 1 trong 2 game:**
-  1. **Nối Từ Tình Yêu** (đúng 2 tiếng, chỉ đối phương duyệt từ mới, tự ghi nhớ vào kho từ chung `custom_words`).
-  2. **Rút Gỗ 3D (Three.js + OrbitControls):** vuốt xoay 360° trái/phải/lên/xuống, thanh gỗ giống hệt màu lúc đầu, rút ra ẩn **35% trống / 25% câu hỏi / 20% thử thách 18+ / 20% đặc quyền**.
-- **Chế độ ghép đôi 2 nút:** Ngẫu nhiên & Từ khóa bí mật.
-- **Hiệu ứng chiến thắng + đồng hồ đếm ngược cho MỌI hình phạt (50% AI chọn / 30% Nhảy 2p / 20% Yêu cầu).**
-
-## Gỡ Bom Tình Yêu (`bom.html`)
-Chơi 2–5 người, mỗi người một máy, không cần Supabase. Người cầm bom đọc mã 5 số, người cầm sách nhập mã để mở đúng bộ luật. 6 loại mô-đun, 9 cấp độ, mỗi mã một bom và luật khác.
+## Danh sách game
+1. **Nối Từ Tình Yêu (`index.html` + `data.js`)** — đúng 2 tiếng, chỉ đối phương duyệt từ mới, tự ghi nhớ vào kho từ chung `custom_words`, ghép đôi heartbeat (ngẫu nhiên & từ khóa bí mật).
+2. **Rút Gỗ 3D (`index.html` + `jenga3d.js` + `data.js`)** — tháp 12 tầng / 36 thanh (Three.js + OrbitControls), vuốt xoay 360°, ẩn **35% trống / 25% câu hỏi / 20% thử thách (`sweet` hoặc `spicy`) / 20% đặc quyền**.
+3. **Gỡ Bom Tình Yêu (`bom.html`)** — chơi 2–5 người, mỗi người một máy, không cần Supabase. Nhập mã 5 số, 6 loại mô-đun, 9 cấp độ.
+4. **Phỏm 2 Người (`phom.html` + `phom.sql`)** — 2 người chơi thật + Bot Na làm MC/chia bài (hỏi tự xáo/tự chia, tự chat vui), phòng riêng qua Supabase Realtime, ví xu ảo **1.000.000đ/ngày** (giờ VN) & hộp thế chấp/yêu cầu.
 
 ## Cấu trúc file phẳng (đặt chung 1 thư mục trên GitHub)
-- `index.html` — Giao diện & logic chính
+- `index.html` — Sảnh chung LoveChain + Nối Từ + Rút Gỗ 3D
 - `data.js` — Kho từ Nối Từ, câu hỏi/thử thách Rút Gỗ, thưởng/phạt (dễ tự sửa trên điện thoại)
-- `bom.html` — Game Gỡ Bom (tự chứa, chạy được trên iPhone đời cũ)
 - `jenga3d.js` — Tháp gỗ 3D Three.js xoay bằng tay
+- `bom.html` — Game Gỡ Bom (tự chứa, chạy tốt trên iPhone đời cũ)
+- `phom.html` — Game Phỏm 2 người & Bot Na (tự chứa)
+- `phom.sql` — Script chạy 1 lần trong Supabase SQL Editor để tạo `wallets`, `phom_rooms` và các hàm RPC
 - `README.md`, `LICENSE` (MIT), `vercel.json`

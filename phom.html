@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Phỏm LoveChain — 2 Người &amp; Bot Na</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(165deg, #1b0b1f 0%, #241028 45%, #160a19 100%);
+      color: #fdf2f8;
+    }
+    .felt-table {
+      background: radial-gradient(circle at 50% 42%, #134e4a 0%, #0d3b37 58%, #092623 100%);
+      border: 2px solid rgba(244, 114, 182, 0.38);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(0, 0, 0, 0.35);
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .glass-dark {
+      background: rgba(24, 10, 28, 0.92);
+      border: 1px solid rgba(244, 114, 182, 0.32);
+    }
+    .pcard {
+      width: 52px;
+      height: 76px;
+      background: #ffffff;
+      border-radius: 9px;
+      border: 1.5px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
+      position: relative;
+      display: inline-block;
+      vertical-align: top;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    @media (min-width: 390px) {
+      .pcard { width: 58px; height: 84px; }
+    }
+    .pcard.red { color: #e11d48; }
+    .pcard.blk { color: #111827; }
+    .pcard.selected {
+      transform: translateY(-10px);
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.55), 0 10px 18px rgba(0, 0, 0, 0.4);
+    }
+    .pcard.in-meld {
+      border-color: #10b981;
+      box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.65), 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    .pcard.locked { opacity: 0.72; }
+    .pcard-corner {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .pcard-mid {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      line-height: 1;
+    }
+    .pcard-tag {
+      position: absolute;
+      top: -9px;
+      right: -4px;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 999px;
+    }
+    .deck-back {
+      width: 66px;
+      height: 94px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4c1d45 0%, #831843 55%, #4c1d45 100%);
+      border: 2px solid #f9a8d4;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fce7f3;
+    }
+    @keyframes shuffleShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-6deg); }
+      40% { transform: translateX(8px) rotate(6deg); }
+      60% { transform: translateX(-6px) rotate(-4deg); }
+      80% { transform: translateX(6px) rotate(4deg); }
+    }
+    .shuffling { animation: shuffleShake 0.45s ease-in-out 2; }
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .hidden { display: none !important; }
+    .btn-row > button + button, .btn-row > a + button { margin-left: 6px; }
+    .hand-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 6px 6px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .hand-wrap .pcard { margin-left: -12px; }
+    .hand-wrap .pcard:first-child { margin-left: 0; }
+    .btn-pill {
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.1);
+      color: #fdf2f8;
+    }
+    .btn-pill:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-pink {
+      background: linear-gradient(90deg, #ec4899, #f43f5e);
+      border-color: rgba(255,255,255,0.22);
+      color: #ffffff;
+    }
+    .btn-gold {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      border-color: rgba(254,243,199,0.45);
+      color: #1f1105;
+    }
+    .btn-green {
+      background: linear-gradient(90deg, #059669, #10b981);
+      border-color: rgba(209,250,229,0.35);
+      color: #ffffff;
+    }
+    .avt-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid #f472b6;
+      background: #2e1036;
+    }
+  </style>
+</head>
+<body>
+  <div style="max-width:520px;margin:0 auto;padding:10px 10px 24px 10px;">
+    <!-- Header -->
+    <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;" class="btn-row">
+        <a href="./index.html" class="btn-pill" style="padding:7px 11px;text-decoration:none;display:inline-block;">← Sảnh</a>
+        <span id="roomPill" class="btn-pill hidden" style="margin-left:6px;background:rgba(244,114,182,0.18);border-color:rgba(244,114,182,0.4);padding:7px 10px;font-size:11px;">Phòng: ----</span>
+      </div>
+      <div style="display:flex;align-items:center;">
+        <button id="walletBtn" type="button" class="btn-pill btn-gold" style="padding:7px 10px;font-size:11px;margin-right:6px;">0đ</button>
+        <button id="musicBtn" type="button" class="btn-pill" style="padding:7px 10px;font-size:11px;">Nhạc: Tắt</button>
+      </div>
+    </header>
+
+    <!-- LOBBY -->
+    <main id="lobbyView" class="glass-dark" style="border-radius:22px;padding:20px;">
+      <div style="text-align:center;margin-bottom:16px;">
+        <div id="botHeroAvt" style="width:68px;height:68px;margin:0 auto 8px auto;border-radius:999px;border:2px solid #f472b6;overflow:hidden;background:#32123a;"></div>
+        <h1 style="margin:0;font-size:22px;font-weight:800;color:#fbcfe8;">Phỏm LoveChain</h1>
+        <p style="margin:4px 0 0 0;font-size:12px;color:rgba(251,207,232,0.75);">2 người chơi • Bot Na quản trò • Không gửi bài</p>
+      </div>
+
+      <div id="sqlWarn" class="hidden" style="margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.4);font-size:11px;color:#fef3c7;"></div>
+      <div id="lobbyMsg" class="hidden" style="margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(244,63,94,0.2);border:1px solid rgba(244,63,94,0.45);font-size:12px;color:#ffe4e6;"></div>
+
+      <label for="nameInput" style="display:block;font-size:12px;font-weight:600;color:#f9a8d4;margin-bottom:5px;">Tên / biệt danh của bạn</label>
+      <input id="nameInput" type="text" maxlength="20" placeholder="Ví dụ: Minh, Bé Mèo..."
+        style="width:100%;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:14px;outline:none;margin-bottom:12px;" />
+
+      <button id="claimBtn" type="button" class="btn-pill btn-gold" style="width:100%;padding:10px;margin-bottom:12px;font-size:13px;">
+        Nhận 1.000.000đ xu ảo hôm nay
+      </button>
+
+      <button id="createRoomBtn" type="button" class="btn-pill btn-pink" style="width:100%;padding:12px;font-size:14px;margin-bottom:12px;">
+        Tạo phòng riêng mới
+      </button>
+
+      <div style="display:flex;align-items:center;">
+        <input id="joinCodeInput" type="text" maxlength="6" placeholder="Nhập mã phòng (4-6 ký tự)"
+          style="flex:1;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:13px;text-transform:uppercase;outline:none;margin-right:8px;" />
+        <button id="joinRoomBtn" type="button" class="btn-pill" style="padding:11px 16px;white-space:nowrap;">Vào phòng</button>
+      </div>
+    </main>
+
+    <!-- GAME TABLE -->
+    <main id="gameView" class="hidden">
+      <!-- Opponent + Bot Na -->
+      <div class="glass" style="border-radius:16px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;min-width:0;">
+          <div id="oppAvt" class="avt-box" style="margin-right:8px;"></div>
+          <div style="min-width:0;">
+            <div id="oppName" style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Đang chờ...</div>
+            <div id="oppMeta" style="font-size:11px;color:rgba(251,207,232,0.75);">0 lá</div>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;margin-left:8px;">
+          <div id="phaseBadge" style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(244,114,182,0.22);color:#fbcfe8;">Ván 1</div>
+          <div id="betBadge" style="font-size:10px;color:#fcd34d;margin-top:2px;">Cược: 0đ</div>
+        </div>
+      </div>
+
+      <!-- Bot Na speech bar -->
+      <div class="glass-dark" style="border-radius:16px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;">
+        <div id="botAvt" class="avt-box" style="width:36px;height:36px;border-color:#fbbf24;margin-right:8px;"></div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:10px;font-weight:800;color:#fcd34d;">Bot Na (MC)</div>
+          <div id="botSpeech" style="font-size:12px;color:#fff1f2;line-height:1.35;">Chào mừng hai bạn vào bàn!</div>
+        </div>
+      </div>
+
+      <!-- Felt center table -->
+      <div class="felt-table" style="border-radius:22px;padding:12px 10px;margin-bottom:10px;min-height:178px;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+        <!-- Lobby wait inside room -->
+        <div id="stageWait" class="hidden" style="text-align:center;">
+          <div style="font-size:14px;font-weight:800;margin-bottom:6px;">Mã phòng của bạn: <span id="waitCodeText" style="color:#fcd34d;letter-spacing:2px;"></span></div>
+          <p style="font-size:12px;color:rgba(255,255,255,0.8);margin:0;">Gửi mã này cho người ấy nhập vào để chơi cùng!</p>
+        </div>
+
+        <!-- Bet selection -->
+        <div id="stageBet" class="hidden" style="text-align:center;width:100%;">
+          <div id="betPrompt" style="font-size:12px;font-weight:700;color:#fce7f3;margin-bottom:8px;">Chọn mức cược bàn</div>
+          <div id="betOptions" style="margin-bottom:8px;">
+            <button type="button" data-bet="50000" class="bet-opt btn-pill" style="margin:2px;">50k</button>
+            <button type="button" data-bet="100000" class="bet-opt btn-pill" style="margin:2px;">100k</button>
+            <button type="button" data-bet="200000" class="bet-opt btn-pill" style="margin:2px;">200k</button>
+            <button type="button" data-bet="500000" class="bet-opt btn-pill" style="margin:2px;">500k</button>
+          </div>
+          <button id="acceptBetBtn" type="button" class="btn-pill btn-green hidden">Đồng ý mức cược</button>
+        </div>
+
+        <!-- Shuffle ask / action -->
+        <div id="stageShuffle" class="hidden" style="text-align:center;">
+          <div id="shuffleDeckEl" class="deck-back" style="margin:0 auto 10px auto;">
+            <span style="font-size:11px;font-weight:800;">52 LÁ</span>
+          </div>
+          <div id="shufflePrompt" style="font-size:12px;font-weight:700;margin-bottom:8px;">Bạn muốn tự xáo bài không?</div>
+          <div id="shuffleAskBtns" class="btn-row">
+            <button id="shuffleYesBtn" type="button" class="btn-pill btn-pink">Có, để mình xáo</button>
+            <button id="shuffleNoBtn" type="button" class="btn-pill">Không, Bot xáo</button>
+          </div>
+          <button id="doShuffleBtn" type="button" class="btn-pill btn-gold hidden">Xáo bài ngay</button>
+        </div>
+
+        <!-- Deal ask / action -->
+        <div id="stageDeal" class="hidden" style="text-align:center;">
+          <div class="deck-back" style="margin:0 auto 10px auto;">
+            <span style="font-size:11px;font-weight:800;">ĐÃ XÁO</span>
+          </div>
+          <div id="dealPrompt" style="font-size:12px;font-weight:700;margin-bottom:8px;">Bạn muốn tự chia bài không?</div>
+          <div id="dealAskBtns" class="btn-row">
+            <button id="dealYesBtn" type="button" class="btn-pill btn-pink">Có, để mình chia</button>
+            <button id="dealNoBtn" type="button" class="btn-pill">Không, Bot chia</button>
+          </div>
+          <button id="doDealBtn" type="button" class="btn-pill btn-gold hidden">Chia bài ngay</button>
+        </div>
+
+        <!-- Active play center -->
+        <div id="stagePlay" class="hidden" style="width:100%;display:flex;align-items:center;justify-content:space-around;">
+          <div style="text-align:center;">
+            <div style="font-size:10px;color:rgba(255,255,255,0.7);margin-bottom:4px;">Đánh P1</div>
+            <div id="discardP0" style="min-height:84px;min-width:58px;"></div>
+          </div>
+          <div style="text-align:center;">
+            <div id="nocEl" class="deck-back" style="margin:0 auto;">
+              <span style="font-size:10px;font-weight:700;">NỌC</span>
+              <span id="nocCount" style="font-size:20px;font-weight:800;color:#fcd34d;">33</span>
+            </div>
+            <div id="turnTag" style="font-size:10px;font-weight:700;color:#fde68a;margin-top:6px;">Lượt...</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:10px;color:rgba(255,255,255,0.7);margin-bottom:4px;">Đánh P2</div>
+            <div id="discardP1" style="min-height:84px;min-width:58px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending mortgage ask bar -->
+      <div id="askBar" class="hidden glass-dark" style="border-radius:16px;padding:10px;margin-bottom:8px;border-color:#fbbf24;">
+        <div id="askBarText" style="font-size:12px;color:#fef3c7;margin-bottom:6px;"></div>
+        <div id="askBarBtns" class="hidden btn-row">
+          <button id="askAcceptBtn" type="button" class="btn-pill btn-green">Đồng ý chuyển</button>
+          <button id="askRejectBtn" type="button" class="btn-pill" style="background:rgba(244,63,94,0.35);">Từ chối</button>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div id="actionBar" class="hidden" style="text-align:center;margin-bottom:6px;" class="btn-row">
+        <button id="sortBtn" type="button" class="btn-pill" style="margin:2px;">Xếp bài</button>
+        <button id="eatBtn" type="button" class="btn-pill btn-gold" style="margin:2px;">Ăn bài</button>
+        <button id="drawBtn" type="button" class="btn-pill" style="margin:2px;background:rgba(16,185,129,0.28);border-color:#34d399;">Bốc nọc</button>
+        <button id="discardBtn" type="button" class="btn-pill btn-pink" style="margin:2px;">Đánh</button>
+      </div>
+
+      <!-- Player zone & hand -->
+      <div class="glass-dark" style="border-radius:18px;padding:8px 8px 6px 8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;">
+          <div style="display:flex;align-items:center;min-width:0;">
+            <div id="myAvt" class="avt-box" style="width:36px;height:36px;margin-right:8px;"></div>
+            <div>
+              <div id="myName" style="font-size:13px;font-weight:800;">Bạn</div>
+              <div id="myPoints" style="font-size:10px;color:#6ee7b7;">0 điểm lẻ</div>
+            </div>
+          </div>
+          <button id="openAskBtn" type="button" class="btn-pill" style="font-size:10px;padding:5px 9px;">Thế chấp / Xin xu</button>
+        </div>
+        <div id="myHand" class="hand-wrap"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div id="winModal" class="modal-overlay hidden">
+    <div class="glass-dark" style="width:100%;max-width:420px;border-radius:24px;padding:20px;text-align:center;">
+      <div style="font-size:11px;font-weight:800;color:#fcd34d;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;">Chiến thắng</div>
+      <h2 id="winTitle" style="margin:0 0 4px 0;font-size:24px;font-weight:800;color:#fbcfe8;">-- thắng!</h2>
+      <p id="winDesc" style="margin:0 0 12px 0;font-size:12px;color:#fce7f3;"></p>
+      <div id="winSummary" style="background:rgba(255,255,255,0.06);border-radius:14px;padding:12px;margin-bottom:14px;font-size:12px;text-align:left;line-height:1.6;"></div>
+      <div class="btn-row">
+        <button id="nextRoundBtn" type="button" class="btn-pill btn-pink" style="padding:11px 18px;font-size:13px;">Chơi ván tiếp theo</button>
+        <button id="winAskBtn" type="button" class="btn-pill btn-gold hidden" style="padding:11px 14px;font-size:12px;">Thế chấp xu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MORTGAGE MODAL -->
+  <div id="askModal" class="modal-overlay hidden">
+    <div class="glass-dark" style="width:100%;max-width:400px;border-radius:22px;padding:18px;">
+      <h3 style="margin:0 0 6px 0;font-size:17px;font-weight:800;color:#fcd34d;">Hộp Thế Chấp / Yêu Cầu</h3>
+      <p style="margin:0 0 10px 0;font-size:11px;color:rgba(255,255,255,0.75);">Chọn nhanh hoặc tự nhập món đồ/yêu cầu để đối phương đồng ý chuyển xu ảo cho bạn.</p>
+      <div style="margin-bottom:10px;">
+        <button type="button" data-item="1 chầu trà sữa" data-amt="200000" class="preset-ask btn-pill" style="margin:2px;font-size:11px;">Trà sữa (200k)</button>
+        <button type="button" data-item="1 buổi massage 15p" data-amt="500000" class="preset-ask btn-pill" style="margin:2px;font-size:11px;">Massage 15p (500k)</button>
+        <button type="button" data-item="1 nụ hôn ngọt ngào" data-amt="300000" class="preset-ask btn-pill" style="margin:2px;font-size:11px;">1 nụ hôn (300k)</button>
+        <button type="button" data-item="Làm 1 yêu cầu tùy ý" data-amt="1000000" class="preset-ask btn-pill" style="margin:2px;font-size:11px;">1 yêu cầu (1tr)</button>
+      </div>
+      <input id="askItemInput" type="text" maxlength="60" placeholder="Món thế chấp / yêu cầu..."
+        style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:13px;margin-bottom:8px;" />
+      <input id="askAmtInput" type="number" min="10000" step="10000" placeholder="Số xu muốn vay (vd: 300000)"
+        style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:13px;margin-bottom:12px;" />
+      <div class="btn-row" style="text-align:right;">
+        <button id="closeAskBtn" type="button" class="btn-pill">Đóng</button>
+        <button id="sendAskBtn" type="button" class="btn-pill btn-gold">Gửi yêu cầu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PURE GAME CORE (testable in Node, ES2019 safe) -->
+  <script id="core">
+    (function (root) {
+      var SUITS = ['♠', '♣', '♦', '♥'];
+      var RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+      function rank(c) { return (c % 13) + 1; }
+      function suit(c) { return Math.floor(c / 13); }
+      function cardLabel(c) { return RANKS[rank(c)] + SUITS[suit(c)]; }
+      function isRed(c) { return suit(c) >= 2; }
+
+      function sumPoints(cards) {
+        var total = 0;
+        for (var i = 0; i < cards.length; i++) total += rank(cards[i]);
+        return total;
+      }
+
+      // Tìm mọi Phỏm ứng viên (bộ 3-4 cùng số, sảnh 3-5 liên tiếp cùng chất; A chỉ đứng thấp)
+      function getCandidateMelds(cards) {
+        var out = [];
+        var byRank = {};
+        var bySuit = [[], [], [], []];
+        var i, j, k;
+
+        for (i = 0; i < cards.length; i++) {
+          var c = cards[i];
+          var r = rank(c);
+          var s = suit(c);
+          if (!byRank[r]) byRank[r] = [];
+          byRank[r].push(c);
+          bySuit[s].push(c);
+        }
+
+        // Bộ cùng số
+        for (var rk in byRank) {
+          var grp = byRank[rk];
+          if (grp.length === 3) {
+            out.push([grp[0], grp[1], grp[2]]);
+          } else if (grp.length === 4) {
+            out.push([grp[0], grp[1], grp[2], grp[3]]);
+            out.push([grp[0], grp[1], grp[2]]);
+            out.push([grp[0], grp[1], grp[3]]);
+            out.push([grp[0], grp[2], grp[3]]);
+            out.push([grp[1], grp[2], grp[3]]);
+          }
+        }
+
+        // Sảnh cùng chất (A=1 chỉ đứng thấp)
+        for (var st = 0; st < 4; st++) {
+          var arr = bySuit[st].slice().sort(function (a, b) { return rank(a) - rank(b); });
+          for (i = 0; i < arr.length; i++) {
+            var run = [arr[i]];
+            for (j = i + 1; j < arr.length; j++) {
+              if (rank(arr[j]) === rank(run[run.length - 1]) + 1) {
+                run.push(arr[j]);
+                if (run.length >= 3) out.push(run.slice());
+              } else {
+                break;
+              }
+            }
+          }
+        }
+        return out;
+      }
+
+      function analyze(cards, eaten) {
+        var hand = cards.slice();
+        var eatenList = eaten ? eaten.slice() : [];
+        var cands = getCandidateMelds(hand);
+        var best = null;
+
+        function coversAllEaten(usedMap) {
+          for (var i = 0; i < eatenList.length; i++) {
+            if (!usedMap[eatenList[i]]) return false;
+          }
+          return true;
+        }
+
+        function better(cand, cur) {
+          if (!cur) return true;
+          var cHas = cand.melds.length > 0;
+          var bHas = cur.melds.length > 0;
+          if (cHas !== bHas) return cHas;
+          if (cand.points !== cur.points) return cand.points < cur.points;
+          return cand.melds.length > cur.melds.length;
+        }
+
+        function dfs(idx, usedMap, chosen) {
+          if (coversAllEaten(usedMap)) {
+            var trash = [];
+            for (var i = 0; i < hand.length; i++) {
+              if (!usedMap[hand[i]]) trash.push(hand[i]);
+            }
+            var res = {
+              melds: chosen.slice(),
+              trash: trash,
+              points: sumPoints(trash)
+            };
+            if (better(res, best)) best = res;
+          }
+
+          for (var k = idx; k < cands.length; k++) {
+            var m = cands[k];
+            var ok = true;
+            for (var j = 0; j < m.length; j++) {
+              if (usedMap[m[j]]) { ok = false; break; }
+            }
+            if (!ok) continue;
+            for (j = 0; j < m.length; j++) usedMap[m[j]] = true;
+            chosen.push(m);
+            dfs(k + 1, usedMap, chosen);
+            chosen.pop();
+            for (j = 0; j < m.length; j++) delete usedMap[m[j]];
+          }
+        }
+
+        dfs(0, {}, []);
+        return best;
+      }
+
+      function legalDiscards(hand, eaten) {
+        var eMap = {};
+        var i;
+        if (eaten) {
+          for (i = 0; i < eaten.length; i++) eMap[eaten[i]] = true;
+        }
+        var out = [];
+        for (i = 0; i < hand.length; i++) {
+          if (!eMap[hand[i]]) out.push(hand[i]);
+        }
+        return out;
+      }
+
+      function canEat(hand, card, eaten) {
+        if (card === null || card === undefined) return false;
+        var nextHand = hand.concat([card]);
+        var nextEaten = (eaten || []).concat([card]);
+        var discs = legalDiscards(nextHand, nextEaten);
+        if (discs.length === 0) return false;
+        for (var i = 0; i < discs.length; i++) {
+          var drop = discs[i];
+          var rem = [];
+          for (var j = 0; j < nextHand.length; j++) {
+            if (nextHand[j] !== drop) rem.push(nextHand[j]);
+          }
+          var res = analyze(rem, nextEaten);
+          if (res !== null && res.melds.length > 0) return true;
+        }
+        return false;
+      }
+
+      function isU(hand, eaten) {
+        var r0 = analyze(hand, eaten);
+        if (r0 && r0.melds.length > 0 && r0.trash.length === 0) return true;
+        // Chỉ được phép bỏ lá nằm trong legalDiscards (không được bỏ lá đã ăn!)
+        var discs = legalDiscards(hand, eaten);
+        for (var i = 0; i < discs.length; i++) {
+          var drop = discs[i];
+          var sub = [];
+          for (var j = 0; j < hand.length; j++) {
+            if (hand[j] !== drop) sub.push(hand[j]);
+          }
+          var r = analyze(sub, eaten);
+          if (r && r.melds.length > 0 && r.trash.length === 0) return true;
+        }
+        return false;
+      }
+
+      function isUKhan(hand) {
+        var seenRank = {};
+        var i, j;
+        for (i = 0; i < hand.length; i++) {
+          var rk = rank(hand[i]);
+          if (seenRank[rk]) return false;
+          seenRank[rk] = true;
+        }
+        for (i = 0; i < hand.length; i++) {
+          for (j = i + 1; j < hand.length; j++) {
+            if (suit(hand[i]) === suit(hand[j])) {
+              var diff = Math.abs(rank(hand[i]) - rank(hand[j]));
+              if (diff >= 1 && diff <= 2) return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function settle(players, first) {
+        var a0 = analyze(players[0].hand, players[0].eaten) || { melds: [], trash: players[0].hand, points: sumPoints(players[0].hand) };
+        var a1 = analyze(players[1].hand, players[1].eaten) || { melds: [], trash: players[1].hand, points: sumPoints(players[1].hand) };
+        var u0 = a0.melds.length > 0 && a0.trash.length === 0;
+        var u1 = a1.melds.length > 0 && a1.trash.length === 0;
+
+        if (u0 && !u1) return { winner: 0, multiplier: 3, reason: 'Ù!' };
+        if (u1 && !u0) return { winner: 1, multiplier: 3, reason: 'Ù!' };
+
+        var m0 = a0.melds.length === 0;
+        var m1 = a1.melds.length === 0;
+        if (!m0 && m1) return { winner: 0, multiplier: 2, reason: 'Đối phương Cháy (Móm)!' };
+        if (!m1 && m0) return { winner: 1, multiplier: 2, reason: 'Đối phương Cháy (Móm)!' };
+
+        if (a0.points < a1.points) return { winner: 0, multiplier: 1, reason: 'Ít điểm hơn (' + a0.points + ' vs ' + a1.points + ')' };
+        if (a1.points < a0.points) return { winner: 1, multiplier: 1, reason: 'Ít điểm hơn (' + a1.points + ' vs ' + a0.points + ')' };
+        return { winner: first, multiplier: 1, reason: 'Bằng điểm (' + a0.points + '), ưu tiên người đi trước' };
+      }
+
+      function makeDeck() {
+        var d = [];
+        for (var i = 0; i < 52; i++) d.push(i);
+        return d;
+      }
+
+      function shuffleDeck(deck) {
+        var a = deck.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      var api = {
+        SUITS: SUITS,
+        RANKS: RANKS,
+        rank: rank,
+        suit: suit,
+        cardLabel: cardLabel,
+        isRed: isRed,
+        sumPoints: sumPoints,
+        analyze: analyze,
+        legalDiscards: legalDiscards,
+        canEat: canEat,
+        isU: isU,
+        isUKhan: isUKhan,
+        settle: settle,
+        makeDeck: makeDeck,
+        shuffleDeck: shuffleDeck
+      };
+
+      if (typeof module !== 'undefined' && module.exports) module.exports = api;
+      else root.PhomCore = api;
+    })(this);
+  </script>
+
+  <!-- APP LOGIC (ES2019 safe: no ?. or ??) -->
+  <script>
+    (function () {
+      var SUPABASE_URL = "https://qerwxzxctnbdstxgcpkh.supabase.co";
+      var SUPABASE_ANON_KEY = "sb_publishable_y52OOPARjIMzPmvALb5XFg_dk8K3kg5";
+      var Core = window.PhomCore;
+      var sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+      var BOT_LINES = {
+        wait: [
+          "Gửi mã phòng cho người thương vào chung bàn nào!",
+          "Phòng ấm lắm rồi, chỉ chờ thêm 1 người nữa thôi.",
+          "Na đang lau bài sẵn rồi, mời bạn kia vào nhé!"
+        ],
+        bet: [
+          "Chọn mức cược vừa túi tiền để ván đầu thêm căng nhé!",
+          "Hai bạn chốt kèo đi rồi Na mở bộ bài 52 lá.",
+          "Chốt cược nhanh còn so tài Phỏm nào!"
+        ],
+        shuffle: [
+          "Cậu muốn tự xáo bài hay để Na xáo giúp?",
+          "Tay cậu hay tay Na xáo hên hơn đây?",
+          "Tự xáo đổi vía hay để Na đảo bài liền tay?"
+        ],
+        deal: [
+          "Xáo thơm phức rồi! Cậu muốn tự chia bài không?",
+          "Chia bài thôi nào — cậu chia hay Na chia?",
+          "Lên bài đẹp hay không nằm ở cú chia này đấy!"
+        ],
+        eat: [
+          "Ối chà! Ăn được lá ngon quá nha!",
+          "Cẩn thận nhé, đối phương vừa hốt bài rồi!",
+          "Mùi chiến thắng thoang thoảng đâu đây rồi!"
+        ],
+        draw: [
+          "Bốc nọc nhẹ nhàng, mong trúng lá vàng!",
+          "Cầu trời khấn phật đừng dính lá K!",
+          "Lá nọc này có cứu được điểm lẻ không đây?"
+        ],
+        win: [
+          "Chúc mừng cao thủ! Thắng giòn giã quá!",
+          "Ván này đỉnh thật sự, đổi kèo ván sau ngay!",
+          "Na vỗ tay rần rần cho nhà vô địch!"
+        ]
+      };
+
+      function botPick(ev) {
+        var arr = BOT_LINES[ev] || BOT_LINES.wait;
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function svgAvatar(kind) {
+        if (kind === 'bot') {
+          return '<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#3b1240"/><circle cx="32" cy="28" r="14" fill="#fde68a"/><circle cx="27" cy="27" r="2.2" fill="#1f1126"/><circle cx="37" cy="27" r="2.2" fill="#1f1126"/><path d="M26 33 Q32 38 38 33" stroke="#e11d48" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M18 27 Q32 6 46 27" fill="#6d28d9"/><rect x="19" y="43" width="26" height="16" rx="8" fill="#ec4899"/><circle cx="32" cy="11" r="3" fill="#fbbf24"/></svg>';
+        }
+        if (kind === 'p1') {
+          return '<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="27" r="13" fill="#fed7aa"/><path d="M18 26 Q32 10 46 26 Q42 18 32 19 Q22 18 18 26" fill="#0f172a"/><circle cx="27" cy="27" r="2" fill="#0f172a"/><circle cx="37" cy="27" r="2" fill="#0f172a"/><path d="M27 33 Q32 37 37 33" stroke="#be123c" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="17" y="42" width="30" height="18" rx="9" fill="#f43f5e"/></svg>';
+        }
+        return '<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#3b1630"/><path d="M16 30 Q18 10 32 10 Q46 10 48 30 L50 44 L14 44 Z" fill="#451a03"/><circle cx="32" cy="27" r="13" fill="#ffedd5"/><circle cx="27" cy="27" r="2" fill="#1f1126"/><circle cx="37" cy="27" r="2" fill="#1f1126"/><path d="M27 33 Q32 37 37 33" stroke="#e11d48" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="18" y="42" width="28" height="18" rx="9" fill="#a855f7"/><path d="M20 14 L24 6 L29 14 Z" fill="#f9a8d4"/><path d="M35 14 L40 6 L44 14 Z" fill="#f9a8d4"/></svg>';
+      }
+
+      function el(id) { return document.getElementById(id); }
+      function fmtMoney(n) {
+        var v = Number(n) || 0;
+        return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+      }
+      function getPlayerId() {
+        try {
+          var id = localStorage.getItem('ntty_pid');
+          if (!id) {
+            id = 'p_' + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem('ntty_pid', id);
+          }
+          return id;
+        } catch (e) {
+          return 'p_' + Math.random().toString(36).slice(2, 10);
+        }
+      }
+      function randomCode() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var s = '';
+        for (var i = 0; i < 4; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+        return s;
+      }
+
+      var playerId = getPlayerId();
+      var roomCode = null;
+      var roomVersion = 0;
+      var state = null;
+      var myBalance = 0;
+      var selectedCard = null;
+      var realtimeCh = null;
+      var pollTimer = null;
+      var lastWinRound = 0;
+      var musicCtx = null;
+      var musicInt = null;
+      var musicOn = false;
+
+      el('botHeroAvt').innerHTML = svgAvatar('bot');
+      el('botAvt').innerHTML = svgAvatar('bot');
+
+      try {
+        var savedName = localStorage.getItem('phom_name');
+        if (savedName) el('nameInput').value = savedName;
+      } catch (e) {}
+
+      function toggleMusic(forceState) {
+        var next = (typeof forceState === 'boolean') ? forceState : !musicOn;
+        if (!next) {
+          musicOn = false;
+          if (musicInt) { clearInterval(musicInt); musicInt = null; }
+          el('musicBtn').textContent = 'Nhạc: Tắt';
+          try { localStorage.setItem('phom_music', '0'); } catch (e) {}
+          return;
+        }
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!musicCtx) musicCtx = new AC();
+          if (musicCtx.state === 'suspended') musicCtx.resume();
+          var chords = [[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+          var step = 0;
+          var loop = function () {
+            if (!musicOn || !musicCtx) return;
+            var ch = chords[step++ % chords.length];
+            for (var i = 0; i < ch.length; i++) {
+              var o = musicCtx.createOscillator();
+              var g = musicCtx.createGain();
+              var t = musicCtx.currentTime + i * 0.35;
+              o.type = 'sine';
+              o.frequency.setValueAtTime(ch[i], t);
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.exponentialRampToValueAtTime(0.018, t + 0.08);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+              o.connect(g); g.connect(musicCtx.destination);
+              o.start(t); o.stop(t + 1.9);
+            }
+          };
+          musicOn = true;
+          el('musicBtn').textContent = 'Nhạc: Bật';
+          try { localStorage.setItem('phom_music', '1'); } catch (e) {}
+          loop();
+          musicInt = setInterval(loop, 3200);
+        } catch (e) {}
+      }
+
+      function playWinSound() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!musicCtx) musicCtx = new AC();
+          if (musicCtx.state === 'suspended') musicCtx.resume();
+          var notes = [523.25, 659.25, 783.99, 1046.5];
+          for (var i = 0; i < notes.length; i++) {
+            var o = musicCtx.createOscillator();
+            var g = musicCtx.createGain();
+            var t = musicCtx.currentTime + i * 0.11;
+            o.type = 'triangle'; o.frequency.setValueAtTime(notes[i], t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.055, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+            o.connect(g); g.connect(musicCtx.destination);
+            o.start(t); o.stop(t + 0.5);
+          }
+        } catch (e) {}
+      }
+
+      function showLobbyMsg(msg) {
+        var box = el('lobbyMsg');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function refreshWallet() {
+        if (!sb) return;
+        sb.from('wallets').select('balance').eq('player_id', playerId).maybeSingle().then(function (res) {
+          if (res.error) {
+            el('sqlWarn').textContent = 'Chưa chạy file phom.sql trên Supabase. Hãy chạy phom.sql trong SQL Editor để chơi online.';
+            el('sqlWarn').classList.remove('hidden');
+            return;
+          }
+          myBalance = res.data ? Number(res.data.balance) : 0;
+          el('walletBtn').textContent = fmtMoney(myBalance);
+        });
+      }
+
+      function claimDaily() {
+        if (!sb) return;
+        sb.rpc('phom_claim', { p_player: playerId }).then(function (res) {
+          if (res.error) {
+            showLobbyMsg('Chưa chạy phom.sql trên Supabase!');
+            return;
+          }
+          myBalance = Number(res.data || 0);
+          el('walletBtn').textContent = fmtMoney(myBalance);
+          el('claimBtn').textContent = 'Ví hiện tại: ' + fmtMoney(myBalance);
+        });
+      }
+
+      function myIndex() {
+        if (!state || !state.ids) return -1;
+        if (state.ids[0] === playerId) return 0;
+        if (state.ids[1] === playerId) return 1;
+        return -1;
+      }
+
+      function cardEl(c, opts) {
+        opts = opts || {};
+        var d = document.createElement('div');
+        d.className = 'pcard ' + (Core.isRed(c) ? 'red' : 'blk');
+        if (opts.selected) d.className += ' selected';
+        if (opts.inMeld) d.className += ' in-meld';
+        if (opts.locked) d.className += ' locked';
+
+        var corner = document.createElement('div');
+        corner.className = 'pcard-corner';
+        corner.textContent = Core.RANKS[Core.rank(c)];
+        d.appendChild(corner);
+
+        var mid = document.createElement('div');
+        mid.className = 'pcard-mid';
+        mid.textContent = Core.SUITS[Core.suit(c)];
+        d.appendChild(mid);
+
+        if (opts.inMeld) {
+          var tag = document.createElement('div');
+          tag.className = 'pcard-tag';
+          tag.textContent = 'Phỏm';
+          d.appendChild(tag);
+        }
+        if (opts.onClick) d.addEventListener('click', opts.onClick);
+        return d;
+      }
+
+      function applyServerRoom(row) {
+        if (!row) return;
+        if (row.version <= roomVersion && roomCode === row.code) return; // bỏ qua gói tin cũ
+        roomCode = row.code;
+        roomVersion = row.version;
+        state = row.state;
+        try { localStorage.setItem('phom_room', roomCode); } catch (e) {}
+        render();
+      }
+
+      function subscribeRoom(code) {
+        if (!sb) return;
+        if (realtimeCh) sb.removeChannel(realtimeCh);
+        realtimeCh = sb.channel('phom_' + code)
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'phom_rooms', filter: 'code=eq.' + code }, function (payload) {
+            if (payload && payload.new) {
+              applyServerRoom(payload.new);
+              refreshWallet();
+            }
+          })
+          .subscribe();
+
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(function () {
+          if (!roomCode) return;
+          sb.from('phom_rooms').select('*').eq('code', roomCode).maybeSingle().then(function (r) {
+            if (r.data) applyServerRoom(r.data);
+          });
+        }, 3000);
+      }
+
+      function commit(mutator) {
+        if (!sb || !roomCode || !state) return Promise.resolve(false);
+        var res = mutator(JSON.parse(JSON.stringify(state)));
+        if (!res || !res.state) return Promise.resolve(false);
+        var pay = res.pay || { from: null, to: null, amount: 0 };
+        return sb.rpc('phom_commit', {
+          p_code: roomCode,
+          p_version: roomVersion,
+          p_state: res.state,
+          p_from: pay.from,
+          p_to: pay.to,
+          p_amount: pay.amount
+        }).then(function (rpcRes) {
+          if (rpcRes.error) return false;
+          var info = rpcRes.data || {};
+          if (info.ok) {
+            roomVersion = info.version;
+            state = res.state;
+            if (state.result && typeof info.paid === 'number' && pay.amount > 0) {
+              state.result.paid = info.paid;
+            }
+            refreshWallet();
+            render();
+            return true;
+          }
+          // Conflict -> tải lại bản mới nhất
+          return sb.from('phom_rooms').select('*').eq('code', roomCode).maybeSingle().then(function (r) {
+            if (r.data) applyServerRoom(r.data);
+            return false;
+          });
+        });
+      }
+
+      function createRoom() {
+        var name = el('nameInput').value.trim() || 'Người chơi 1';
+        try { localStorage.setItem('phom_name', name); } catch (e) {}
+        var code = randomCode();
+        var init = {
+          phase: 'lobby',
+          round: 1,
+          ids: [playerId],
+          names: [name],
+          first: 0,
+          bet: 100000,
+          betAccepted: false,
+          deck: [],
+          hands: [[], []],
+          eaten: [[], []],
+          discards: [[], []],
+          turn: 0,
+          took: false,
+          count: 0,
+          bot: botPick('wait'),
+          shuffleChoice: null,
+          dealChoice: null,
+          result: null,
+          ask: null
+        };
+        sb.from('phom_rooms').insert({ code: code, state: init, version: 1 }).select().single().then(function (res) {
+          if (res.error) {
+            showLobbyMsg('Lỗi tạo phòng: ' + res.error.message);
+            return;
+          }
+          roomVersion = 0;
+          applyServerRoom(res.data);
+          subscribeRoom(code);
+        });
+      }
+
+      function joinRoom(rawCode) {
+        var code = String(rawCode || '').trim().toUpperCase();
+        if (code.length < 4 || code.length > 6) {
+          showLobbyMsg('Mã phòng cần từ 4 đến 6 ký tự.');
+          return;
+        }
+        var name = el('nameInput').value.trim() || 'Người chơi 2';
+        try { localStorage.setItem('phom_name', name); } catch (e) {}
+        sb.rpc('phom_join', { p_code: code, p_player: playerId, p_name: name }).then(function (res) {
+          if (res.error) { showLobbyMsg('Lỗi vào phòng: ' + res.error.message); return; }
+          if (res.data === 'missing') { showLobbyMsg('Không tìm thấy phòng ' + code + '.'); return; }
+          if (res.data === 'full') { showLobbyMsg('Phòng đã đủ 2 người.'); return; }
+          sb.from('phom_rooms').select('*').eq('code', code).single().then(function (r) {
+            if (r.data) {
+              roomVersion = 0;
+              applyServerRoom(r.data);
+              subscribeRoom(code);
+            }
+          });
+        });
+      }
+
+      function dealCardsNow(s) {
+        var deck = s.deck && s.deck.length === 52 ? s.deck.slice() : Core.shuffleDeck(Core.makeDeck());
+        var f = s.first || 0;
+        var other = 1 - f;
+        s.hands = [[], []];
+        s.eaten = [[], []];
+        s.discards = [[], []];
+        for (var i = 0; i < 9; i++) {
+          s.hands[f].push(deck.pop());
+          s.hands[other].push(deck.pop());
+        }
+        s.hands[f].push(deck.pop()); // người đi trước 10 lá
+        s.deck = deck; // còn 33 lá
+        s.turn = f;
+        s.took = true; // người 10 lá chỉ đánh 1 lá đầu
+        s.count = 0;
+        s.phase = 'play';
+        s.bot = 'Đã chia xong! ' + s.names[f] + ' giữ 10 lá đánh trước nhé!';
+
+        // Kiểm tra Ù khan ngay sau khi chia
+        var uk0 = Core.isUKhan(s.hands[f]);
+        var uk1 = Core.isUKhan(s.hands[other]);
+        if (uk0 || uk1) {
+          var winner = uk0 ? f : other;
+          var loser = 1 - winner;
+          s.phase = 'ended';
+          s.result = { winner: winner, multiplier: 3, reason: 'Ù khan ngay khi chia bài!', paid: 0 };
+          s.bot = botPick('win');
+          return { state: s, pay: { from: s.ids[loser], to: s.ids[winner], amount: s.bet * 3 } };
+        }
+        return { state: s };
+      }
+
+      function finishRoundIfDone(s, forcedWinner, forcedMult, forcedReason) {
+        var winner, mult, reason;
+        if (typeof forcedWinner === 'number') {
+          winner = forcedWinner;
+          mult = forcedMult || 3;
+          reason = forcedReason || 'Ù!';
+        } else {
+          var res = Core.settle([
+            { hand: s.hands[0], eaten: s.eaten[0] },
+            { hand: s.hands[1], eaten: s.eaten[1] }
+          ], s.first);
+          winner = res.winner;
+          mult = res.multiplier;
+          reason = res.reason;
+        }
+        var loser = 1 - winner;
+        s.phase = 'ended';
+        s.result = { winner: winner, multiplier: mult, reason: reason, paid: 0 };
+        s.bot = botPick('win');
+        return { state: s, pay: { from: s.ids[loser], to: s.ids[winner], amount: s.bet * mult } };
+      }
+
+      function render() {
+        if (!state || !roomCode) {
+          el('lobbyView').classList.remove('hidden');
+          el('gameView').classList.add('hidden');
+          el('roomPill').classList.add('hidden');
+          return;
+        }
+        var me = myIndex();
+        if (me === -1) return;
+        var opp = 1 - me;
+
+        el('lobbyView').classList.add('hidden');
+        el('gameView').classList.remove('hidden');
+        el('roomPill').classList.remove('hidden');
+        el('roomPill').textContent = 'Phòng: ' + roomCode;
+
+        el('myAvt').innerHTML = svgAvatar(me === 0 ? 'p1' : 'p2');
+        el('oppAvt').innerHTML = svgAvatar(opp === 0 ? 'p1' : 'p2');
+        el('myName').textContent = state.names[me] + ' (Bạn)';
+        el('oppName').textContent = state.names[opp] || 'Đang chờ người vào...';
+        el('oppMeta').textContent = state.hands && state.hands[opp] ? state.hands[opp].length + ' lá' : '0 lá';
+        el('phaseBadge').textContent = 'Ván ' + (state.round || 1);
+        el('betBadge').textContent = 'Cược: ' + fmtMoney(state.bet || 0);
+        el('botSpeech').textContent = state.bot || '';
+
+        // Stages
+        el('stageWait').classList.toggle('hidden', state.phase !== 'lobby');
+        el('stageBet').classList.toggle('hidden', state.phase !== 'bet');
+        el('stageShuffle').classList.toggle('hidden', state.phase !== 'shuffle');
+        el('stageDeal').classList.toggle('hidden', state.phase !== 'deal');
+        el('stagePlay').classList.toggle('hidden', state.phase !== 'play' && state.phase !== 'ended');
+        el('actionBar').classList.toggle('hidden', state.phase !== 'play');
+
+        if (state.phase === 'lobby') {
+          el('waitCodeText').textContent = roomCode;
+        }
+
+        if (state.phase === 'bet') {
+          var isFirst = me === state.first;
+          el('betPrompt').textContent = isFirst
+            ? 'Bạn đi trước! Chọn mức cược bàn:'
+            : state.names[state.first] + ' chọn cược ' + fmtMoney(state.bet) + '. Bạn đồng ý không?';
+          el('betOptions').classList.toggle('hidden', !isFirst);
+          el('acceptBetBtn').classList.toggle('hidden', isFirst);
+          var btns = document.querySelectorAll('.bet-opt');
+          for (var bi = 0; bi < btns.length; bi++) {
+            var val = Number(btns[bi].getAttribute('data-bet'));
+            btns[bi].className = val === state.bet ? 'bet-opt btn-pill btn-pink' : 'bet-opt btn-pill';
+          }
+        }
+
+        if (state.phase === 'shuffle') {
+          var myShuf = me === state.first;
+          el('shufflePrompt').textContent = myShuf
+            ? (state.shuffleChoice === 'self' ? 'Bấm nút để tự xáo bài!' : 'Bạn muốn tự xáo bài không?')
+            : 'Bot Na đang hỏi ' + state.names[state.first] + ' xáo bài...';
+          el('shuffleAskBtns').classList.toggle('hidden', !myShuf || state.shuffleChoice === 'self');
+          el('doShuffleBtn').classList.toggle('hidden', !myShuf || state.shuffleChoice !== 'self');
+        }
+
+        if (state.phase === 'deal') {
+          var myDeal = me === state.first;
+          el('dealPrompt').textContent = myDeal
+            ? (state.dealChoice === 'self' ? 'Bấm nút để tự chia bài!' : 'Bạn muốn tự chia bài không?')
+            : 'Bot Na đang hỏi ' + state.names[state.first] + ' chia bài...';
+          el('dealAskBtns').classList.toggle('hidden', !myDeal || state.dealChoice === 'self');
+          el('doDealBtn').classList.toggle('hidden', !myDeal || state.dealChoice !== 'self');
+        }
+
+        if (state.phase === 'play' || state.phase === 'ended') {
+          el('nocCount').textContent = state.deck ? state.deck.length : 0;
+          el('turnTag').textContent = state.phase === 'ended' ? 'Hết ván' : (state.turn === me ? 'Lượt BẠN' : 'Lượt ' + state.names[state.turn]);
+
+          var d0 = el('discardP0'); d0.innerHTML = '';
+          var d1 = el('discardP1'); d1.innerHTML = '';
+          var arr0 = state.discards[0] || [];
+          var arr1 = state.discards[1] || [];
+          if (arr0.length > 0) d0.appendChild(cardEl(arr0[arr0.length - 1], {}));
+          if (arr1.length > 0) d1.appendChild(cardEl(arr1[arr1.length - 1], {}));
+
+          var myTurn = state.phase === 'play' && state.turn === me;
+          var oppDiscs = state.discards[opp] || [];
+          var topOpp = oppDiscs.length > 0 ? oppDiscs[oppDiscs.length - 1] : null;
+          var canEatNow = myTurn && !state.took && topOpp !== null && Core.canEat(state.hands[me], topOpp, state.eaten[me]);
+
+          el('eatBtn').disabled = !canEatNow;
+          el('drawBtn').disabled = !(myTurn && !state.took && state.deck.length > 0);
+          el('discardBtn').disabled = !(myTurn && state.took && selectedCard !== null);
+        }
+
+        // Render my hand
+        var hand = state.hands && state.hands[me] ? state.hands[me] : [];
+        var eaten = state.eaten && state.eaten[me] ? state.eaten[me] : [];
+        var ana = hand.length > 0 ? Core.analyze(hand, eaten) : { melds: [], trash: [], points: 0 };
+        var meldMap = {};
+        if (ana) {
+          for (var mi = 0; mi < ana.melds.length; mi++) {
+            for (var mj = 0; mj < ana.melds[mi].length; mj++) meldMap[ana.melds[mi][mj]] = true;
+          }
+        }
+        el('myPoints').textContent = (ana ? ana.points : Core.sumPoints(hand)) + ' điểm lẻ • ' + (ana ? ana.melds.length : 0) + ' Phỏm';
+
+        var eatenMap = {};
+        for (var ei = 0; ei < eaten.length; ei++) eatenMap[eaten[ei]] = true;
+
+        var hWrap = el('myHand');
+        hWrap.innerHTML = '';
+        for (var hi = 0; hi < hand.length; hi++) {
+          (function (c) {
+            var isLocked = !!eatenMap[c];
+            var ce = cardEl(c, {
+              selected: selectedCard === c,
+              inMeld: !!meldMap[c],
+              locked: isLocked,
+              onClick: function () {
+                if (isLocked) return;
+                selectedCard = (selectedCard === c) ? null : c;
+                render();
+              }
+            });
+            hWrap.appendChild(ce);
+          })(hand[hi]);
+        }
+
+        // Pending mortgage ask
+        if (state.ask) {
+          var isFromMe = state.ask.from === playerId;
+          el('askBarText').textContent = isFromMe
+            ? 'Đang chờ đối phương duyệt thế chấp "' + state.ask.item + '" (' + fmtMoney(state.ask.amount) + ')...'
+            : state.names[opp] + ' muốn thế chấp "' + state.ask.item + '" vay ' + fmtMoney(state.ask.amount) + '. Đồng ý?';
+          el('askBarBtns').classList.toggle('hidden', isFromMe);
+          el('askBar').classList.remove('hidden');
+        } else {
+          el('askBar').classList.add('hidden');
+        }
+
+        // Victory Modal
+        if (state.phase === 'ended' && state.result) {
+          var r = state.result;
+          el('winTitle').textContent = state.names[r.winner] + ' thắng ván ' + state.round + '!';
+          el('winDesc').textContent = r.reason + ' (x' + r.multiplier + ' cược)';
+          var a0 = Core.analyze(state.hands[0], state.eaten[0]) || { points: Core.sumPoints(state.hands[0]), melds: [] };
+          var a1 = Core.analyze(state.hands[1], state.eaten[1]) || { points: Core.sumPoints(state.hands[1]), melds: [] };
+          var sum = el('winSummary');
+          sum.innerHTML = '';
+          var p0Line = document.createElement('div');
+          p0Line.textContent = state.names[0] + ': ' + a0.points + ' điểm (' + a0.melds.length + ' Phỏm)';
+          var p1Line = document.createElement('div');
+          p1Line.textContent = state.names[1] + ': ' + a1.points + ' điểm (' + a1.melds.length + ' Phỏm)';
+          var payLine = document.createElement('div');
+          payLine.style.marginTop = '6px';
+          payLine.style.fontWeight = '800';
+          payLine.style.color = '#fcd34d';
+          payLine.textContent = 'Tiền thực chuyển: ' + fmtMoney(r.paid || 0);
+          sum.appendChild(p0Line);
+          sum.appendChild(p1Line);
+          sum.appendChild(payLine);
+
+          el('winAskBtn').classList.toggle('hidden', myBalance > 0);
+          el('winModal').classList.remove('hidden');
+
+          if (lastWinRound !== state.round) {
+            lastWinRound = state.round;
+            playWinSound();
+            if (typeof window.confetti === 'function') {
+              try {
+                window.confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 }, colors: ['#f472b6', '#fcd34d', '#34d399', '#ffffff'] });
+              } catch (e) {}
+            }
+          }
+        } else {
+          el('winModal').classList.add('hidden');
+        }
+      }
+
+      // --- Button Events ---
+      el('musicBtn').addEventListener('click', function () { toggleMusic(); });
+      el('claimBtn').addEventListener('click', claimDaily);
+      el('walletBtn').addEventListener('click', function () {
+        if (roomCode && state) el('askModal').classList.remove('hidden');
+        else claimDaily();
+      });
+      el('createRoomBtn').addEventListener('click', createRoom);
+      el('joinRoomBtn').addEventListener('click', function () { joinRoom(el('joinCodeInput').value); });
+
+      var betBtns = document.querySelectorAll('.bet-opt');
+      for (var i = 0; i < betBtns.length; i++) {
+        betBtns[i].addEventListener('click', function () {
+          var amt = Number(this.getAttribute('data-bet'));
+          commit(function (s) {
+            s.bet = amt;
+            return { state: s };
+          });
+        });
+      }
+
+      el('acceptBetBtn').addEventListener('click', function () {
+        commit(function (s) {
+          s.phase = 'shuffle';
+          s.shuffleChoice = null;
+          s.bot = botPick('shuffle');
+          return { state: s };
+        });
+      });
+
+      el('shuffleYesBtn').addEventListener('click', function () {
+        commit(function (s) { s.shuffleChoice = 'self'; return { state: s }; });
+      });
+      el('shuffleNoBtn').addEventListener('click', function () {
+        el('shuffleDeckEl').classList.add('shuffling');
+        setTimeout(function () { el('shuffleDeckEl').classList.remove('shuffling'); }, 900);
+        commit(function (s) {
+          s.deck = Core.shuffleDeck(Core.makeDeck());
+          s.phase = 'deal';
+          s.dealChoice = null;
+          s.bot = botPick('deal');
+          return { state: s };
+        });
+      });
+      el('doShuffleBtn').addEventListener('click', function () {
+        el('shuffleDeckEl').classList.add('shuffling');
+        setTimeout(function () { el('shuffleDeckEl').classList.remove('shuffling'); }, 900);
+        commit(function (s) {
+          s.deck = Core.shuffleDeck(Core.makeDeck());
+          s.phase = 'deal';
+          s.dealChoice = null;
+          s.bot = botPick('deal');
+          return { state: s };
+        });
+      });
+
+      el('dealYesBtn').addEventListener('click', function () {
+        commit(function (s) { s.dealChoice = 'self'; return { state: s }; });
+      });
+      el('dealNoBtn').addEventListener('click', function () {
+        commit(function (s) { return dealCardsNow(s); });
+      });
+      el('doDealBtn').addEventListener('click', function () {
+        commit(function (s) { return dealCardsNow(s); });
+      });
+
+      el('sortBtn').addEventListener('click', function () {
+        var me = myIndex();
+        if (me === -1 || !state) return;
+        commit(function (s) {
+          s.hands[me].sort(function (a, b) {
+            var ra = Core.rank(a), rb = Core.rank(b);
+            return ra !== rb ? ra - rb : Core.suit(a) - Core.suit(b);
+          });
+          return { state: s };
+        });
+      });
+
+      el('eatBtn').addEventListener('click', function () {
+        var me = myIndex();
+        var opp = 1 - me;
+        commit(function (s) {
+          if (s.turn !== me || s.took) return null;
+          var oppD = s.discards[opp];
+          if (!oppD || oppD.length === 0) return null;
+          var card = oppD[oppD.length - 1];
+          if (!Core.canEat(s.hands[me], card, s.eaten[me])) return null;
+          oppD.pop();
+          s.hands[me].push(card);
+          s.eaten[me].push(card);
+          s.took = true;
+          s.bot = botPick('eat');
+          if (Core.isU(s.hands[me], s.eaten[me])) {
+            return finishRoundIfDone(s, me, 3, 'Ù sau khi ăn bài!');
+          }
+          return { state: s };
+        });
+      });
+
+      el('drawBtn').addEventListener('click', function () {
+        var me = myIndex();
+        commit(function (s) {
+          if (s.turn !== me || s.took || !s.deck.length) return null;
+          var card = s.deck.pop();
+          s.hands[me].push(card);
+          s.took = true;
+          s.bot = botPick('draw');
+          if (Core.isU(s.hands[me], s.eaten[me])) {
+            return finishRoundIfDone(s, me, 3, 'Ù sau khi bốc nọc!');
+          }
+          return { state: s };
+        });
+      });
+
+      el('discardBtn').addEventListener('click', function () {
+        var me = myIndex();
+        if (selectedCard === null) return;
+        var drop = selectedCard;
+        selectedCard = null;
+        commit(function (s) {
+          if (s.turn !== me || !s.took) return null;
+          var legal = Core.legalDiscards(s.hands[me], s.eaten[me]);
+          if (legal.indexOf(drop) === -1) return null;
+          var nextH = s.hands[me].filter(function (c) { return c !== drop; });
+          if (s.eaten[me] && s.eaten[me].length > 0 && Core.analyze(nextH, s.eaten[me]) === null) return null;
+          s.hands[me] = nextH;
+          s.discards[me].push(drop);
+          s.count = (s.count || 0) + 1;
+          s.took = false;
+          if (s.count >= 8) {
+            return finishRoundIfDone(s);
+          }
+          s.turn = 1 - me;
+          return { state: s };
+        });
+      });
+
+      el('nextRoundBtn').addEventListener('click', function () {
+        lastWinRound = 0;
+        selectedCard = null;
+        commit(function (s) {
+          var nextFirst = s.result ? s.result.winner : s.first;
+          s.round = (s.round || 1) + 1;
+          s.first = nextFirst;
+          s.phase = 'bet';
+          s.hands = [[], []];
+          s.eaten = [[], []];
+          s.discards = [[], []];
+          s.deck = [];
+          s.result = null;
+          s.shuffleChoice = null;
+          s.dealChoice = null;
+          s.bot = botPick('bet');
+          return { state: s };
+        });
+      });
+
+      // Mortgage modal
+      el('openAskBtn').addEventListener('click', function () { el('askModal').classList.remove('hidden'); });
+      el('winAskBtn').addEventListener('click', function () { el('askModal').classList.remove('hidden'); });
+      el('closeAskBtn').addEventListener('click', function () { el('askModal').classList.add('hidden'); });
+      var presets = document.querySelectorAll('.preset-ask');
+      for (var pi = 0; pi < presets.length; pi++) {
+        presets[pi].addEventListener('click', function () {
+          el('askItemInput').value = this.getAttribute('data-item');
+          el('askAmtInput').value = this.getAttribute('data-amt');
+        });
+      }
+      el('sendAskBtn').addEventListener('click', function () {
+        var item = el('askItemInput').value.trim();
+        var amt = Math.max(0, Math.floor(Number(el('askAmtInput').value) || 0));
+        if (!item || amt <= 0) return;
+        el('askModal').classList.add('hidden');
+        commit(function (s) {
+          s.ask = { from: playerId, item: item, amount: amt };
+          return { state: s };
+        });
+      });
+      el('askAcceptBtn').addEventListener('click', function () {
+        commit(function (s) {
+          if (!s.ask || s.ask.from === playerId) return null;
+          var ask = s.ask;
+          s.ask = null;
+          s.bot = 'Giao dịch thế chấp hoàn tất!';
+          return { state: s, pay: { from: playerId, to: ask.from, amount: ask.amount } };
+        });
+      });
+      el('askRejectBtn').addEventListener('click', function () {
+        commit(function (s) {
+          if (!s.ask) return null;
+          s.ask = null;
+          s.bot = 'Bên kia chưa đồng ý kèo thế chấp này rồi.';
+          return { state: s };
+        });
+      });
+
+      // Reload room on visibility change
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && roomCode && sb) {
+          sb.from('phom_rooms').select('*').eq('code', roomCode).maybeSingle().then(function (r) {
+            if (r.data) applyServerRoom(r.data);
+          });
+          refreshWallet();
+        }
+      });
+
+      // Init
+      refreshWallet();
+      try {
+        if (localStorage.getItem('phom_music') === '1') {
+          el('musicBtn').textContent = 'Nhạc: Tắt';
+        }
+        var lastRoom = localStorage.getItem('phom_room');
+        if (lastRoom && sb) {
+          sb.from('phom_rooms').select('*').eq('code', lastRoom).maybeSingle().then(function (r) {
+            if (r.data && r.data.state && r.data.state.ids && (r.data.state.ids[0] === playerId || r.data.state.ids[1] === playerId)) {
+              roomVersion = 0;
+              applyServerRoom(r.data);
+              subscribeRoom(lastRoom);
+            }
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
