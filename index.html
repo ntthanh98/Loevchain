@@ -179,6 +179,14 @@
             <div class="text-sm font-extrabold">Rút Gỗ 3D</div>
             <div class="text-[11px] muted">Xoay 360° • Ẩn thử thách</div>
           </button>
+
+          <a href="bom.html" class="col-span-2 rounded-2xl p-3.5 border border-rose-400 bg-rose-500/20 flex items-center justify-between">
+            <span>
+              <span class="block text-sm font-extrabold">💣 Gỡ Bom Tình Yêu</span>
+              <span class="block text-[11px] muted">2–5 người • Một người cầm bom, người kia cầm sách</span>
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white">Mới</span>
+          </a>
         </div>
 
         <div class="space-y-3.5">
@@ -761,7 +769,7 @@
       if (!(await removeMyQueueRow())) return; // người khác vừa lấy mình
       const { data: del } = await sb.from("match_queue").delete().eq("id", waiting.id).select();
       if (!del || !del.length) { await addMyQueueRow(q); return; }
-      const payload = createNewMatchObject(q.game, q.mode, mildestVibe(waiting.vibe, q.vibe), Math.max(waiting.turn_seconds ?? 30, q.turnSec), waiting.player_id, waiting.nickname, playerId, q.nickname, false);
+      const payload = createNewMatchObject(q.game, q.mode, mildestVibe(waiting.vibe, q.vibe), Math.max(waiting.turn_seconds == null ? 30 : waiting.turn_seconds, q.turnSec), waiting.player_id, waiting.nickname, playerId, q.nickname, false);
       const { data: created, error: createErr } = await sb.from("matches").insert(payload).select().single();
       if (createErr) throw createErr;
       stopQueue();
