@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gỡ bom tình yêu — LoveChain</title>
+<style>
+/* Không dùng Tailwind, thư viện hay cú pháp mới để chạy được trên iPhone đời cũ */
+*{box-sizing:border-box}
+body{margin:0;padding:14px 16px 40px;background:#1a0b16;color:#fdeef6;font:16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;-webkit-text-size-adjust:100%}
+#app{max-width:460px;margin:0 auto}
+#app>*{margin:0 0 12px}
+h1{font-size:30px;line-height:1.2;color:#ff4f8b}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 8px}
+a{color:#ff9dbd}
+button,input{font:600 16px -apple-system,sans-serif;border:2px solid #5a2b4b;border-radius:12px;background:#2e1527;color:#fdeef6;padding:12px;touch-action:manipulation;-webkit-appearance:none}
+button{cursor:pointer}
+.wide{display:block;width:100%;margin-bottom:8px;text-align:left}
+.main{background:#ff4f8b;border-color:#ff4f8b;color:#2a0716;text-align:center}
+.dim{color:#c79ab4;font-weight:400}
+.box{background:#2e1527;border:2px solid #5a2b4b;border-radius:16px;padding:14px}
+.done{border-color:#4fd18b}
+.page{background:#fbf3e4;color:#3a2230;border-left:8px solid #ff4f8b;border-radius:6px 16px 16px 6px;padding:14px}
+.page li{margin-bottom:6px}.page ol,.box ol{padding-left:22px;margin:6px 0}
+.code{font:800 34px Menlo,monospace;letter-spacing:6px;text-align:center}
+#code{width:100%;text-align:center;font-size:26px;letter-spacing:6px}
+#hud{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:#1a0b16;display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+#clock{font:800 36px Menlo,monospace;color:#ff4f8b}
+#clock.low{color:#ffc857}
+#msg{min-height:24px;text-align:center;color:#ffc857;font-weight:600}
+.row{display:flex;flex-wrap:wrap;margin:0 -4px}
+.row>*{margin:4px;flex:1 0 40%}
+.wire{display:flex;align-items:center;width:100%;margin-bottom:8px;background:#14070f;height:46px}
+.wire i{flex:1;height:10px;border-radius:5px;margin-right:10px}
+.wire.cut i{opacity:.25}
+.wire span{width:52px;text-align:right}
+.sym{font-size:38px;line-height:1;background:#14070f}
+.hit{border-color:#4fd18b;color:#4fd18b}
+#big{display:block;margin:0 auto;width:140px;height:140px;border-radius:70px;font-size:26px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#strip{height:18px;border-radius:9px;margin-top:12px;background:#14070f}
+.maze{display:block;margin:0 auto;width:100%;max-width:260px}
+.pad{display:block;width:204px;margin:10px auto 0;text-align:center}
+.pad button{width:60px;margin:3px;font-size:22px}
+.pads button{height:64px;opacity:.55;color:#14070f}
+.pads button.lit{opacity:1;box-shadow:0 0 18px #fff}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+td,th{border:1px solid #cdb89a;padding:6px;text-align:center}
+.cols{display:flex;text-align:center}
+.cols div{flex:1;margin:2px;background:#efe2c9;border-radius:8px;padding:6px 0;font-size:30px;line-height:1.5}
+.cols b{display:block;font-size:13px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+var app = document.getElementById("app");
+var $ = function (id) { return document.getElementById(id); };
+var each = function (sel, fn) { Array.prototype.forEach.call(app.querySelectorAll(sel), fn); };
+
+/* ---------- Ngẫu nhiên theo mã: hai máy nhập cùng mã sẽ ra cùng bom và cùng luật ---------- */
+function rng(seed) {
+  var a = seed >>> 0;
+  return function (n) {
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return Math.floor(((t ^ (t >>> 14)) >>> 0) / 4294967296 * n);
+  };
+}
+function shuffle(r, list) {
+  var a = list.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = r(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function pick(r, list) { return list[r(list.length)]; }
+
+var HEX = { "đỏ": "#e63946", "xanh": "#3a86ff", "vàng": "#ffd23f", "trắng": "#f4f4f4" };
+var COLORS = Object.keys(HEX);
+
+/* ---------- 6 loại mô-đun. make: dựng đề + luật. book: trang sách. play: phần trên bom. ---------- */
+var MODULES = {
+  wires: {
+    name: "Dây tơ hồng",
+    make: function (r) {
+      var wires = [], n = 4 + r(3), i;
+      for (i = 0; i < n; i++) wires.push(pick(r, COLORS));
+      var serial = 100 + r(900);
+      function count(c) { return wires.filter(function (w) { return w === c; }).length; }
+      function byColor(c, last) {
+        return { text: "cắt dây " + c + (last ? " dưới cùng" : " trên cùng"), at: function () { return last ? wires.lastIndexOf(c) : wires.indexOf(c); } };
+      }
+      function byPlace() {
+        return pick(r, [
+          { text: "cắt dây thứ 1", at: function () { return 0; } },
+          { text: "cắt dây thứ 2", at: function () { return 1; } },
+          { text: "cắt dây thứ 3", at: function () { return 2; } },
+          { text: "cắt dây dưới cùng", at: function () { return n - 1; } }]);
+      }
+      var kinds = [
+        function (c) { return { text: "Không có dây " + c, ok: count(c) === 0, act: byPlace() }; },
+        function (c) { return { text: "Có từ 2 dây " + c + " trở lên", ok: count(c) > 1, act: byColor(c, r(2)) }; },
+        function (c) { return { text: "Có đúng 1 dây " + c, ok: count(c) === 1, act: r(2) ? byColor(c, false) : byPlace() }; },
+        function (c) { return { text: "Dây dưới cùng màu " + c, ok: wires[n - 1] === c, act: byPlace() }; },
+        function () { var odd = r(2); return { text: "Số máy là số " + (odd ? "lẻ" : "chẵn"), ok: serial % 2 === odd, act: byPlace() }; }
+      ];
+      var rules = shuffle(r, kinds).slice(0, 3).map(function (k) { return k(pick(r, COLORS)); });
+      var other = byPlace();
+      var hit = rules.filter(function (x) { return x.ok; })[0];
+      return { wires: wires, serial: serial, rules: rules, other: other, answer: (hit ? hit.act : other).at() };
+    },
+    book: function (d) {
+      return "<p>Hỏi màu các dây từ trên xuống và số máy. Chỉ cắt <b>một</b> dây, theo luật <b>đầu tiên</b> đúng:</p><ol>" +
+        d.rules.map(function (x) { return "<li>" + x.text + ": " + x.act.text + ".</li>"; }).join("") +
+        "<li>Còn lại: " + d.other.text + ".</li></ol>";
+    },
+    play: function (d, el, api) {
+      el.innerHTML = "<p>Số máy: <b>" + d.serial + "</b></p>" + d.wires.map(function (c, i) {
+        return '<button class="wire" data-w="' + i + '"><i style="background:' + HEX[c] + '"></i><span>' + c + "</span></button>";
+      }).join("");
+      each("[data-w]", function (b) {
+        b.onclick = function () {
+          if (!api.active() || b.classList.contains("cut")) return;
+          b.classList.add("cut");
+          if (+b.getAttribute("data-w") === d.answer) api.solve(); else api.strike("Cắt nhầm dây!");
+        };
+      });
+    }
+  },
+
+  symbols: {
+    name: "Mật mã tim",
+    make: function (r) {
+      var all = "★ ☀ ☂ ♫ ✈ ☕ ⚓ ✂ ☘ ⚡ ❄ ✉ ⌛ ♞".split(" ");
+      var cols, keys, col, fits;
+      do {
+        cols = [0, 1, 2, 3].map(function () { return shuffle(r, all).slice(0, 6); });
+        col = pick(r, cols);
+        keys = shuffle(r, col).slice(0, 4);
+        fits = cols.filter(function (c) { return keys.every(function (k) { return c.indexOf(k) >= 0; }); });
+      } while (fits.length !== 1);
+      return { cols: cols, keys: keys, order: col.filter(function (s) { return keys.indexOf(s) >= 0; }) };
+    },
+    book: function (d) {
+      return "<p>Người cầm bom tả 4 ký hiệu. Tìm <b>cột duy nhất</b> chứa đủ cả 4, bảo họ bấm theo thứ tự từ trên xuống.</p><div class=cols>" +
+        d.cols.map(function (c, i) {
+          return "<div><b>Cột " + (i + 1) + "</b>" + c.map(function (s) { return "<span>" + s + "\uFE0E</span><br>"; }).join("") + "</div>";
+        }).join("") + "</div>";
+    },
+    play: function (d, el, api) {
+      var step = 0;
+      el.innerHTML = '<div class="row">' + d.keys.map(function (k) { return '<button class="sym" data-k="' + k + '">' + k + "\uFE0E</button>"; }).join("") + "</div>";
+      each("[data-k]", function (b) {
+        b.onclick = function () {
+          if (!api.active() || b.classList.contains("hit")) return;
+          if (b.getAttribute("data-k") === d.order[step]) {
+            b.classList.add("hit");
+            if (++step === d.order.length) api.solve();
+          } else {
+            step = 0;
+            each("[data-k]", function (x) { x.classList.remove("hit"); });
+            api.strike("Sai thứ tự, bấm lại từ đầu!");
+          }
+        };
+      });
+    }
+  },
+
+  button: {
+    name: "Nút cảm xúc",
+    make: function (r) {
+      var words = ["YÊU", "GIẬN", "NHỚ", "DỖI"], color = pick(r, COLORS), word = pick(r, words), pins = 1 + r(3);
+      var kinds = shuffle(r, [
+        function () { var c = pick(r, COLORS), w = pick(r, words); return { text: "Nút " + c + " ghi " + w, ok: color === c && word === w }; },
+        function () { var w = pick(r, words); return { text: "Có từ 2 pin và nút ghi " + w, ok: pins > 1 && word === w }; },
+        function () { var c = pick(r, COLORS); return { text: "Nút màu " + c, ok: color === c }; },
+        function () { var w = pick(r, words); return { text: "Nút ghi " + w, ok: word === w }; },
+        function () { var n = 1 + r(3); return { text: "Có đúng " + n + " pin", ok: pins === n }; }
+      ]).slice(0, 4);
+      var rules = kinds.map(function (k) { var x = k(); x.hold = r(2) === 1; return x; });
+      var other = r(2) === 1;
+      var hit = rules.filter(function (x) { return x.ok; })[0];
+      var digits = shuffle(r, ["1", "2", "3", "4", "5"]).slice(0, 4);
+      return { color: color, word: word, pins: pins, rules: rules, other: other, hold: hit ? hit.hold : other, strip: pick(r, COLORS), digits: digits };
+    },
+    book: function (d) {
+      var verb = function (h) { return h ? "<b>giữ</b>" : "<b>chạm nhanh</b>"; };
+      return "<p>Hỏi màu nút, chữ trên nút, số pin. Theo luật <b>đầu tiên</b> đúng:</p><ol>" +
+        d.rules.map(function (x) { return "<li>" + x.text + ": " + verb(x.hold) + ".</li>"; }).join("") +
+        "<li>Còn lại: " + verb(d.other) + ".</li></ol><p>Khi đang giữ, một dải màu sẽ sáng. Thả tay khi đồng hồ có chữ số:</p><ol>" +
+        COLORS.map(function (c, i) { return "<li>Dải " + c + ": số " + d.digits[i] + ".</li>"; }).join("") + "</ol>";
+    },
+    play: function (d, el, api) {
+      el.innerHTML = '<p>Pin: <b>' + d.pins + '</b></p><button id="big" style="background:' + HEX[d.color] + ";color:" +
+        (d.color === "đỏ" || d.color === "xanh" ? "#fff" : "#2a0716") + '">' + d.word + '</button><div id="strip"></div>';
+      var b = $("big"), strip = $("strip"), timer = 0, down = false, held = false;
+      function reset() { clearTimeout(timer); down = held = false; strip.style.background = ""; }
+      function press(e) {
+        e.preventDefault();
+        if (!api.active() || down) return;
+        down = true;
+        timer = setTimeout(function () { held = true; strip.style.background = HEX[d.strip]; }, 500);
+      }
+      function release(e) {
+        e.preventDefault();
+        if (!down) return;
+        var wasHeld = held;
+        reset();
+        if (!api.active()) return;
+        if (!d.hold) { if (wasHeld) api.strike("Nút này chỉ được chạm nhanh!"); else api.solve(); return; }
+        if (!wasHeld) api.strike("Nút này phải giữ!");
+        else if (api.clock().indexOf(d.digits[COLORS.indexOf(d.strip)]) >= 0) api.solve();
+        else api.strike("Thả tay sai lúc!");
+      }
+      b.addEventListener("touchstart", press);
+      b.addEventListener("touchend", release);
+      b.addEventListener("touchcancel", reset);
+      b.addEventListener("mousedown", press);
+      b.addEventListener("mouseup", release);
+      b.addEventListener("mouseleave", reset);
+      b.oncontextmenu = function () { return false; };
+    }
+  },
+
+  maze: {
+    name: "Đường đến tim",
+    make: function (r) {
+      var open = {}, seen = [true], stack = [0];
+      function near(c) {
+        var x = c % 5, y = Math.floor(c / 5), out = [];
+        if (y > 0) out.push(c - 5);
+        if (x < 4) out.push(c + 1);
+        if (y < 4) out.push(c + 5);
+        if (x > 0) out.push(c - 1);
+        return out;
+      }
+      while (stack.length) {
+        var c = stack[stack.length - 1];
+        var next = near(c).filter(function (n) { return !seen[n]; });
+        if (!next.length) { stack.pop(); continue; }
+        var n = pick(r, next);
+        open[c + "-" + n] = open[n + "-" + c] = true;
+        seen[n] = true;
+        stack.push(n);
+      }
+      var start = r(25), dist = {}, queue = [start];
+      dist[start] = 0;
+      for (var i = 0; i < queue.length; i++) {
+        near(queue[i]).forEach(function (m) {
+          if (open[queue[i] + "-" + m] && dist[m] === undefined) { dist[m] = dist[queue[i]] + 1; queue.push(m); }
+        });
+      }
+      return { open: open, start: start, goal: queue[queue.length - 1] };
+    },
+    book: function (d) {
+      var walls = "";
+      for (var c = 0; c < 25; c++) {
+        var x = c % 5 * 40 + 20, y = Math.floor(c / 5) * 40 + 20;
+        if (c % 5 < 4 && !d.open[c + "-" + (c + 1)]) walls += "M" + (x + 40) + " " + y + "v40";
+        if (c < 20 && !d.open[c + "-" + (c + 5)]) walls += "M" + x + " " + (y + 40) + "h40";
+      }
+      return "<p>Bản đồ chỉ có trong sách. Hỏi người cầm bom <b>chấm</b> và <b>tim</b> đang ở ô nào (A1 đến E5), rồi chỉ đường. Đâm tường là tính một lỗi.</p>" +
+        grid('<path d="M20 20h200v200H20Z' + walls + '" fill="none" stroke="#3a2230" stroke-width="4"/>', "#3a2230");
+    },
+    play: function (d, el, api) {
+      var at = d.start;
+      el.innerHTML = '<div id="map"></div><div class="pad"><button data-d="-5">↑</button><br><button data-d="-1">←</button><button data-d="5">↓</button><button data-d="1">→</button></div>';
+      function mark(c, ch, color) {
+        return '<text x="' + (c % 5 * 40 + 40) + '" y="' + (Math.floor(c / 5) * 40 + 49) + '" text-anchor="middle" font-size="26" fill="' + color + '">' + ch + "</text>";
+      }
+      function draw() {
+        var lines = "";
+        for (var i = 0; i <= 5; i++) lines += "M20 " + (20 + i * 40) + "h200M" + (20 + i * 40) + " 20v200";
+        $("map").innerHTML = grid('<path d="' + lines + '" fill="none" stroke="#5a2b4b"/>' + mark(d.goal, "♥", "#ff4f8b") + mark(at, "●", "#4fd18b"), "#c79ab4");
+      }
+      draw();
+      each("[data-d]", function (b) {
+        b.onclick = function () {
+          if (!api.active() || at === d.goal) return;
+          var to = at + Number(b.getAttribute("data-d"));
+          if (!d.open[at + "-" + to]) { api.strike("Đâm vào tường!"); return; }
+          at = to;
+          draw();
+          if (at === d.goal) api.solve();
+        };
+      });
+    }
+  },
+
+  pulse: {
+    name: "Nhịp tim",
+    make: function (r) {
+      var seq = [0, 1, 2].map(function () { return pick(r, COLORS); });
+      return { seq: seq, calm: shuffle(r, COLORS), hurt: shuffle(r, COLORS) };
+    },
+    book: function (d) {
+      return "<p>Đèn trên bom nháy 1, rồi 2, rồi 3 màu. Người cầm bom đọc màu, bạn đọc lại màu <b>phải bấm</b>:</p><table><tr><th>Đèn nháy</th><th>Chưa sai lỗi nào</th><th>Đã có lỗi</th></tr>" +
+        COLORS.map(function (c, i) { return "<tr><td>" + c + "</td><td>" + d.calm[i] + "</td><td>" + d.hurt[i] + "</td></tr>"; }).join("") + "</table>";
+    },
+    play: function (d, el, api) {
+      var stage = 1, pos = 0, playing = false;
+      el.innerHTML = '<div class="row pads">' + COLORS.map(function (c) { return '<button data-c="' + c + '" style="background:' + HEX[c] + '">' + c + "</button>"; }).join("") +
+        '</div><button id="replay" class="wide main">Xem đèn (đợt 1/3)</button>';
+      function lamp(c, on) { el.querySelector('[data-c="' + c + '"]').classList[on ? "add" : "remove"]("lit"); }
+      $("replay").onclick = function () {
+        if (!api.active() || playing) return;
+        playing = true;
+        pos = 0;
+        d.seq.slice(0, stage).forEach(function (c, i) {
+          setTimeout(function () { lamp(c, true); }, i * 800 + 100);
+          setTimeout(function () { lamp(c, false); }, i * 800 + 600);
+        });
+        setTimeout(function () { playing = false; }, stage * 800);
+      };
+      each("[data-c]", function (b) {
+        b.onclick = function () {
+          if (!api.active() || playing) return;
+          var want = (api.strikes() ? d.hurt : d.calm)[COLORS.indexOf(d.seq[pos])];
+          if (b.getAttribute("data-c") !== want) { pos = 0; api.strike("Lệch nhịp!"); return; }
+          if (++pos < stage) return;
+          pos = 0;
+          if (stage === 3) { api.solve(); return; }
+          stage++;
+          $("replay").textContent = "Xem đèn (đợt " + stage + "/3)";
+        };
+      });
+    }
+  },
+
+  speak: {
+    name: "Hiểu ý nhau",
+    make: function (r) {
+      var groups = [
+        ["xem phim", "cà phê", "đi dạo", "ăn lẩu", "cắm trại", "tắm biển", "hát karaoke", "đi chợ đêm"],
+        ["cái ôm", "nắm tay", "tin nhắn", "bó hoa", "lời hứa", "nụ cười", "món quà", "bức thư"],
+        ["ghen", "nhớ", "dỗi", "hồi hộp", "bất ngờ", "xấu hổ", "tự hào", "buồn ngủ"],
+        ["trà sữa", "bún bò", "bánh tráng", "kem", "gà rán", "sushi", "mì cay", "chè"],
+        ["Đà Lạt", "Phú Quốc", "Hội An", "Sa Pa", "Nha Trang", "Huế", "Hà Giang", "Vũng Tàu"]];
+      var styles = [
+        "chỉ được nói đúng 3 tiếng", "chỉ được tạo âm thanh, không nói chữ nào", "chỉ được kể một kỷ niệm của hai người",
+        "người cầm bom hỏi, bạn chỉ trả lời Có hoặc Không", "chỉ được so sánh với một con vật", "chỉ được hát hoặc ngân nga"];
+      var turns = shuffle(r, groups).slice(0, 2).map(function (g) {
+        var words = shuffle(r, g);
+        return { words: words, answer: pick(r, words), style: pick(r, styles) };
+      });
+      return { turns: turns };
+    },
+    book: function (d) {
+      return "<p>Giúp người cầm bom đoán đúng từ. <b>Không được nói từ đó.</b></p><ol>" +
+        d.turns.map(function (t) { return "<li>Từ <b>" + t.answer.toUpperCase() + "</b>: " + t.style + ".</li>"; }).join("") + "</ol>";
+    },
+    play: function (d, el, api) {
+      var i = 0;
+      function draw() {
+        el.innerHTML = "<p>Lượt " + (i + 1) + '/2: nghe gợi ý rồi chọn một từ.</p><div class="row">' +
+          d.turns[i].words.map(function (w) { return '<button data-g="' + w + '">' + w + "</button>"; }).join("") + "</div>";
+        each("[data-g]", function (b) {
+          b.onclick = function () {
+            if (!api.active() || b.disabled) return;
+            if (b.getAttribute("data-g") !== d.turns[i].answer) { b.disabled = true; b.style.opacity = 0.3; api.strike("Đoán sai rồi!"); return; }
+            if (++i === d.turns.length) api.solve(); else draw();
+          };
+        });
+      }
+      draw();
+    }
+  }
+};
+
+function grid(inner, ink) {
+  var labels = "";
+  for (var i = 0; i < 5; i++) {
+    labels += '<text x="' + (40 + i * 40) + '" y="14" text-anchor="middle">' + "ABCDE".charAt(i) + '</text><text x="8" y="' + (45 + i * 40) + '" text-anchor="middle">' + (i + 1) + "</text>";
+  }
+  return '<svg class="maze" viewBox="0 0 224 224"><g fill="' + ink + '" font-size="13">' + labels + "</g>" + inner + "</svg>";
+}
+
+/* ---------- Màn chơi: mã 5 số = cấp độ (1 số) + đề (4 số) ---------- */
+function mission(code) {
+  var level = Number(code.charAt(0));
+  var count = Math.min(5, 2 + Math.floor(level / 2));
+  var keys = shuffle(rng(Number(code)), Object.keys(MODULES)).slice(0, count);
+  return {
+    code: code, level: level,
+    seconds: count * Math.max(50, 100 - level * 6),
+    modules: keys.map(function (k) {
+      var salt = Object.keys(MODULES).indexOf(k) + 1;
+      return { type: MODULES[k], data: MODULES[k].make(rng(Number(code) * 31 + salt * 100003)) };
+    })
+  };
+}
+
+var WIN = ["Người cầm sách được một cái ôm thật chặt.", "Người cầm bom chọn món ăn tối nay.", "Chụp chung một tấm ảnh ăn mừng.", "Mỗi người khen người kia một điều.", "Người cầm bom được xoa vai 1 phút.", "Người cầm sách chọn phim tối nay.", "Hẹn một buổi đi chơi và chốt ngày ngay."];
+var LOSE = ["Người đọc sách hát tặng một đoạn.", "Người cầm bom lấy cho người kia ly nước.", "Cả hai làm mặt xấu chụp một tấm.", "Kể một kỷ niệm đáng nhớ của hai người.", "Bắt chước dáng người kia lúc dỗi.", "Nói 3 điều bạn thích ở người kia.", "Gửi một tin nhắn thoại thật ngọt."];
+
+var game = null, ticker = 0;
+function saved() { try { return Math.min(9, Math.max(1, Number(localStorage.getItem("bom_level")) || 1)); } catch (e) { return 1; } }
+function save(level) { try { localStorage.setItem("bom_level", level); } catch (e) { /* chế độ riêng tư */ } }
+function fmt(s) { return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+function show(html) { clearInterval(ticker); game = null; app.innerHTML = html; window.scrollTo(0, 0); }
+
+var audio = null;
+function beep(freq, len) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq;
+    g.gain.value = 0.05;
+    o.connect(g);
+    g.connect(audio.destination);
+    o.start(0);
+    o.stop(audio.currentTime + len);
+  } catch (e) { /* không có âm thanh vẫn chơi được */ }
+}
+
+function home() {
+  show('<a href="index.html">‹ Về LoveChain</a><h1>Gỡ bom tình yêu</h1><p class="dim">2 đến 5 người, mỗi người một máy. Ngồi cạnh hoặc gọi điện, không nhìn màn hình của nhau.</p>' +
+    '<button class="wide main" id="hold">Tôi cầm bom</button><button class="wide" id="read">Tôi cầm sách hướng dẫn</button><button class="wide" id="help">Cách chơi</button>' +
+    '<p class="dim">Người cầm bom bấm trước để lấy mã 5 số, rồi đọc mã cho những người còn lại. Mỗi ván một bom mới, luật mới.</p>');
+  $("hold").onclick = function () { lobby(saved()); };
+  $("read").onclick = function () { askCode(); };
+  $("help").onclick = help;
+}
+
+function help() {
+  show('<button id="back">‹ Về sảnh</button><h1>Cách chơi</h1>' +
+    '<section class="box"><h2>Mục tiêu</h2><p>Gỡ hết các phần của quả bom trước khi hết giờ. Người cầm bom không biết luật, người cầm sách không thấy bom, nên phải nói chuyện với nhau.</p></section>' +
+    '<section class="box"><h2>Bắt đầu ván</h2><ol><li>Chia vai: 1 người cầm bom, 1 đến 4 người cầm sách.</li><li>Người cầm bom bấm <b>Tôi cầm bom</b> và đọc mã 5 số.</li><li>Người cầm sách bấm <b>Tôi cầm sách hướng dẫn</b>, nhập đúng mã đó.</li><li>Mọi người mở sách xong, người cầm bom bấm giờ.</li></ol></section>' +
+    '<section class="box"><h2>Trong khi gỡ</h2><ol><li>Người cầm bom đọc tên phần đang gỡ, rồi tả những gì mình thấy.</li><li>Người cầm sách mở trang cùng tên, hỏi thêm và chỉ cách làm.</li><li>Luật đọc từ trên xuống, dùng luật <b>đầu tiên</b> đúng.</li><li>Gỡ phần nào trước cũng được.</li></ol></section>' +
+    '<section class="box"><h2>Thắng và thua</h2><p>Gỡ hết là thắng: nhận thưởng và lên cấp. Sai 3 lần hoặc hết giờ là bom nổ: chịu phạt vui và chơi lại cấp đó với bom mới.</p></section>' +
+    '<section class="box"><h2>Mẹo</h2><ol><li>Nói số máy, số pin và màu sắc ngay khi người cầm sách hỏi.</li><li>Đọc lại lời chỉ dẫn trước khi bấm.</li><li>Không nhìn màn hình của nhau.</li></ol></section>' +
+    '<button class="wide main" id="ok">Đã hiểu, vào chơi</button>');
+  $("back").onclick = home;
+  $("ok").onclick = home;
+}
+
+function lobby(level) {
+  var code = String(level) + (1000 + Math.floor(Math.random() * 9000));
+  var m = mission(code);
+  show('<button id="back">‹ Về sảnh</button><div class="box"><h2>Cấp ' + level + ": " + m.modules.length + " phần, " + fmt(m.seconds) + '</h2><p>Đọc mã này cho người cầm sách:</p><p class="code">' + code + "</p></div>" +
+    '<button class="wide main" id="go">Họ mở sách rồi, bấm giờ</button><div class="row"><button id="down">Cấp dễ hơn</button><button id="up">Cấp khó hơn</button></div>');
+  $("back").onclick = home;
+  $("go").onclick = function () { start(m); };
+  $("down").onclick = function () { lobby(Math.max(1, level - 1)); };
+  $("up").onclick = function () { lobby(Math.min(9, level + 1)); };
+}
+
+function askCode() {
+  show('<button id="back">‹ Về sảnh</button><h2>Nhập mã 5 số của quả bom</h2><input id="code" type="tel" maxlength="5" autocomplete="off">' +
+    '<button class="wide main" id="open">Mở sách</button><p id="msg"></p>');
+  $("back").onclick = home;
+  $("open").onclick = function () {
+    var code = $("code").value.trim();
+    if (/^[1-9]\d{4}$/.test(code)) book(mission(code), 0); else $("msg").textContent = "Mã gồm 5 chữ số, hỏi lại người cầm bom nhé.";
+  };
+}
+
+function book(m, tab) {
+  var mod = m.modules[tab];
+  show('<button id="next">‹ Nhập mã ván mới</button><p class="dim">Mã ' + m.code + " · " + m.modules.length + " phần, gỡ theo thứ tự nào cũng được. Đông người thì chia nhau mỗi người một phần.</p>" +
+    '<div class="row">' + m.modules.map(function (x, i) { return '<button data-t="' + i + '"' + (i === tab ? ' class="main"' : "") + ">" + x.type.name + "</button>"; }).join("") + "</div>" +
+    '<section class="page"><h2>' + mod.type.name + "</h2>" + mod.type.book(mod.data) + "</section>");
+  $("next").onclick = askCode;
+  each("[data-t]", function (b) { b.onclick = function () { book(m, Number(b.getAttribute("data-t"))); }; });
+}
+
+function start(m) {
+  show('<div id="hud"><b>Cấp ' + m.level + '</b><span id="clock">' + fmt(m.seconds) + '</span><b id="hearts">♥♥♥</b></div><p id="msg">Tả cho người cầm sách: bom có những phần nào?</p>' +
+    m.modules.map(function (x, i) { return '<section class="box" id="m' + i + '"><h2>' + x.type.name + '</h2><div class="body"></div></section>'; }).join("") +
+    '<button class="wide" id="quit">Bỏ ván này</button>');
+  var g = game = { m: m, end: Date.now() + m.seconds * 1000, left: m.seconds, strikes: 0, solved: 0, over: false };
+  $("quit").onclick = home;
+  m.modules.forEach(function (x, i) {
+    var el = $("m" + i), done = false;
+    x.type.play(x.data, el.querySelector(".body"), {
+      active: function () { return game === g && !g.over && !done; },
+      strikes: function () { return g.strikes; },
+      clock: function () { return fmt(g.left); },
+      solve: function () {
+        done = true;
+        el.className = "box done";
+        el.querySelector("h2").textContent = x.type.name + " ✓";
+        $("msg").textContent = "Gỡ xong " + x.type.name + "!";
+        beep(880, 0.2);
+        if (++g.solved === m.modules.length) finish(true);
+      },
+      strike: function (text) {
+        g.strikes++;
+        $("hearts").textContent = "♥♥♥".slice(g.strikes) + "♡♡♡".slice(0, g.strikes);
+        $("msg").textContent = text;
+        beep(130, 0.35);
+        if (g.strikes >= 3) finish(false, "Sai 3 lần.");
+      }
+    });
+  });
+  beep(700, 0.1);
+  ticker = setInterval(function () {
+    var left = Math.max(0, Math.ceil((g.end - Date.now()) / 1000));
+    if (left !== g.left) {
+      g.left = left;
+      $("clock").textContent = fmt(left);
+      $("clock").className = left <= 30 ? "low" : "";
+      beep(left <= 30 ? 1200 : 600, 0.03);
+    }
+    if (left === 0) finish(false, "Hết giờ.");
+  }, 200);
+}
+
+function finish(win, why) {
+  var g = game;
+  if (!g || g.over) return;
+  g.over = true;
+  var level = win ? Math.min(9, g.m.level + 1) : g.m.level;
+  var used = fmt(g.m.seconds - g.left), list = win ? WIN : LOSE;
+  save(level);
+  beep(win ? 1040 : 80, win ? 0.5 : 0.9);
+  show('<div class="box"><h1>' + (win ? "Gỡ được rồi!" : "Bùm!") + "</h1><p>" + (win ? "Mất " + used + ", sai " + g.strikes + " lần." : why) +
+    '</p><p class="dim">' + (win ? "Phần thưởng" : "Hình phạt vui") + "</p><h2>" + list[Math.floor(Math.random() * list.length)] + "</h2></div>" +
+    '<button class="wide main" id="again">' + (win ? "Lên cấp " + level : "Thử lại cấp " + level) + '</button><button class="wide" id="swap">Đổi vai, tôi cầm sách</button><button class="wide" id="back">Về sảnh</button>');
+  $("again").onclick = function () { lobby(level); };
+  $("swap").onclick = askCode;
+  $("back").onclick = home;
+}
+
+home();
+</script>
+</body>
+</html>

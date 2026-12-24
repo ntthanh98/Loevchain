@@ -10,8 +10,12 @@ Game cặp đôi online **2 máy qua Supabase**, đặt phẳng toàn bộ file 
 - **Chế độ ghép đôi 2 nút:** Ngẫu nhiên & Từ khóa bí mật.
 - **Hiệu ứng chiến thắng + đồng hồ đếm ngược cho MỌI hình phạt (50% AI chọn / 30% Nhảy 2p / 20% Yêu cầu).**
 
+## Gỡ Bom Tình Yêu (`bom.html`)
+Chơi 2–5 người, mỗi người một máy, không cần Supabase. Người cầm bom đọc mã 5 số, người cầm sách nhập mã để mở đúng bộ luật. 6 loại mô-đun, 9 cấp độ, mỗi mã một bom và luật khác.
+
 ## Cấu trúc file phẳng (đặt chung 1 thư mục trên GitHub)
 - `index.html` — Giao diện & logic chính
 - `data.js` — Kho từ Nối Từ, câu hỏi/thử thách Rút Gỗ, thưởng/phạt (dễ tự sửa trên điện thoại)
+- `bom.html` — Game Gỡ Bom (tự chứa, chạy được trên iPhone đời cũ)
 - `jenga3d.js` — Tháp gỗ 3D Three.js xoay bằng tay
 - `README.md`, `LICENSE` (MIT), `vercel.json`
