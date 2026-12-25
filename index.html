@@ -2,1276 +2,2040 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LoveChain — Nối Từ &amp; Rút Gỗ 3D</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Phỏm LoveChain — 2 Người &amp; Bot Na</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="./data.js"></script>
-  <script src="./jenga3d.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    :root {
-      --bg:
-        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.22), transparent 42%),
-        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.22), transparent 42%),
-        radial-gradient(circle at 50% 90%, rgba(244, 63, 94, 0.18), transparent 45%),
-        linear-gradient(160deg, #110715 0%, #1f0d24 45%, #160918 100%);
-      --text: #fdf2f8;
-      --text-muted: rgba(251, 207, 232, 0.72);
-      --glass: rgba(255, 255, 255, 0.06);
-      --glass-strong: rgba(30, 12, 34, 0.88);
-      --border: rgba(255, 255, 255, 0.14);
-      --border-accent: rgba(244, 114, 182, 0.34);
-      --input-bg: rgba(255, 255, 255, 0.06);
-      --select-bg: #231028;
-      --accent: #f43f5e;
-      --accent-soft: rgba(236, 72, 153, 0.2);
-      --card-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
-    }
-    body.theme-pastel {
-      --bg:
-        radial-gradient(circle at 10% 10%, rgba(254, 205, 211, 0.75), transparent 45%),
-        radial-gradient(circle at 90% 15%, rgba(254, 215, 170, 0.55), transparent 45%),
-        linear-gradient(160deg, #fff7f5 0%, #fff0f3 50%, #fff8f1 100%);
-      --text: #2d1b24;
-      --text-muted: rgba(45, 27, 36, 0.68);
-      --glass: rgba(255, 255, 255, 0.78);
-      --glass-strong: rgba(255, 255, 255, 0.94);
-      --border: rgba(244, 63, 94, 0.18);
-      --border-accent: rgba(244, 63, 94, 0.32);
-      --input-bg: rgba(255, 241, 242, 0.85);
-      --select-bg: #fff1f2;
-      --accent: #f43f5e;
-      --accent-soft: rgba(244, 63, 94, 0.12);
-      --card-shadow: 0 14px 34px rgba(244, 63, 94, 0.11);
-    }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      transition: background 0.35s ease, color 0.25s ease;
+      overflow-x: hidden;
+      background: linear-gradient(165deg, #1b0b1f 0%, #241028 45%, #160a19 100%);
+      color: #fdf2f8;
+    }
+    .felt-table {
+      background: radial-gradient(circle at 50% 42%, #134e4a 0%, #0d3b37 58%, #092623 100%);
+      border: 2px solid rgba(244, 114, 182, 0.38);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(0, 0, 0, 0.35);
     }
     .glass {
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      box-shadow: var(--card-shadow);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .glass-strong {
-      background: var(--glass-strong);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--border-accent);
-      box-shadow: var(--card-shadow);
+    .glass-dark {
+      background: rgba(24, 10, 28, 0.92);
+      border: 1px solid rgba(244, 114, 182, 0.32);
     }
-    .themed-input {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
+    .pcard {
+      width: 52px;
+      height: 76px;
+      background: #ffffff;
+      border-radius: 9px;
+      border: 1.5px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
+      position: relative;
+      display: inline-block;
+      vertical-align: top;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .themed-input::placeholder { color: var(--text-muted); opacity: 0.7; }
-    .themed-select {
-      background: var(--select-bg);
-      border: 1px solid var(--border-accent);
-      color: var(--text);
+    @media (min-width: 390px) {
+      .pcard { width: 58px; height: 84px; }
     }
-    .muted { color: var(--text-muted); }
-    .glow-pink { box-shadow: 0 0 26px rgba(236, 72, 153, 0.32); }
-    .gradient-text {
-      background: linear-gradient(90deg, #ec4899, #f43f5e, #fb7185);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .pcard.red { color: #e11d48; }
+    .pcard.blk { color: #111827; }
+    .pcard.selected {
+      transform: translateY(-10px);
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.55), 0 10px 18px rgba(0, 0, 0, 0.4);
     }
-    body.theme-pastel .btn-soft {
-      background: rgba(244, 63, 94, 0.08);
-      border-color: rgba(244, 63, 94, 0.2);
-      color: #2d1b24;
+    .pcard.in-meld {
+      border-color: #10b981;
+      box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.65), 0 4px 10px rgba(0, 0, 0, 0.3);
     }
-    body.theme-pastel .reward-box { background: rgba(255, 228, 230, 0.75); border-color: rgba(244, 63, 94, 0.3); }
-    body.theme-pastel .penalty-box { background: rgba(243, 232, 255, 0.8); border-color: rgba(168, 85, 247, 0.3); }
-    body.theme-pastel .reward-box p, body.theme-pastel .penalty-box p { color: #2d1b24; }
-    body.theme-pastel .jenga-stage { background: linear-gradient(180deg, rgba(255,241,242,0.9), rgba(254,215,170,0.45)); }
-    .jenga-stage {
-      background: radial-gradient(circle at 50% 40%, rgba(244, 114, 182, 0.14), rgba(15, 8, 20, 0.7));
+    .pcard.locked { opacity: 0.72; }
+    .pcard-corner {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .pcard-mid {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      line-height: 1;
+    }
+    .pcard-tag {
+      position: absolute;
+      top: -9px;
+      right: -4px;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 999px;
+    }
+    .deck-back {
+      width: 66px;
+      height: 94px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4c1d45 0%, #831843 55%, #4c1d45 100%);
+      border: 2px solid #f9a8d4;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fce7f3;
+    }
+    @keyframes shuffleShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-6deg); }
+      40% { transform: translateX(8px) rotate(6deg); }
+      60% { transform: translateX(-6px) rotate(-4deg); }
+      80% { transform: translateX(6px) rotate(4deg); }
+    }
+    .shuffling { animation: shuffleShake 0.45s ease-in-out 2; }
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .hidden { display: none !important; }
+    .btn-row > button + button, .btn-row > a + button { margin-left: 6px; }
+    .hand-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 6px 6px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .hand-wrap .pcard { margin-left: -12px; }
+    .hand-wrap .pcard:first-child { margin-left: 0; }
+    .btn-pill {
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.1);
+      color: #fdf2f8;
+    }
+    .btn-pill:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-pink {
+      background: linear-gradient(90deg, #ec4899, #f43f5e);
+      border-color: rgba(255,255,255,0.22);
+      color: #ffffff;
+    }
+    .btn-gold {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      border-color: rgba(254,243,199,0.45);
+      color: #1f1105;
+    }
+    .btn-green {
+      background: linear-gradient(90deg, #059669, #10b981);
+      border-color: rgba(209,250,229,0.35);
+      color: #ffffff;
+    }
+    .avt-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid #f472b6;
+      background: #2e1036;
+    }
+
+    #appShell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 10px 24px 10px;
+      transition: max-width 0.2s ease;
+    }
+    body.landscape-mode #appShell {
+      max-width: 960px;
+      padding: 6px 12px 12px 12px;
+    }
+    body.landscape-mode .felt-table {
+      min-height: 128px;
+      padding: 8px 12px;
+    }
+    body.landscape-mode .hand-wrap .pcard { margin-left: -4px; }
+    body.landscape-mode .hand-wrap { padding: 10px 6px 4px 6px; }
+    body.landscape-mode .pcard { width: 56px; height: 80px; }
+    body.landscape-mode .top-bar-grid {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+    body.landscape-mode .top-bar-grid > div {
+      flex: 1;
+      margin-bottom: 6px !important;
+    }
+    body.landscape-mode .top-bar-grid > div + div {
+      margin-left: 8px;
+    }
+    @media (orientation: landscape) and (max-height: 560px) {
+      #appShell { max-width: 960px; padding: 6px 12px 12px 12px; }
+      .felt-table { min-height: 124px; padding: 8px 12px; }
+      .hand-wrap .pcard { margin-left: -4px; }
+      .hand-wrap { padding: 10px 6px 4px 6px; }
+      .top-bar-grid { display: flex; align-items: stretch; }
+      .top-bar-grid > div { flex: 1; margin-bottom: 6px !important; }
+      .top-bar-grid > div + div { margin-left: 8px; }
+    }
+    .pcard.sort-pick {
+      transform: translateY(-10px);
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2.5px rgba(251, 191, 36, 0.7), 0 10px 18px rgba(0, 0, 0, 0.45);
+    }
+    .disc-chip {
+      display: inline-block;
+      padding: 1px 4px;
+      margin: 1px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .disc-chip.red { color: #e11d48; }
+    .disc-chip.blk { color: #111827; }
+    .timer-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+    .timer-pill.warn {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: rgba(251, 191, 36, 0.7);
+      color: #fef3c7;
+    }
+    .timer-pill.danger {
+      background: rgba(244, 63, 94, 0.38);
+      border-color: #fb7185;
+      color: #ffe4e6;
+      animation: pulseWarn 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+    #toastBanner {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      max-width: 90%;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(24, 10, 28, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .rule-strip {
+      width: 100%;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 999px;
+      padding: 3px 8px;
+      margin-bottom: 8px;
+    }
+    .btn-active {
+      background: linear-gradient(90deg, #d97706, #f59e0b) !important;
+      color: #1f1105 !important;
+      border-color: #fef3c7 !important;
+    }
+
+    .pcard.is-dragging {
+      opacity: 0.28;
+      transform: scale(0.95);
+    }
+    .pcard.drop-before {
+      box-shadow: -4px 0 0 0 #fbbf24, 0 4px 10px rgba(0,0,0,0.35) !important;
+    }
+    .pcard.drop-after {
+      box-shadow: 4px 0 0 0 #fbbf24, 0 4px 10px rgba(0,0,0,0.35) !important;
+    }
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -62%) scale(1.12) rotate(3deg);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55), 0 0 0 2.5px #fbbf24 !important;
+      opacity: 0.96;
+    }
+    .hand-wrap.dragging {
       touch-action: none;
+      overflow-x: hidden;
     }
-    @keyframes winPop {
-      0% { transform: scale(0.75) translateY(14px); opacity: 0; }
-      65% { transform: scale(1.04) translateY(-2px); opacity: 1; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-    @keyframes crownFloat {
-      0%, 100% { transform: translateY(0) rotate(-4deg); }
-      50% { transform: translateY(-6px) rotate(4deg); }
-    }
-    .win-modal-pop { animation: winPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .crown-float { animation: crownFloat 2.2s ease-in-out infinite; }
   </style>
 </head>
-<body class="antialiased">
-  <div class="max-w-2xl mx-auto px-4 py-4 md:py-6 min-h-screen flex flex-col">
+<body>
+  <div id="toastBanner" class="hidden"></div>
+  <div id="appShell">
     <!-- Header -->
-    <header class="flex items-center justify-between gap-2 mb-4">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center glow-pink">
-          <i data-lucide="heart" class="w-5 h-5 text-white fill-white"></i>
-        </div>
-        <div>
-          <h1 class="text-lg font-extrabold gradient-text leading-tight">LoveChain</h1>
-          <p id="modeBadge" class="text-[11px] muted">Đang kiểm tra kết nối...</p>
-        </div>
+    <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;" class="btn-row">
+        <a href="./index.html" class="btn-pill" style="padding:7px 11px;text-decoration:none;display:inline-block;">← Sảnh</a>
+        <span id="roomPill" class="btn-pill hidden" style="margin-left:6px;background:rgba(244,114,182,0.18);border-color:rgba(244,114,182,0.4);padding:7px 10px;font-size:11px;">Phòng: ----</span>
       </div>
-
-      <div class="flex items-center gap-1.5">
-        <button id="themeBtn" type="button" title="Đổi giao diện Sáng / Tối"
-          class="glass btn-soft hover:brightness-95 px-2.5 py-2 rounded-xl flex items-center gap-1 text-xs font-semibold cursor-pointer">
-          <i id="themeIcon" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
-          <span id="themeLabel" class="hidden sm:inline">Pastel</span>
-        </button>
-        <button id="musicBtn" type="button"
-          class="glass btn-soft hover:brightness-95 px-2.5 py-2 rounded-xl flex items-center gap-1 text-xs font-semibold cursor-pointer">
-          <i id="musicIcon" data-lucide="volume-x" class="w-4 h-4 text-pink-400"></i>
-          <span id="musicLabel" class="hidden sm:inline">Nhạc</span>
-        </button>
-        <button id="leaveBtn" type="button" title="Rời trận"
-          class="hidden glass btn-soft hover:bg-rose-500/20 p-2 rounded-xl cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+      <div style="display:flex;align-items:center;">
+        <button id="walletBtn" type="button" class="btn-pill btn-gold" style="padding:7px 9px;font-size:11px;margin-right:5px;">0đ</button>
+        <button id="rotateBtn" type="button" class="btn-pill" style="padding:7px 9px;font-size:11px;margin-right:5px;">Xoay ngang</button>
+        <button id="musicBtn" type="button" class="btn-pill" style="padding:7px 9px;font-size:11px;">Nhạc: Tắt</button>
       </div>
     </header>
 
-    <!-- LOBBY / GAME HUB -->
-    <main id="lobbyView" class="flex-1 flex items-center justify-center">
-      <div class="w-full glass-strong rounded-3xl p-5 md:p-7">
-        <div class="text-center mb-4">
-          <h2 class="text-2xl font-extrabold mb-1">Chọn game &amp; ghép đôi</h2>
-          <p class="text-xs muted">Ván 1 random người đi trước • Ván sau người thắng đi trước</p>
-          <p id="dictCountLabel" class="text-[11px] text-emerald-500 font-semibold mt-1">Kho từ Nối Từ: 137 từ</p>
+    <!-- LOBBY -->
+    <main id="lobbyView" class="glass-dark" style="border-radius:22px;padding:20px;">
+      <div style="text-align:center;margin-bottom:16px;">
+        <div id="botHeroAvt" style="width:68px;height:68px;margin:0 auto 8px auto;border-radius:999px;border:2px solid #f472b6;overflow:hidden;background:#32123a;"></div>
+        <h1 style="margin:0;font-size:22px;font-weight:800;color:#fbcfe8;">Phỏm LoveChain</h1>
+        <p style="margin:4px 0 0 0;font-size:12px;color:rgba(251,207,232,0.75);">2 người chơi • Bot Na quản trò • Không gửi bài</p>
+      </div>
+
+      <div id="sqlWarn" class="hidden" style="margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.4);font-size:11px;color:#fef3c7;"></div>
+      <div id="lobbyMsg" class="hidden" style="margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(244,63,94,0.2);border:1px solid rgba(244,63,94,0.45);font-size:12px;color:#ffe4e6;"></div>
+
+      <label for="nameInput" style="display:block;font-size:12px;font-weight:600;color:#f9a8d4;margin-bottom:5px;">Tên / biệt danh của bạn</label>
+      <input id="nameInput" type="text" maxlength="20" placeholder="Ví dụ: Minh, Bé Mèo..."
+        style="width:100%;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:14px;outline:none;margin-bottom:12px;" />
+
+      <button id="claimBtn" type="button" class="btn-pill btn-gold" style="width:100%;padding:10px;margin-bottom:12px;font-size:13px;">
+        Nhận 1.000.000đ xu ảo hôm nay
+      </button>
+
+      <button id="createRoomBtn" type="button" class="btn-pill btn-pink" style="width:100%;padding:12px;font-size:14px;margin-bottom:12px;">
+        Tạo phòng riêng mới
+      </button>
+
+      <div style="display:flex;align-items:center;">
+        <input id="joinCodeInput" type="text" maxlength="6" placeholder="Nhập mã phòng (4-6 ký tự)"
+          style="flex:1;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:13px;text-transform:uppercase;outline:none;margin-right:8px;" />
+        <button id="joinRoomBtn" type="button" class="btn-pill" style="padding:11px 16px;white-space:nowrap;">Vào phòng</button>
+      </div>
+    </main>
+
+    <!-- GAME TABLE -->
+    <main id="gameView" class="hidden">
+      <!-- Opponent + Bot Na -->
+      <div class="top-bar-grid">
+      <div class="glass" style="border-radius:16px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;min-width:0;">
+          <div id="oppAvt" class="avt-box" style="margin-right:8px;"></div>
+          <div style="min-width:0;">
+            <div id="oppName" style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Đang chờ...</div>
+            <div id="oppMeta" style="font-size:11px;color:rgba(251,207,232,0.75);">0 lá</div>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;margin-left:8px;">
+          <div id="phaseBadge" style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(244,114,182,0.22);color:#fbcfe8;">Ván 1</div>
+          <div id="betBadge" style="font-size:10px;color:#fcd34d;margin-top:2px;">Cược: 0đ</div>
+        </div>
+      </div>
+
+      <!-- Bot Na speech bar -->
+      <div class="glass-dark" style="border-radius:16px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;">
+        <div id="botAvt" class="avt-box" style="width:36px;height:36px;border-color:#fbbf24;margin-right:8px;"></div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:10px;font-weight:800;color:#fcd34d;">Bot Na (MC)</div>
+          <div id="botSpeech" style="font-size:12px;color:#fff1f2;line-height:1.35;">Chào mừng hai bạn vào bàn!</div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Felt center table -->
+      <div class="felt-table" style="border-radius:22px;padding:12px 10px;margin-bottom:10px;min-height:178px;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+        <!-- Lobby wait inside room -->
+        <div id="stageWait" class="hidden" style="text-align:center;">
+          <div style="font-size:14px;font-weight:800;margin-bottom:6px;">Mã phòng của bạn: <span id="waitCodeText" style="color:#fcd34d;letter-spacing:2px;"></span></div>
+          <p style="font-size:12px;color:rgba(255,255,255,0.8);margin:0;">Gửi mã này cho người ấy nhập vào để chơi cùng!</p>
         </div>
 
-        <!-- CHỌN 1 TRONG 2 GAME -->
-        <div class="grid grid-cols-2 gap-2.5 mb-4">
-          <button type="button" data-game="word"
-            class="game-pick-btn rounded-2xl p-3.5 border text-left transition cursor-pointer bg-pink-500/20 border-pink-400">
-            <div class="flex items-center justify-between mb-1">
-              <i data-lucide="message-circle-heart" class="w-5 h-5 text-pink-400"></i>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500 text-white">2 tiếng</span>
-            </div>
-            <div class="text-sm font-extrabold">Nối Từ</div>
-            <div class="text-[11px] muted">Duyệt từ • Tự học kho</div>
-          </button>
-
-          <button type="button" data-game="jenga"
-            class="game-pick-btn btn-soft rounded-2xl p-3.5 border text-left transition cursor-pointer bg-white/5 border-white/15">
-            <div class="flex items-center justify-between mb-1">
-              <i data-lucide="box" class="w-5 h-5 text-amber-400"></i>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">3D</span>
-            </div>
-            <div class="text-sm font-extrabold">Rút Gỗ 3D</div>
-            <div class="text-[11px] muted">Xoay 360° • Ẩn thử thách</div>
-          </button>
-
-          <a href="bom.html" class="col-span-2 rounded-2xl p-3.5 border border-rose-400 bg-rose-500/20 flex items-center justify-between">
-            <span>
-              <span class="block text-sm font-extrabold">💣 Gỡ Bom Tình Yêu</span>
-              <span class="block text-[11px] muted">2–5 người • Một người cầm bom, người kia cầm sách</span>
-            </span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white">Mới</span>
-          </a>
-
-          <a href="phom.html" class="col-span-2 rounded-2xl p-3.5 border border-emerald-400 bg-emerald-500/20 flex items-center justify-between">
-            <span>
-              <span class="block text-sm font-extrabold">🃏 Phỏm 2 Người</span>
-              <span class="block text-[11px] muted">Phòng riêng • Bot Na quản trò • Ví xu 1tr/ngày &amp; thế chấp</span>
-            </span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">Mới</span>
-          </a>
+        <!-- Bet selection -->
+        <div id="stageBet" class="hidden" style="text-align:center;width:100%;">
+          <div id="betPrompt" style="font-size:12px;font-weight:700;color:#fce7f3;margin-bottom:4px;">Chọn mức cược cố định cho cả trận (chỉ chọn 1 lần đầu game)</div>
+          <div style="font-size:10px;color:#fde68a;margin-bottom:8px;">Ăn thường: x1 • Ăn chốt (lá 4): x4 • Cháy/Móm: x4 • Ù: x5</div>
+          <div id="betOptions" style="margin-bottom:8px;">
+            <button type="button" data-bet="50000" class="bet-opt btn-pill" style="margin:2px;">50k</button>
+            <button type="button" data-bet="100000" class="bet-opt btn-pill" style="margin:2px;">100k</button>
+            <button type="button" data-bet="200000" class="bet-opt btn-pill" style="margin:2px;">200k</button>
+            <button type="button" data-bet="500000" class="bet-opt btn-pill" style="margin:2px;">500k</button>
+          </div>
+          <button id="acceptBetBtn" type="button" class="btn-pill btn-green hidden">Đồng ý mức cược</button>
         </div>
 
-        <div class="space-y-3.5">
-          <div>
-            <label for="nicknameInput" class="block text-xs font-semibold muted mb-1">Tên / biệt danh của bạn</label>
-            <input id="nicknameInput" type="text" maxlength="24" placeholder="Ví dụ: Minh, Bé Mèo..."
-              class="themed-input w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pink-400/40" />
+        <!-- Shuffle ask / action -->
+        <div id="stageShuffle" class="hidden" style="text-align:center;">
+          <div id="shuffleDeckEl" class="deck-back" style="margin:0 auto 10px auto;">
+            <span style="font-size:11px;font-weight:800;">52 LÁ</span>
           </div>
+          <div id="shufflePrompt" style="font-size:12px;font-weight:700;margin-bottom:8px;">Bạn muốn tự xáo bài không?</div>
+          <div id="shuffleAskBtns" class="btn-row">
+            <button id="shuffleYesBtn" type="button" class="btn-pill btn-pink">Có, để mình xáo</button>
+            <button id="shuffleNoBtn" type="button" class="btn-pill">Không, Bot xáo</button>
+          </div>
+          <button id="doShuffleBtn" type="button" class="btn-pill btn-gold hidden">Xáo bài ngay</button>
+        </div>
 
-          <div>
-            <label class="block text-xs font-semibold muted mb-1">Mức độ thưởng / phạt</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-vibe="sweet" class="vibe-btn btn-soft px-2 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer">Ngọt ngào</button>
-              <button type="button" data-vibe="spicy" class="vibe-btn px-2 py-2.5 rounded-xl border text-xs font-semibold bg-pink-500 text-white border-pink-400 cursor-pointer">Tình tứ 18+</button>
-              <button type="button" data-vibe="bold" class="vibe-btn btn-soft px-2 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer">Táo bạo</button>
+        <!-- Deal ask / action -->
+        <div id="stageDeal" class="hidden" style="text-align:center;">
+          <div class="deck-back" style="margin:0 auto 10px auto;">
+            <span style="font-size:11px;font-weight:800;">ĐÃ XÁO</span>
+          </div>
+          <div id="dealPrompt" style="font-size:12px;font-weight:700;margin-bottom:8px;">Bạn muốn tự chia bài không?</div>
+          <div id="dealAskBtns" class="btn-row">
+            <button id="dealYesBtn" type="button" class="btn-pill btn-pink">Có, để mình chia</button>
+            <button id="dealNoBtn" type="button" class="btn-pill">Không, Bot chia</button>
+          </div>
+          <button id="doDealBtn" type="button" class="btn-pill btn-gold hidden">Chia bài ngay</button>
+        </div>
+
+        <!-- Active play center -->
+        <div id="stagePlay" class="hidden" style="width:100%;">
+          <div id="ruleStrip" class="rule-strip">Hạ bài khi mỗi người đánh đủ 4 lá • Ăn x1 • Chốt x4 • Cháy x4 • Ù x5</div>
+          <div id="nearEndWarn" class="hidden" style="text-align:center;font-size:11px;font-weight:800;color:#fecaca;background:rgba(244,63,94,0.28);border:1px solid rgba(251,113,133,0.5);border-radius:10px;padding:3px 8px;margin-bottom:6px;">Sắp hạ bài! Cẩn thận lá chốt (x4 cược)!</div>
+          <div style="width:100%;display:flex;align-items:flex-start;justify-content:space-around;">
+            <div style="text-align:center;width:34%;">
+              <div id="discardLabelP0" style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.85);margin-bottom:2px;">P1 • Đã đánh: 0/4</div>
+              <div id="discardP0" style="min-height:84px;min-width:58px;display:flex;justify-content:center;"></div>
+              <div id="discardHistP0" style="margin-top:4px;min-height:16px;"></div>
             </div>
-          </div>
-
-          <div id="turnTimeRow" class="flex items-center justify-between px-4 py-2.5 rounded-xl glass">
-            <span class="text-xs font-semibold">Giới hạn mỗi lượt (Nối Từ)</span>
-            <select id="turnSecSelect" class="themed-select rounded-lg px-2.5 py-1.5 text-xs font-semibold">
-              <option value="20">20 giây</option>
-              <option value="30" selected>30 giây</option>
-              <option value="45">45 giây</option>
-              <option value="0">Không giới hạn</option>
-            </select>
-          </div>
-
-          <div id="lobbyFeedback" class="hidden text-xs px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-500 font-medium"></div>
-
-          <!-- 2 nút ghép đôi -->
-          <div class="space-y-2 pt-1">
-            <button id="randomMatchBtn" type="button"
-              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 hover:brightness-110 text-white font-bold text-sm glow-pink flex items-center justify-center gap-2 cursor-pointer">
-              <i data-lucide="shuffle" class="w-4 h-4"></i>
-              <span id="randomBtnLabel">Ghép đôi ngẫu nhiên</span>
-            </button>
-
-            <button id="toggleSecretBtn" type="button"
-              class="w-full py-3 rounded-2xl glass btn-soft font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
-              <i data-lucide="key-round" class="w-4 h-4 text-pink-400"></i>
-              Ghép riêng với người yêu (Từ khóa bí mật)
-            </button>
-
-            <div id="secretBox" class="hidden p-3.5 rounded-2xl glass space-y-2 border border-purple-400/30">
-              <p class="text-[11px] muted">Hai bạn nhập giống nhau 1 từ khóa (vd: <b>1402</b>) rồi bấm <b>Ghép ngay</b>.</p>
-              <div class="flex gap-2">
-                <input id="secretInput" type="text" placeholder="Nhập từ khóa bí mật..."
-                  class="themed-input flex-1 px-3 py-2.5 rounded-xl text-sm focus:outline-none" />
-                <button id="secretMatchBtn" type="button" class="px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs whitespace-nowrap cursor-pointer">
-                  Ghép ngay
-                </button>
+            <div style="text-align:center;width:32%;">
+              <div id="nocEl" class="deck-back" style="margin:0 auto;">
+                <span style="font-size:10px;font-weight:700;">NỌC</span>
+                <span id="nocCount" style="font-size:20px;font-weight:800;color:#fcd34d;">33</span>
               </div>
+              <div id="turnTag" style="font-size:10px;font-weight:700;color:#fde68a;margin-top:6px;">Lượt...</div>
+              <div id="turnTimer" class="timer-pill hidden">⏱ 30s</div>
+            </div>
+            <div style="text-align:center;width:34%;">
+              <div id="discardLabelP1" style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.85);margin-bottom:2px;">P2 • Đã đánh: 0/4</div>
+              <div id="discardP1" style="min-height:84px;min-width:58px;display:flex;justify-content:center;"></div>
+              <div id="discardHistP1" style="margin-top:4px;min-height:16px;"></div>
             </div>
           </div>
         </div>
       </div>
-    </main>
 
-    <!-- WAITING -->
-    <main id="waitingView" class="hidden flex-1 flex items-center justify-center">
-      <div class="w-full max-w-md glass-strong rounded-3xl p-8 text-center">
-        <div class="w-16 h-16 mx-auto rounded-full bg-pink-500/20 border border-pink-400/40 flex items-center justify-center mb-4 animate-pulse">
-          <i data-lucide="loader-2" class="w-8 h-8 text-pink-400 animate-spin"></i>
+      <!-- Pending mortgage ask bar -->
+      <div id="askBar" class="hidden glass-dark" style="border-radius:16px;padding:10px;margin-bottom:8px;border-color:#fbbf24;">
+        <div id="askBarText" style="font-size:12px;color:#fef3c7;margin-bottom:6px;"></div>
+        <div id="askBarBtns" class="hidden btn-row">
+          <button id="askAcceptBtn" type="button" class="btn-pill btn-green">Đồng ý chuyển</button>
+          <button id="askRejectBtn" type="button" class="btn-pill" style="background:rgba(244,63,94,0.35);">Từ chối</button>
         </div>
-        <h2 id="waitTitle" class="text-xl font-extrabold mb-2">Đang tìm nửa kia...</h2>
-        <p id="waitDesc" class="text-xs muted mb-6"></p>
-        <button id="cancelWaitBtn" type="button" class="px-6 py-2.5 rounded-xl glass btn-soft text-xs font-semibold cursor-pointer">
-          Hủy chờ
-        </button>
       </div>
-    </main>
 
-    <!-- WORD GAME VIEW -->
-    <main id="wordGameView" class="hidden flex-1 flex flex-col gap-3">
-      <!-- Shared Scoreboard -->
-      <div class="grid grid-cols-3 gap-2 items-center">
-        <div id="wp1Card" class="glass rounded-2xl p-3">
-          <div class="flex items-center justify-between gap-1">
-            <span id="wp1Name" class="text-xs font-bold truncate">P1</span>
-            <span id="wp1Badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-pink-500 text-white">Lượt</span>
+      <!-- Action buttons -->
+      <div id="actionBar" class="hidden" style="text-align:center;margin-bottom:6px;">
+        <button id="sortBtn" type="button" class="btn-pill" style="margin:2px;">Tự xếp</button>
+        <button id="manualSortBtn" type="button" class="btn-pill" style="margin:2px;">Xếp tay</button>
+        <button id="eatBtn" type="button" class="btn-pill btn-gold" style="margin:2px;">Ăn bài</button>
+        <button id="drawBtn" type="button" class="btn-pill" style="margin:2px;background:rgba(16,185,129,0.28);border-color:#34d399;">Bốc nọc</button>
+        <button id="discardBtn" type="button" class="btn-pill btn-pink" style="margin:2px;">Đánh</button>
+      </div>
+      <div id="manualSortHint" class="hidden" style="text-align:center;font-size:11px;color:#fde68a;margin-bottom:4px;">
+        Giữ và kéo lá bài đến vị trí mới để xếp (hoặc chạm 2 lá để đổi chỗ).
+      </div>
+
+      <!-- Player zone & hand -->
+      <div class="glass-dark" style="border-radius:18px;padding:8px 8px 6px 8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;">
+          <div style="display:flex;align-items:center;min-width:0;">
+            <div id="myAvt" class="avt-box" style="width:36px;height:36px;margin-right:8px;"></div>
+            <div>
+              <div id="myName" style="font-size:13px;font-weight:800;">Bạn</div>
+              <div id="myPoints" style="font-size:10px;color:#6ee7b7;">0 điểm lẻ</div>
+            </div>
           </div>
-          <div class="text-xl font-extrabold"><span id="wp1Score">0</span> <span class="text-[10px] font-normal muted">thắng</span></div>
-        </div>
-
-        <div class="glass rounded-2xl p-3 text-center">
-          <div class="text-[10px] font-semibold uppercase text-pink-400">Ván <span id="wRound">1</span></div>
-          <div id="wTimer" class="text-xl font-extrabold tabular-nums">30s</div>
-        </div>
-
-        <div id="wp2Card" class="glass rounded-2xl p-3">
-          <div class="flex items-center justify-between gap-1">
-            <span id="wp2Name" class="text-xs font-bold truncate">P2</span>
-            <span id="wp2Badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white">Lượt</span>
+          <div style="display:flex;align-items:center;">
+            <span id="moveCardBtns" class="hidden" style="margin-right:6px;">
+              <button id="moveLeftBtn" type="button" class="btn-pill" style="font-size:11px;padding:4px 8px;margin-right:3px;">◀</button>
+              <button id="moveRightBtn" type="button" class="btn-pill" style="font-size:11px;padding:4px 8px;">▶</button>
+            </span>
+            <button id="openAskBtn" type="button" class="btn-pill" style="font-size:10px;padding:5px 9px;">Thế chấp / Xin xu</button>
           </div>
-          <div class="text-xl font-extrabold"><span id="wp2Score">0</span> <span class="text-[10px] font-normal muted">thắng</span></div>
         </div>
-      </div>
-
-      <!-- Spotlight word card -->
-      <div class="glass-strong rounded-3xl p-4 text-center">
-        <div id="wTurnStatus" class="text-xs font-semibold text-pink-400 mb-1">Nối tiếp bằng tiếng</div>
-        <div id="wReqSyllable" class="text-3xl font-extrabold tracking-wide text-rose-500 uppercase mb-3">--</div>
-        <div class="flex items-center justify-center gap-2">
-          <button id="hintBtn" type="button" class="px-3.5 py-1.5 rounded-full glass btn-soft text-xs font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-40">
-            <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-400"></i> Gợi ý
-          </button>
-          <button id="wGiveUpBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-rose-500/15 border border-rose-400/35 text-xs font-semibold text-rose-400 flex items-center gap-1 cursor-pointer">
-            <i data-lucide="flag" class="w-3.5 h-3.5"></i> Chịu thua
-          </button>
-        </div>
-      </div>
-
-      <div id="chainBox" class="glass rounded-3xl p-4 flex-1 min-h-[210px] max-h-[340px] overflow-y-auto space-y-2.5"></div>
-
-      <!-- Hộp duyệt từ mới (CHỈ bên đối phương mới bấm được) -->
-      <div id="pendingBox" class="hidden glass-strong rounded-2xl p-3.5 border border-amber-400/50 space-y-2">
-        <div id="pendingTitle" class="text-xs font-semibold text-amber-400">Đang chờ duyệt...</div>
-        <div id="pendingActions" class="hidden flex gap-2">
-          <button id="approveWordBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold cursor-pointer">
-            Chấp nhận &amp; lưu kho
-          </button>
-          <button id="rejectWordBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold cursor-pointer">
-            Không hợp lệ
-          </button>
-        </div>
-      </div>
-
-      <form id="wordForm" class="glass-strong rounded-2xl p-2.5 space-y-2">
-        <div class="flex gap-2">
-          <input id="wordInput" type="text" autocomplete="off" placeholder="Nhập cụm từ đúng 2 tiếng (vd: hoa quả)..."
-            class="themed-input flex-1 px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-pink-400/40 disabled:opacity-50" />
-          <button id="sendBtn" type="submit" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-sm flex items-center gap-1 cursor-pointer disabled:opacity-50">
-            Gửi <i data-lucide="send" class="w-4 h-4"></i>
-          </button>
-        </div>
-        <div id="gameFeedback" class="hidden text-xs px-3 py-1.5 rounded-xl font-medium"></div>
-      </form>
-    </main>
-
-    <!-- JENGA 3D VIEW -->
-    <main id="jengaGameView" class="hidden flex-1 flex flex-col gap-3">
-      <div class="grid grid-cols-3 gap-2 items-center">
-        <div id="jp1Card" class="glass rounded-2xl p-3">
-          <div class="flex items-center justify-between gap-1">
-            <span id="jp1Name" class="text-xs font-bold truncate">P1</span>
-            <span id="jp1Badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-pink-500 text-white">Rút</span>
-          </div>
-          <div class="text-xl font-extrabold"><span id="jp1Score">0</span> <span class="text-[10px] font-normal muted">thắng</span></div>
-        </div>
-
-        <div class="glass rounded-2xl p-3 text-center">
-          <div class="text-[10px] font-semibold uppercase text-amber-400">Ván <span id="jRound">1</span></div>
-          <div class="text-lg font-extrabold"><span id="jPulledCount">0</span>/36</div>
-        </div>
-
-        <div id="jp2Card" class="glass rounded-2xl p-3">
-          <div class="flex items-center justify-between gap-1">
-            <span id="jp2Name" class="text-xs font-bold truncate">P2</span>
-            <span id="jp2Badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white">Rút</span>
-          </div>
-          <div class="text-xl font-extrabold"><span id="jp2Score">0</span> <span class="text-[10px] font-normal muted">thắng</span></div>
-        </div>
-      </div>
-
-      <!-- Status & stability bar -->
-      <div class="glass-strong rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div id="jTurnStatus" class="text-xs font-bold text-pink-400 truncate">Chạm vào 1 thanh gỗ để rút!</div>
-          <div class="text-[10px] muted">Vuốt xoay 360° trái/phải/lên/xuống • Chụm tay để zoom</div>
-        </div>
-        <div class="text-right shrink-0">
-          <div class="text-[10px] muted">Nguy cơ đổ</div>
-          <div id="jRiskText" class="text-sm font-extrabold text-emerald-400">0%</div>
-        </div>
-      </div>
-
-      <!-- 3D Canvas stage -->
-      <div id="jengaCanvasWrap" class="jenga-stage glass rounded-3xl flex-1 min-h-[360px] max-h-[500px] overflow-hidden relative"></div>
-
-      <!-- Last pulled secret card toast -->
-      <div id="jCardToast" class="hidden glass-strong rounded-2xl p-3.5 border border-pink-400/40">
-        <div class="flex items-center justify-between mb-1">
-          <span id="jCardTag" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-pink-500/25 text-pink-400">Kết quả thanh gỗ</span>
-          <span id="jCardBy" class="text-[10px] muted"></span>
-        </div>
-        <p id="jCardText" class="text-sm font-medium leading-relaxed"></p>
+        <div id="myHand" class="hand-wrap"></div>
       </div>
     </main>
   </div>
 
-  <!-- SHARED VICTORY & PENALTY MODAL -->
-  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-lg glass-strong rounded-3xl p-6 max-h-[92vh] overflow-y-auto win-modal-pop">
-      <div class="rounded-2xl bg-gradient-to-r from-pink-500/25 via-rose-500/30 to-purple-500/25 border border-pink-400/35 px-4 py-4 text-center mb-4">
-        <div class="inline-flex px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[10px] font-bold uppercase tracking-widest mb-2">
-          Chiến thắng
-        </div>
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 via-pink-500 to-rose-600 flex items-center justify-center mb-2 glow-pink crown-float">
-          <i data-lucide="crown" class="w-8 h-8 text-white"></i>
-        </div>
-        <h3 class="text-2xl font-extrabold"><span id="winnerName"></span> thắng ván <span id="endedRound">1</span>!</h3>
-        <p id="winReason" class="text-xs muted mt-1"></p>
+  <!-- VICTORY MODAL -->
+  <div id="winModal" class="modal-overlay hidden">
+    <div class="glass-dark" style="width:100%;max-width:420px;border-radius:24px;padding:20px;text-align:center;">
+      <div style="font-size:11px;font-weight:800;color:#fcd34d;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;">Chiến thắng</div>
+      <h2 id="winTitle" style="margin:0 0 4px 0;font-size:24px;font-weight:800;color:#fbcfe8;">-- thắng!</h2>
+      <p id="winDesc" style="margin:0 0 12px 0;font-size:12px;color:#fce7f3;"></p>
+      <div id="winSummary" style="background:rgba(255,255,255,0.06);border-radius:14px;padding:12px;margin-bottom:14px;font-size:12px;text-align:left;line-height:1.6;"></div>
+      <div class="btn-row">
+        <button id="nextRoundBtn" type="button" class="btn-pill btn-pink" style="padding:11px 18px;font-size:13px;">Chơi ván tiếp theo</button>
+        <button id="winAskBtn" type="button" class="btn-pill btn-gold hidden" style="padding:11px 14px;font-size:12px;">Thế chấp xu</button>
       </div>
-
-      <div class="reward-box rounded-2xl bg-pink-500/15 border border-pink-400/30 p-4 mb-3">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-bold uppercase text-pink-400 flex items-center gap-1">
-            <i data-lucide="flame" class="w-3.5 h-3.5"></i> Phần thưởng cảm xúc
-          </span>
-          <button id="rerollRewardBtn" type="button" class="text-[11px] underline text-pink-400 cursor-pointer">Đổi thưởng</button>
-        </div>
-        <p id="rewardText" class="text-sm leading-relaxed"></p>
-      </div>
-
-      <div class="penalty-box rounded-2xl bg-purple-500/15 border border-purple-400/30 p-4 mb-4">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="text-xs font-bold uppercase text-purple-400 flex items-center gap-1">
-            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Hình phạt cho <span id="loserName"></span>
-          </span>
-          <button id="rerollPenaltyBtn" type="button" class="text-[11px] underline text-purple-400 cursor-pointer whitespace-nowrap">Quay lại tỷ lệ</button>
-        </div>
-        <div id="penaltyOddsBadge" class="inline-flex text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-300/30 text-purple-300 mb-2"></div>
-        <div class="grid grid-cols-3 gap-1.5 mb-2.5">
-          <button type="button" data-pmode="ai" class="pmode-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer">AI chọn (50%)</button>
-          <button type="button" data-pmode="dance" class="pmode-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer">Nhảy 2p (30%)</button>
-          <button type="button" data-pmode="dare" class="pmode-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer">Yêu cầu (20%)</button>
-        </div>
-        <p id="penaltyText" class="text-sm leading-relaxed"></p>
-        <div class="mt-3 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
-          <div>
-            <div id="penaltyTimerLabel" class="text-[11px] muted">Đồng hồ hình phạt</div>
-            <div id="danceClock" class="text-2xl font-extrabold tabular-nums">01:00</div>
-          </div>
-          <div class="flex gap-1.5">
-            <button id="penaltyAddBtn" type="button" class="px-2.5 py-2 rounded-xl glass btn-soft text-xs font-semibold cursor-pointer">+30s</button>
-            <button id="danceStartBtn" type="button" class="px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold cursor-pointer">Bắt đầu</button>
-          </div>
-        </div>
-      </div>
-
-      <button id="nextRoundBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 text-white font-bold text-sm glow-pink cursor-pointer">
-        Chơi ván tiếp theo (<span id="nextStarterName"></span> đi trước)
-      </button>
-      <button id="resultLeaveBtn" type="button" class="w-full mt-2 py-3 rounded-2xl glass btn-soft font-bold text-sm cursor-pointer">
-        Về sảnh
-      </button>
     </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // KẾT NỐI SUPABASE (Đã gắn sẵn URL + publishable key công khai)
-    // =========================================================================
-    const SUPABASE_URL = "https://qerwxzxctnbdstxgcpkh.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_y52OOPARjIMzPmvALb5XFg_dk8K3kg5";
-    const IS_ONLINE = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
-    const sb = IS_ONLINE && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  <!-- MORTGAGE MODAL -->
+  <div id="askModal" class="modal-overlay hidden">
+    <div class="glass-dark" style="width:100%;max-width:400px;border-radius:22px;padding:18px;">
+      <h3 style="margin:0 0 6px 0;font-size:17px;font-weight:800;color:#fcd34d;">Hộp Thế Chấp / Yêu Cầu</h3>
+      <p style="margin:0 0 10px 0;font-size:11px;color:rgba(255,255,255,0.75);">Chọn nhanh hoặc tự nhập món đồ/yêu cầu để đối phương đồng ý chuyển xu ảo cho bạn.</p>
+      <div style="margin-bottom:10px;">
+        <button type="button" data-item="1 chầu trà sữa" data-amt="200000" class="preset-ask btn-pill" style="margin:2px;font-size:11px;">Trà sữa (200k)</button>
+        <button type="button" data-item="1 buổi massage 15p" data-amt="500000" class="preset-ask btn-pill" style="margin:2px;font-size:11px;">Massage 15p (500k)</button>
+        <button type="button" data-item="1 nụ hôn ngọt ngào" data-amt="300000" class="preset-ask btn-pill" style="margin:2px;font-size:11px;">1 nụ hôn (300k)</button>
+        <button type="button" data-item="Làm 1 yêu cầu tùy ý" data-amt="1000000" class="preset-ask btn-pill" style="margin:2px;font-size:11px;">1 yêu cầu (1tr)</button>
+      </div>
+      <input id="askItemInput" type="text" maxlength="60" placeholder="Món thế chấp / yêu cầu..."
+        style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:13px;margin-bottom:8px;" />
+      <input id="askAmtInput" type="number" min="10000" step="10000" placeholder="Số xu muốn vay (vd: 300000)"
+        style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:13px;margin-bottom:12px;" />
+      <div class="btn-row" style="text-align:right;">
+        <button id="closeAskBtn" type="button" class="btn-pill">Đóng</button>
+        <button id="sendAskBtn" type="button" class="btn-pill btn-gold">Gửi yêu cầu</button>
+      </div>
+    </div>
+  </div>
 
-    const DATA = window.LOVECHAIN_DATA || { STARTERS: ["tình yêu"], DICT: ["tình yêu"], REWARDS: { spicy: [] }, PENALTIES: { spicy: [] }, JENGA_CARDS: { question: [], spicy: [], power: [] } };
-    const DICT = new Set(DATA.DICT);
-    const BASE_DICT_SIZE = DICT.size;
-    const BY_FIRST = {};
-    const LEARNED_KEY = "ntty_learned_words";
-    const THEME_KEY = "lovechain_theme";
+  <!-- PURE GAME CORE (testable in Node, ES2019 safe) -->
+  <script id="core">
+    (function (root) {
+      var SUITS = ['♠', '♣', '♦', '♥'];
+      var RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 
-    const el = (id) => document.getElementById(id);
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,!?;:"'()]/g, "");
-    const mmss = (sec) => { const s = Math.max(0, sec); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; };
+      function rank(c) { return (c % 13) + 1; }
+      function suit(c) { return Math.floor(c / 13); }
+      function cardLabel(c) { return RANKS[rank(c)] + SUITS[suit(c)]; }
+      function isRed(c) { return suit(c) >= 2; }
 
-    function indexWord(w) {
-      const f = w.split(" ")[0];
-      if (!BY_FIRST[f]) BY_FIRST[f] = [];
-      if (!BY_FIRST[f].includes(w)) BY_FIRST[f].push(w);
-    }
-    DICT.forEach(indexWord);
-
-    function updateDictCounter() {
-      const added = DICT.size - BASE_DICT_SIZE;
-      el("dictCountLabel").textContent = added > 0
-        ? `Kho từ Nối Từ: ${DICT.size} từ (+${added} đã học)`
-        : `Kho từ Nối Từ: ${DICT.size} từ`;
-    }
-
-    function addWordToMemory(word, saveLocal = true, saveRemote = true) {
-      const clean = norm(word);
-      if (!clean || clean.split(" ").length !== 2) return;
-      if (!DICT.has(clean)) { DICT.add(clean); indexWord(clean); updateDictCounter(); }
-      if (saveLocal) {
-        try {
-          const prev = JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]");
-          if (!prev.includes(clean)) { prev.push(clean); localStorage.setItem(LEARNED_KEY, JSON.stringify(prev)); }
-        } catch {}
-      }
-      if (saveRemote && IS_ONLINE && sb) {
-        sb.from("custom_words").upsert({ word: clean }, { onConflict: "word" }).then(() => {}, () => {});
-      }
-    }
-
-    function loadLearnedWords() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]");
-        if (Array.isArray(saved)) saved.forEach(w => addWordToMemory(w, false, false));
-      } catch {}
-      updateDictCounter();
-      if (IS_ONLINE && sb) {
-        sb.from("custom_words").select("word").then(({ data, error }) => {
-          if (!error && Array.isArray(data)) data.forEach(r => r && r.word && addWordToMemory(r.word, true, false));
-        }, () => {});
-      }
-    }
-
-    // --- Theme Sáng Pastel / Tối Rose-Gold ---
-    function applyTheme(mode) {
-      const isPastel = mode === "pastel";
-      document.body.classList.toggle("theme-pastel", isPastel);
-      el("themeIcon").setAttribute("data-lucide", isPastel ? "moon" : "sun");
-      el("themeLabel").textContent = isPastel ? "Tối" : "Pastel";
-      try { localStorage.setItem(THEME_KEY, mode); } catch {}
-      if (window.lucide) lucide.createIcons();
-    }
-    try { applyTheme(localStorage.getItem(THEME_KEY) || "dark"); } catch {}
-
-    // --- State ---
-    function getPlayerId() {
-      try {
-        let id = localStorage.getItem("ntty_pid");
-        if (!id) { id = "p_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ntty_pid", id); }
-        return id;
-      } catch { return "p_" + Math.random().toString(36).slice(2, 10); }
-    }
-
-    const playerId = getPlayerId();
-    let selectedGame = "word"; // "word" | "jenga"
-    let selectedVibe = "spicy";
-    let match = null;
-    let pollTimer = null;
-    let realtimeCh = null;
-    let lastShownRoundEnd = 0;
-    let timeoutKey = "";
-    let musicCtx = null, musicInt = null, musicOn = false;
-    let jengaMountedFor = null;
-
-    loadLearnedWords();
-    el("modeBadge").textContent = IS_ONLINE ? "Online 2 máy (Supabase)" : "Chế độ chơi thử";
-
-    // --- Helpers ---
-    const PENALTY_DURATION = { ai: 60, dance: 120, dare: 90 };
-    const PENALTY_LABELS = { ai: "AI chọn (50%)", dance: "Nhảy 2 phút (30%)", dare: "Theo yêu cầu (20%)" };
-
-    // Hai người chọn khác mức thì luôn lấy mức nhẹ hơn
-    const VIBE_ORDER = ["sweet", "spicy", "bold"];
-    function mildestVibe(a, b) {
-      const rank = v => { const i = VIBE_ORDER.indexOf(v); return i < 0 ? 0 : i; };
-      return VIBE_ORDER[Math.min(rank(a), rank(b))];
-    }
-    function pickDareCard(vibe) {
-      if (vibe === "sweet") return { tag: "Thử thách ngọt ngào (20%)", text: pick(DATA.JENGA_CARDS.sweet || DATA.JENGA_CARDS.question) };
-      return { tag: "Thử thách 18+ (20%)", text: pick(DATA.JENGA_CARDS.spicy) };
-    }
-
-    function rollWeightedPenaltyMode() {
-      const r = Math.random();
-      if (r < 0.50) return "ai";
-      if (r < 0.80) return "dance";
-      return "dare";
-    }
-    function buildPenaltyText(mode, vibe, wName, lName) {
-      if (mode === "ai") return pick(DATA.PENALTIES[vibe] || DATA.PENALTIES.spicy);
-      if (mode === "dance") return `${lName} nhảy liên tục trong 2 phút theo nhạc do ${wName} chọn!`;
-      return `${lName} thực hiện 1 yêu cầu tùy ý của ${wName} (vui vẻ, tôn trọng nhau).`;
-    }
-    function getGameType(m) {
-      return (m && m.required_syllable === "__jenga__") ? "jenga" : "word";
-    }
-    function getJengaMeta(m) {
-      const found = (m.chain || []).find(i => i.sender === "jenga_state");
-      return found || { sender: "jenga_state", pulled: [], collapsed: false, lastCard: null };
-    }
-    function jengaCollapseRisk(pulledCount, level) {
-      if (pulledCount < 3) return 0;
-      const base = Math.min(85, Math.round(((pulledCount - 2) / 20) * 60 + (level / 12) * 14));
-      return base;
-    }
-
-    function playVictoryEffects() {
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!musicCtx) musicCtx = new AC();
-        if (musicCtx.state === "suspended") musicCtx.resume();
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-          const o = musicCtx.createOscillator(), g = musicCtx.createGain();
-          const t = musicCtx.currentTime + i * 0.11;
-          o.type = "triangle"; o.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
-          o.connect(g); g.connect(musicCtx.destination);
-          o.start(t); o.stop(t + 0.52);
-        });
-      } catch {}
-      if (typeof confetti === "function") {
-        const colors = ["#f472b6", "#fb7185", "#c084fc", "#fde68a", "#ffffff"];
-        confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 }, colors });
-        setTimeout(() => {
-          confetti({ particleCount: 45, angle: 60, spread: 55, origin: { x: 0, y: 0.65 }, colors });
-          confetti({ particleCount: 45, angle: 120, spread: 55, origin: { x: 1, y: 0.65 }, colors });
-        }, 250);
-      }
-    }
-
-    function toggleMusic() {
-      if (musicOn) {
-        musicOn = false; clearInterval(musicInt); musicInt = null;
-        el("musicIcon").setAttribute("data-lucide", "volume-x");
-        el("musicLabel").textContent = "Nhạc";
-        lucide.createIcons();
-        return;
-      }
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!musicCtx) musicCtx = new AC();
-        if (musicCtx.state === "suspended") musicCtx.resume();
-        const chords = [[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392]];
-        let step = 0;
-        const play = (f, d, dur, v) => {
-          if (!musicOn || !musicCtx) return;
-          const o = musicCtx.createOscillator(), g = musicCtx.createGain();
-          o.type = "sine"; o.frequency.setValueAtTime(f, musicCtx.currentTime + d);
-          g.gain.setValueAtTime(0.0001, musicCtx.currentTime + d);
-          g.gain.exponentialRampToValueAtTime(v, musicCtx.currentTime + d + 0.08);
-          g.gain.exponentialRampToValueAtTime(0.0001, musicCtx.currentTime + d + dur);
-          o.connect(g); g.connect(musicCtx.destination);
-          o.start(musicCtx.currentTime + d); o.stop(musicCtx.currentTime + d + dur + 0.05);
-        };
-        const loop = () => chords[step++ % chords.length].forEach((f, i) => play(f, i * 0.42, 2.2, 0.022));
-        musicOn = true;
-        el("musicIcon").setAttribute("data-lucide", "volume-2");
-        el("musicLabel").textContent = "Bật";
-        lucide.createIcons();
-        loop(); musicInt = setInterval(loop, 3400);
-      } catch {}
-    }
-
-    function setScreen(name) {
-      el("lobbyView").classList.toggle("hidden", name !== "lobby");
-      el("waitingView").classList.toggle("hidden", name !== "waiting");
-      el("wordGameView").classList.toggle("hidden", name !== "word");
-      el("jengaGameView").classList.toggle("hidden", name !== "jenga");
-      el("leaveBtn").classList.toggle("hidden", name !== "word" && name !== "jenga");
-      if (name !== "word" && name !== "jenga") {
-        el("resultModal").classList.add("hidden");
-        if (window.LoveChainJenga3D) window.LoveChainJenga3D.dispose();
-        jengaMountedFor = null;
-      }
-    }
-
-    function showLobbyError(msg) {
-      el("lobbyFeedback").textContent = msg;
-      el("lobbyFeedback").classList.remove("hidden");
-    }
-
-    // --- Matchmaking (Random + Secret Keyword, encodes game type in secret_key or vibe) ---
-    async function joinMatchmaking(mode) {
-      el("lobbyFeedback").classList.add("hidden");
-      const nickname = el("nicknameInput").value.trim() || "Ẩn danh";
-      const rawSecret = norm(el("secretInput").value).replace(/\s+/g, "-");
-      const turnSec = Number(el("turnSecSelect").value);
-
-      if (mode === "secret" && !rawSecret) {
-        return showLobbyError("Hãy nhập từ khóa bí mật chung của hai bạn!");
+      function sumPoints(cards) {
+        var total = 0;
+        for (var i = 0; i < cards.length; i++) total += rank(cards[i]);
+        return total;
       }
 
-      // Queue key separates word vs jenga cleanly without altering SQL schema
-      const queueKey = mode === "secret"
-        ? `${selectedGame}::${rawSecret}`
-        : `${selectedGame}::random::${selectedVibe}`;
+      // Tìm mọi Phỏm ứng viên (bộ 3-4 cùng số, sảnh 3-5 liên tiếp cùng chất; A chỉ đứng thấp)
+      function getCandidateMelds(cards) {
+        var out = [];
+        var byRank = {};
+        var bySuit = [[], [], [], []];
+        var i, j, k;
 
-      if (!IS_ONLINE) {
-        match = createNewMatchObject(selectedGame, mode, selectedVibe, turnSec, playerId, nickname, "demo_partner", "Người yêu (Thử)", true);
-        openActiveMatch(match);
-        return;
-      }
-
-      startQueue({ game: selectedGame, mode, vibe: selectedVibe, turnSec, nickname, queueKey });
-    }
-
-    // Hàng chờ: mỗi 2 giây làm mới dòng của mình (nhịp sống). Dòng quá 15 giây không làm mới
-    // là người đã thoát. Mọi mốc thời gian đều lấy từ giờ máy chủ (created_at).
-    const QUEUE_TICK_MS = 2000;
-    const QUEUE_STALE_MS = 15000;
-    let queueSession = null;
-
-    function stopQueue() {
-      queueSession = null;
-      clearTimeout(pollTimer);
-    }
-
-    async function removeMyQueueRow() {
-      const { data, error } = await sb.from("match_queue").delete().eq("player_id", playerId).select();
-      if (error) throw error;
-      return Boolean(data && data.length);
-    }
-
-    async function addMyQueueRow(q) {
-      const { data, error } = await sb.from("match_queue").insert({
-        player_id: playerId, nickname: q.nickname, vibe: q.vibe, mode: q.mode, secret_key: q.queueKey, turn_seconds: q.turnSec
-      }).select().single();
-      if (error) throw error;
-      q.now = data.created_at;
-      if (!q.joinedAt) q.joinedAt = data.created_at;
-    }
-
-    async function startQueue(q) {
-      stopQueue();
-      queueSession = q;
-      q.missing = 0;
-      el("waitTitle").textContent = q.game === "jenga" ? "Đang chờ ghép Rút Gỗ 3D..." : "Đang chờ ghép Nối Từ...";
-      el("waitDesc").textContent = q.mode === "secret"
-        ? `Bảo người ấy chọn ${q.game === "jenga" ? "Rút Gỗ 3D" : "Nối Từ"}, nhập đúng từ khóa "${el("secretInput").value}" rồi bấm Ghép ngay.`
-        : "Đang chờ người chơi cùng game & cùng gu online.";
-      setScreen("waiting");
-      try {
-        await removeMyQueueRow();
-        if (queueSession !== q) return;
-        await addMyQueueRow(q);
-        await queueTick(q);
-      } catch (err) {
-        if (queueSession !== q) return;
-        stopQueue();
-        setScreen("lobby");
-        showLobbyError("Lỗi kết nối Supabase: " + (err.message || "Kiểm tra SQL."));
-      }
-    }
-
-    async function queueTick(q) {
-      if (queueSession !== q) return;
-      try {
-        // Đã có người tạo trận với mình chưa? Chỉ nhận trận tạo SAU khi bắt đầu chờ.
-        const { data: found } = await sb
-          .from("matches").select("*")
-          .in("status", ["playing", "round_end"])
-          .or(`p1_id.eq.${playerId},p2_id.eq.${playerId}`)
-          .gt("created_at", q.joinedAt)
-          .order("created_at", { ascending: false })
-          .limit(1).maybeSingle();
-        if (queueSession !== q) return;
-        if (found) { stopQueue(); openActiveMatch(found); return; }
-
-        // Làm mới dòng chờ. Nếu dòng đã bị người khác lấy thì đợi trận của họ (tối đa 3 nhịp).
-        const stillQueued = await removeMyQueueRow();
-        if (queueSession !== q) return;
-        if (stillQueued || ++q.missing >= 3) {
-          q.missing = 0;
-          await addMyQueueRow(q);
-          await tryClaimPartner(q);
+        for (i = 0; i < cards.length; i++) {
+          var c = cards[i];
+          var r = rank(c);
+          var s = suit(c);
+          if (!byRank[r]) byRank[r] = [];
+          byRank[r].push(c);
+          bySuit[s].push(c);
         }
-      } catch (err) {
-        console.warn("Lỗi hàng chờ, sẽ thử lại:", err);
-      }
-      if (queueSession === q) {
-        clearTimeout(pollTimer);
-        pollTimer = setTimeout(() => queueTick(q), QUEUE_TICK_MS);
-      }
-    }
 
-    async function tryClaimPartner(q) {
-      const freshAfter = new Date(new Date(q.now).getTime() - QUEUE_STALE_MS).toISOString();
-      const { data: rows, error } = await sb
-        .from("match_queue").select("*")
-        .eq("mode", q.mode).eq("secret_key", q.queueKey)
-        .neq("player_id", playerId)
-        .gt("created_at", freshAfter)
-        .order("created_at", { ascending: true });
-      if (error) throw error;
-      // Chỉ bên có ID lớn hơn đứng ra tạo trận, nên 2 người bấm cùng lúc không đụng nhau
-      const waiting = (rows || []).find(r => r.player_id < playerId);
-      if (!waiting || queueSession !== q) return;
-      if (!(await removeMyQueueRow())) return; // người khác vừa lấy mình
-      const { data: del } = await sb.from("match_queue").delete().eq("id", waiting.id).select();
-      if (!del || !del.length) { await addMyQueueRow(q); return; }
-      const payload = createNewMatchObject(q.game, q.mode, mildestVibe(waiting.vibe, q.vibe), Math.max(waiting.turn_seconds == null ? 30 : waiting.turn_seconds, q.turnSec), waiting.player_id, waiting.nickname, playerId, q.nickname, false);
-      const { data: created, error: createErr } = await sb.from("matches").insert(payload).select().single();
-      if (createErr) throw createErr;
-      stopQueue();
-      openActiveMatch(created);
-    }
+        // Bộ cùng số
+        for (var rk in byRank) {
+          var grp = byRank[rk];
+          if (grp.length === 3) {
+            out.push([grp[0], grp[1], grp[2]]);
+          } else if (grp.length === 4) {
+            out.push([grp[0], grp[1], grp[2], grp[3]]);
+            out.push([grp[0], grp[1], grp[2]]);
+            out.push([grp[0], grp[1], grp[3]]);
+            out.push([grp[0], grp[2], grp[3]]);
+            out.push([grp[1], grp[2], grp[3]]);
+          }
+        }
 
-    function createNewMatchObject(gameType, mode, vibe, turnSec, p1Id, p1Name, p2Id, p2Name, isDemo) {
-      const firstId = Math.random() < 0.5 ? p1Id : p2Id;
-      if (gameType === "jenga") {
-        return {
-          ...(isDemo ? { id: "demo", localDemo: true } : {}),
-          vibe, mode, status: "playing", round: 1, turn_seconds: turnSec,
-          p1_id: p1Id, p1_name: p1Name, p2_id: p2Id, p2_name: p2Name,
-          p1_score: 0, p2_score: 0, current_turn_id: firstId,
-          last_winner_id: null, win_reason: null,
-          required_syllable: "__jenga__",
-          used_words: [],
-          chain: [{ sender: "jenga_state", pulled: [], collapsed: false, lastCard: null }],
-          turn_ends_at: null, reward_text: null, penalty_mode: "ai", penalty_text: null, dance_ends_at: null
-        };
-      }
-      const starter = pick(DATA.STARTERS);
-      return {
-        ...(isDemo ? { id: "demo", localDemo: true } : {}),
-        vibe, mode, status: "playing", round: 1, turn_seconds: turnSec,
-        p1_id: p1Id, p1_name: p1Name, p2_id: p2Id, p2_name: p2Name,
-        p1_score: 0, p2_score: 0, current_turn_id: firstId,
-        last_winner_id: null, win_reason: null,
-        required_syllable: starter.split(" ").pop(),
-        used_words: [starter],
-        chain: [{ sender: "ai", name: "AI", word: starter }],
-        turn_ends_at: turnSec > 0 ? new Date(Date.now() + turnSec * 1000).toISOString() : null,
-        reward_text: null, penalty_mode: "ai", penalty_text: null, dance_ends_at: null
-      };
-    }
-
-    function openActiveMatch(m) {
-      match = m;
-      const gType = getGameType(m);
-      setScreen(gType);
-      renderMatch();
-      if (!m.localDemo && sb) {
-        if (realtimeCh) sb.removeChannel(realtimeCh);
-        realtimeCh = sb.channel("m_" + m.id)
-          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "matches", filter: `id=eq.${m.id}` }, (payload) => {
-            match = payload.new;
-            if (match.status === "closed") {
-              match = null; setScreen("lobby");
-              showLobbyError("Đối phương đã rời trận.");
-              return;
+        // Sảnh cùng chất (A=1 chỉ đứng thấp)
+        for (var st = 0; st < 4; st++) {
+          var arr = bySuit[st].slice().sort(function (a, b) { return rank(a) - rank(b); });
+          for (i = 0; i < arr.length; i++) {
+            var run = [arr[i]];
+            for (j = i + 1; j < arr.length; j++) {
+              if (rank(arr[j]) === rank(run[run.length - 1]) + 1) {
+                run.push(arr[j]);
+                if (run.length >= 3) out.push(run.slice());
+              } else {
+                break;
+              }
             }
-            (match.chain || []).forEach(it => {
-              if (it && it.note === "Đã lưu kho" && it.word) addWordToMemory(it.word, true, false);
+          }
+        }
+        return out;
+      }
+
+      function analyze(cards, eaten) {
+        var hand = cards.slice();
+        var eatenList = eaten ? eaten.slice() : [];
+        var cands = getCandidateMelds(hand);
+        var best = null;
+
+        function coversAllEaten(usedMap) {
+          for (var i = 0; i < eatenList.length; i++) {
+            if (!usedMap[eatenList[i]]) return false;
+          }
+          return true;
+        }
+
+        function better(cand, cur) {
+          if (!cur) return true;
+          var cHas = cand.melds.length > 0;
+          var bHas = cur.melds.length > 0;
+          if (cHas !== bHas) return cHas;
+          if (cand.points !== cur.points) return cand.points < cur.points;
+          return cand.melds.length > cur.melds.length;
+        }
+
+        function dfs(idx, usedMap, chosen) {
+          if (coversAllEaten(usedMap)) {
+            var trash = [];
+            for (var i = 0; i < hand.length; i++) {
+              if (!usedMap[hand[i]]) trash.push(hand[i]);
+            }
+            var res = {
+              melds: chosen.slice(),
+              trash: trash,
+              points: sumPoints(trash)
+            };
+            if (better(res, best)) best = res;
+          }
+
+          for (var k = idx; k < cands.length; k++) {
+            var m = cands[k];
+            var ok = true;
+            for (var j = 0; j < m.length; j++) {
+              if (usedMap[m[j]]) { ok = false; break; }
+            }
+            if (!ok) continue;
+            for (j = 0; j < m.length; j++) usedMap[m[j]] = true;
+            chosen.push(m);
+            dfs(k + 1, usedMap, chosen);
+            chosen.pop();
+            for (j = 0; j < m.length; j++) delete usedMap[m[j]];
+          }
+        }
+
+        dfs(0, {}, []);
+        return best;
+      }
+
+      function legalDiscards(hand, eaten) {
+        var eMap = {};
+        var i;
+        if (eaten) {
+          for (i = 0; i < eaten.length; i++) eMap[eaten[i]] = true;
+        }
+        var out = [];
+        for (i = 0; i < hand.length; i++) {
+          if (!eMap[hand[i]]) out.push(hand[i]);
+        }
+        return out;
+      }
+
+      function canEat(hand, card, eaten) {
+        if (card === null || card === undefined) return false;
+        var nextHand = hand.concat([card]);
+        var nextEaten = (eaten || []).concat([card]);
+        var discs = legalDiscards(nextHand, nextEaten);
+        if (discs.length === 0) return false;
+        for (var i = 0; i < discs.length; i++) {
+          var drop = discs[i];
+          var rem = [];
+          for (var j = 0; j < nextHand.length; j++) {
+            if (nextHand[j] !== drop) rem.push(nextHand[j]);
+          }
+          var res = analyze(rem, nextEaten);
+          if (res !== null && res.melds.length > 0) return true;
+        }
+        return false;
+      }
+
+      function isU(hand, eaten) {
+        var r0 = analyze(hand, eaten);
+        if (r0 && r0.melds.length > 0 && r0.trash.length === 0) return true;
+        // Chỉ được phép bỏ lá nằm trong legalDiscards (không được bỏ lá đã ăn!)
+        var discs = legalDiscards(hand, eaten);
+        for (var i = 0; i < discs.length; i++) {
+          var drop = discs[i];
+          var sub = [];
+          for (var j = 0; j < hand.length; j++) {
+            if (hand[j] !== drop) sub.push(hand[j]);
+          }
+          var r = analyze(sub, eaten);
+          if (r && r.melds.length > 0 && r.trash.length === 0) return true;
+        }
+        return false;
+      }
+
+      function isUKhan(hand) {
+        var seenRank = {};
+        var i, j;
+        for (i = 0; i < hand.length; i++) {
+          var rk = rank(hand[i]);
+          if (seenRank[rk]) return false;
+          seenRank[rk] = true;
+        }
+        for (i = 0; i < hand.length; i++) {
+          for (j = i + 1; j < hand.length; j++) {
+            if (suit(hand[i]) === suit(hand[j])) {
+              var diff = Math.abs(rank(hand[i]) - rank(hand[j]));
+              if (diff >= 1 && diff <= 2) return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function settle(players, first) {
+        var a0 = analyze(players[0].hand, players[0].eaten) || { melds: [], trash: players[0].hand, points: sumPoints(players[0].hand) };
+        var a1 = analyze(players[1].hand, players[1].eaten) || { melds: [], trash: players[1].hand, points: sumPoints(players[1].hand) };
+        var u0 = a0.melds.length > 0 && a0.trash.length === 0;
+        var u1 = a1.melds.length > 0 && a1.trash.length === 0;
+
+        if (u0 && !u1) return { winner: 0, multiplier: 5, reason: 'Ù!' };
+        if (u1 && !u0) return { winner: 1, multiplier: 5, reason: 'Ù!' };
+
+        var m0 = a0.melds.length === 0;
+        var m1 = a1.melds.length === 0;
+        if (!m0 && m1) return { winner: 0, multiplier: 4, reason: 'Đối phương Cháy (Móm)!' };
+        if (!m1 && m0) return { winner: 1, multiplier: 4, reason: 'Đối phương Cháy (Móm)!' };
+
+        if (a0.points < a1.points) return { winner: 0, multiplier: 1, reason: 'Ít điểm hơn (' + a0.points + ' vs ' + a1.points + ')' };
+        if (a1.points < a0.points) return { winner: 1, multiplier: 1, reason: 'Ít điểm hơn (' + a1.points + ' vs ' + a0.points + ')' };
+        return { winner: first, multiplier: 1, reason: 'Bằng điểm (' + a0.points + '), ưu tiên người đi trước' };
+      }
+
+      function makeDeck() {
+        var d = [];
+        for (var i = 0; i < 52; i++) d.push(i);
+        return d;
+      }
+
+      function shuffleDeck(deck) {
+        var a = deck.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      var api = {
+        SUITS: SUITS,
+        RANKS: RANKS,
+        rank: rank,
+        suit: suit,
+        cardLabel: cardLabel,
+        isRed: isRed,
+        sumPoints: sumPoints,
+        analyze: analyze,
+        legalDiscards: legalDiscards,
+        canEat: canEat,
+        isU: isU,
+        isUKhan: isUKhan,
+        settle: settle,
+        makeDeck: makeDeck,
+        shuffleDeck: shuffleDeck
+      };
+
+      if (typeof module !== 'undefined' && module.exports) module.exports = api;
+      else root.PhomCore = api;
+    })(this);
+  </script>
+
+  <!-- APP LOGIC (ES2019 safe: no ?. or ??) -->
+  <script>
+    (function () {
+      var SUPABASE_URL = "https://qerwxzxctnbdstxgcpkh.supabase.co";
+      var SUPABASE_ANON_KEY = "sb_publishable_y52OOPARjIMzPmvALb5XFg_dk8K3kg5";
+      var Core = window.PhomCore;
+      var sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+      var BOT_LINES = {
+        wait: [
+          "Gửi mã phòng cho người thương vào chung bàn nào!",
+          "Phòng ấm lắm rồi, chỉ chờ thêm 1 người nữa thôi.",
+          "Na đang lau bài sẵn rồi, mời bạn kia vào nhé!"
+        ],
+        bet: [
+          "Chọn mức cược vừa túi tiền để ván đầu thêm căng nhé!",
+          "Hai bạn chốt kèo đi rồi Na mở bộ bài 52 lá.",
+          "Chốt cược nhanh còn so tài Phỏm nào!"
+        ],
+        shuffle: [
+          "Cậu muốn tự xáo bài hay để Na xáo giúp?",
+          "Tay cậu hay tay Na xáo hên hơn đây?",
+          "Tự xáo đổi vía hay để Na đảo bài liền tay?"
+        ],
+        deal: [
+          "Xáo thơm phức rồi! Cậu muốn tự chia bài không?",
+          "Chia bài thôi nào — cậu chia hay Na chia?",
+          "Lên bài đẹp hay không nằm ở cú chia này đấy!"
+        ],
+        eat: [
+          "Ối chà! Ăn được lá ngon quá nha!",
+          "Cẩn thận nhé, đối phương vừa hốt bài rồi!",
+          "Mùi chiến thắng thoang thoảng đâu đây rồi!"
+        ],
+        draw: [
+          "Bốc nọc nhẹ nhàng, mong trúng lá vàng!",
+          "Cầu trời khấn phật đừng dính lá K!",
+          "Lá nọc này có cứu được điểm lẻ không đây?"
+        ],
+        win: [
+          "Chúc mừng cao thủ! Thắng giòn giã quá!",
+          "Ván này đỉnh thật sự, đổi kèo ván sau ngay!",
+          "Na vỗ tay rần rần cho nhà vô địch!"
+        ]
+      };
+
+      function botPick(ev) {
+        var arr = BOT_LINES[ev] || BOT_LINES.wait;
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function svgAvatar(kind) {
+        if (kind === 'bot') {
+          return '<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#3b1240"/><circle cx="32" cy="28" r="14" fill="#fde68a"/><circle cx="27" cy="27" r="2.2" fill="#1f1126"/><circle cx="37" cy="27" r="2.2" fill="#1f1126"/><path d="M26 33 Q32 38 38 33" stroke="#e11d48" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M18 27 Q32 6 46 27" fill="#6d28d9"/><rect x="19" y="43" width="26" height="16" rx="8" fill="#ec4899"/><circle cx="32" cy="11" r="3" fill="#fbbf24"/></svg>';
+        }
+        if (kind === 'p1') {
+          return '<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="27" r="13" fill="#fed7aa"/><path d="M18 26 Q32 10 46 26 Q42 18 32 19 Q22 18 18 26" fill="#0f172a"/><circle cx="27" cy="27" r="2" fill="#0f172a"/><circle cx="37" cy="27" r="2" fill="#0f172a"/><path d="M27 33 Q32 37 37 33" stroke="#be123c" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="17" y="42" width="30" height="18" rx="9" fill="#f43f5e"/></svg>';
+        }
+        return '<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="#3b1630"/><path d="M16 30 Q18 10 32 10 Q46 10 48 30 L50 44 L14 44 Z" fill="#451a03"/><circle cx="32" cy="27" r="13" fill="#ffedd5"/><circle cx="27" cy="27" r="2" fill="#1f1126"/><circle cx="37" cy="27" r="2" fill="#1f1126"/><path d="M27 33 Q32 37 37 33" stroke="#e11d48" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="18" y="42" width="28" height="18" rx="9" fill="#a855f7"/><path d="M20 14 L24 6 L29 14 Z" fill="#f9a8d4"/><path d="M35 14 L40 6 L44 14 Z" fill="#f9a8d4"/></svg>';
+      }
+
+      function el(id) { return document.getElementById(id); }
+      function fmtMoney(n) {
+        var v = Number(n) || 0;
+        return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+      }
+      function getPlayerId() {
+        try {
+          var id = localStorage.getItem('ntty_pid');
+          if (!id) {
+            id = 'p_' + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem('ntty_pid', id);
+          }
+          return id;
+        } catch (e) {
+          return 'p_' + Math.random().toString(36).slice(2, 10);
+        }
+      }
+      function randomCode() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var s = '';
+        for (var i = 0; i < 4; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+        return s;
+      }
+
+      var playerId = getPlayerId();
+      var roomCode = null;
+      var roomVersion = 0;
+      var state = null;
+      var myBalance = 0;
+      var selectedCard = null;
+      var realtimeCh = null;
+      var pollTimer = null;
+      var lastWinRound = 0;
+      var musicCtx = null;
+      var musicInt = null;
+      var musicOn = false;
+      var manualSortMode = false;
+      var sortPickCard = null;
+      var localCardOrder = [];
+      var dragFromCard = null;
+      var landscapeMode = false;
+      var autoDropKey = '';
+      var DISCARD_SECONDS = 30;
+      var toastTimer = null;
+
+      el('botHeroAvt').innerHTML = svgAvatar('bot');
+      el('botAvt').innerHTML = svgAvatar('bot');
+
+      try {
+        var savedName = localStorage.getItem('phom_name');
+        if (savedName) el('nameInput').value = savedName;
+      } catch (e) {}
+
+      function showToast(msg) {
+        var tb = el('toastBanner');
+        if (!tb) return;
+        tb.textContent = msg;
+        tb.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { tb.classList.add('hidden'); }, 3000);
+      }
+
+      function toggleLandscape() {
+        landscapeMode = !landscapeMode;
+        document.body.classList.toggle('landscape-mode', landscapeMode);
+        el('rotateBtn').textContent = landscapeMode ? 'Xoay dọc' : 'Xoay ngang';
+        el('rotateBtn').classList.toggle('btn-active', landscapeMode);
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            if (landscapeMode) {
+              screen.orientation.lock('landscape').catch(function () {
+                showToast('Đã bật bố cục ngang! Trên iPhone hãy xoay ngang máy để màn hình rộng hơn.');
+              });
+            } else if (screen.orientation.unlock) {
+              screen.orientation.unlock();
+            }
+          } else if (landscapeMode) {
+            showToast('Đã bật bố cục ngang! Trên iPhone hãy tắt khóa xoay và xoay ngang máy.');
+          }
+        } catch (e) {
+          if (landscapeMode) showToast('Đã bật bố cục ngang! Hãy xoay ngang điện thoại để chơi thoải mái.');
+        }
+      }
+
+      function playChime() {
+        if (!musicCtx) return;
+        var notes = [523.25, 659.25];
+        for (var i = 0; i < notes.length; i++) {
+          var o = musicCtx.createOscillator();
+          var g = musicCtx.createGain();
+          var t = musicCtx.currentTime + i * 0.08;
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(notes[i], t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.11, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+          o.connect(g); g.connect(musicCtx.destination);
+          o.start(t); o.stop(t + 0.28);
+        }
+      }
+
+      function startMusicLoop() {
+        if (musicInt) { clearInterval(musicInt); musicInt = null; }
+        var chords = [
+          [261.63, 329.63, 392.00, 523.25],
+          [220.00, 261.63, 329.63, 440.00],
+          [174.61, 220.00, 261.63, 392.00],
+          [196.00, 246.94, 293.66, 392.00]
+        ];
+        var melody = [659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25];
+        var step = 0;
+        var loop = function () {
+          if (!musicOn || !musicCtx) return;
+          var idx = step++;
+          var ch = chords[idx % chords.length];
+          for (var i = 0; i < ch.length; i++) {
+            var o = musicCtx.createOscillator();
+            var g = musicCtx.createGain();
+            var t = musicCtx.currentTime + i * 0.16;
+            o.type = i === 0 ? 'triangle' : 'sine';
+            o.frequency.setValueAtTime(ch[i], t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(i === 0 ? 0.065 : 0.048, t + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+            o.connect(g); g.connect(musicCtx.destination);
+            o.start(t); o.stop(t + 2.0);
+          }
+          // Giai điệu nhẹ
+          var mo = musicCtx.createOscillator();
+          var mg = musicCtx.createGain();
+          var mt = musicCtx.currentTime + 0.6;
+          mo.type = 'triangle';
+          mo.frequency.setValueAtTime(melody[idx % melody.length], mt);
+          mg.gain.setValueAtTime(0.0001, mt);
+          mg.gain.exponentialRampToValueAtTime(0.06, mt + 0.04);
+          mg.gain.exponentialRampToValueAtTime(0.0001, mt + 0.9);
+          mo.connect(mg); mg.connect(musicCtx.destination);
+          mo.start(mt); mo.stop(mt + 1.0);
+        };
+        loop();
+        musicInt = setInterval(loop, 2400);
+      }
+
+      function toggleMusic(forceState) {
+        var next = (typeof forceState === 'boolean') ? forceState : !musicOn;
+        if (!next) {
+          musicOn = false;
+          if (musicInt) { clearInterval(musicInt); musicInt = null; }
+          el('musicBtn').textContent = 'Nhạc: Tắt';
+          el('musicBtn').classList.remove('btn-active');
+          try { localStorage.setItem('phom_music', '0'); } catch (e) {}
+          return;
+        }
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) {
+            showToast('Trình duyệt này không hỗ trợ phát nhạc nền.');
+            return;
+          }
+          if (!musicCtx) musicCtx = new AC();
+          musicOn = true;
+          el('musicBtn').textContent = 'Nhạc: Bật';
+          el('musicBtn').classList.add('btn-active');
+          try { localStorage.setItem('phom_music', '1'); } catch (e) {}
+          var begin = function () {
+            if (!musicOn) return;
+            playChime();
+            startMusicLoop();
+            if (musicCtx.state !== 'running') {
+              showToast('Hãy tăng âm lượng hoặc tắt chế độ im lặng (gạt nút bên hông iPhone)!');
+            }
+          };
+          if (musicCtx.state === 'suspended' && musicCtx.resume) {
+            var p = musicCtx.resume();
+            if (p && p.then) p.then(begin, begin);
+            else begin();
+          } else {
+            begin();
+          }
+        } catch (e) {
+          showToast('Không bật được nhạc, hãy chạm lại nút Nhạc.');
+        }
+      }
+
+      function playWinSound() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!musicCtx) musicCtx = new AC();
+          if (musicCtx.state === 'suspended') musicCtx.resume();
+          var notes = [523.25, 659.25, 783.99, 1046.5];
+          for (var i = 0; i < notes.length; i++) {
+            var o = musicCtx.createOscillator();
+            var g = musicCtx.createGain();
+            var t = musicCtx.currentTime + i * 0.11;
+            o.type = 'triangle'; o.frequency.setValueAtTime(notes[i], t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.055, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+            o.connect(g); g.connect(musicCtx.destination);
+            o.start(t); o.stop(t + 0.5);
+          }
+        } catch (e) {}
+      }
+
+      function showLobbyMsg(msg) {
+        var box = el('lobbyMsg');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function refreshWallet() {
+        if (!sb) return;
+        sb.from('wallets').select('balance').eq('player_id', playerId).maybeSingle().then(function (res) {
+          if (res.error) {
+            el('sqlWarn').textContent = 'Chưa chạy file phom.sql trên Supabase. Hãy chạy phom.sql trong SQL Editor để chơi online.';
+            el('sqlWarn').classList.remove('hidden');
+            return;
+          }
+          myBalance = res.data ? Number(res.data.balance) : 0;
+          el('walletBtn').textContent = fmtMoney(myBalance);
+        });
+      }
+
+      function claimDaily() {
+        if (!sb) return;
+        sb.rpc('phom_claim', { p_player: playerId }).then(function (res) {
+          if (res.error) {
+            showLobbyMsg('Chưa chạy phom.sql trên Supabase!');
+            return;
+          }
+          myBalance = Number(res.data || 0);
+          el('walletBtn').textContent = fmtMoney(myBalance);
+          el('claimBtn').textContent = 'Ví hiện tại: ' + fmtMoney(myBalance);
+        });
+      }
+
+      function syncOrderWithHand(hand) {
+        var map = {};
+        var i;
+        for (i = 0; i < hand.length; i++) map[hand[i]] = true;
+        var next = [];
+        var seen = {};
+        for (i = 0; i < localCardOrder.length; i++) {
+          var c = localCardOrder[i];
+          if (map[c] && !seen[c]) { next.push(c); seen[c] = true; }
+        }
+        for (i = 0; i < hand.length; i++) {
+          if (!seen[hand[i]]) { next.push(hand[i]); seen[hand[i]] = true; }
+        }
+        localCardOrder = next;
+        return localCardOrder;
+      }
+
+      function swapCardsInOrder(c1, c2) {
+        var i1 = localCardOrder.indexOf(c1);
+        var i2 = localCardOrder.indexOf(c2);
+        if (i1 === -1 || i2 === -1 || i1 === i2) return;
+        var tmp = localCardOrder[i1];
+        localCardOrder[i1] = localCardOrder[i2];
+        localCardOrder[i2] = tmp;
+      }
+
+      function nudgeCard(card, dir) {
+        var idx = localCardOrder.indexOf(card);
+        if (idx === -1) return;
+        var target = idx + dir;
+        if (target < 0 || target >= localCardOrder.length) return;
+        var tmp = localCardOrder[idx];
+        localCardOrder[idx] = localCardOrder[target];
+        localCardOrder[target] = tmp;
+        render();
+      }
+
+      function moveCardToIndex(card, toIdx) {
+        var fromIdx = localCardOrder.indexOf(card);
+        if (fromIdx === -1) return;
+        var maxIdx = localCardOrder.length - 1;
+        var target = Math.max(0, Math.min(maxIdx, toIdx));
+        if (fromIdx === target) return;
+        localCardOrder.splice(fromIdx, 1);
+        localCardOrder.splice(target, 0, card);
+      }
+
+      var dragState = null;
+
+      function clearDragVisuals() {
+        if (dragState && dragState.ghost && dragState.ghost.parentNode) {
+          dragState.ghost.parentNode.removeChild(dragState.ghost);
+        }
+        var hWrap = el('myHand');
+        if (hWrap) {
+          hWrap.classList.remove('dragging');
+          var kids = hWrap.querySelectorAll('.pcard');
+          for (var i = 0; i < kids.length; i++) {
+            kids[i].classList.remove('is-dragging');
+            kids[i].classList.remove('drop-before');
+            kids[i].classList.remove('drop-after');
+          }
+        }
+      }
+
+      function computeDropTarget(clientX) {
+        var hWrap = el('myHand');
+        if (!hWrap) return null;
+        var kids = hWrap.querySelectorAll('.pcard');
+        if (!kids.length) return null;
+        for (var i = 0; i < kids.length; i++) {
+          var rect = kids[i].getBoundingClientRect();
+          var mid = rect.left + rect.width / 2;
+          if (clientX < mid) {
+            return { idx: i, el: kids[i], side: 'before' };
+          }
+        }
+        return { idx: kids.length - 1, el: kids[kids.length - 1], side: 'after' };
+      }
+
+      function updateDragVisuals(clientX, clientY) {
+        if (!dragState || !dragState.active) return;
+        if (dragState.ghost) {
+          dragState.ghost.style.left = clientX + 'px';
+          dragState.ghost.style.top = clientY + 'px';
+        }
+        var hWrap = el('myHand');
+        if (hWrap) {
+          var kids = hWrap.querySelectorAll('.pcard');
+          for (var i = 0; i < kids.length; i++) {
+            kids[i].classList.remove('drop-before');
+            kids[i].classList.remove('drop-after');
+          }
+        }
+        var target = computeDropTarget(clientX);
+        if (target && target.el) {
+          target.el.classList.add(target.side === 'before' ? 'drop-before' : 'drop-after');
+          dragState.targetIdx = target.idx;
+          dragState.targetSide = target.side;
+        }
+      }
+
+      function startCardDrag(card, node, clientX, clientY, isTouch) {
+        dragState = {
+          card: card,
+          node: node,
+          startX: clientX,
+          startY: clientY,
+          lastX: clientX,
+          lastY: clientY,
+          isTouch: isTouch,
+          active: false,
+          ghost: null,
+          targetIdx: null,
+          targetSide: 'before'
+        };
+      }
+
+      function handleDragMove(clientX, clientY, ev) {
+        if (!dragState) return;
+        dragState.lastX = clientX;
+        dragState.lastY = clientY;
+        var dx = Math.abs(clientX - dragState.startX);
+        var dy = Math.abs(clientY - dragState.startY);
+        var threshold = manualSortMode ? 5 : 10;
+        if (!dragState.active) {
+          // Chỉ kích hoạt kéo thả khi người dùng kéo đủ xa (không phải chạm nhẹ)
+          if (dx > threshold || (manualSortMode && dy > threshold)) {
+            dragState.active = true;
+            var hWrap = el('myHand');
+            if (hWrap) hWrap.classList.add('dragging');
+            dragState.node.classList.add('is-dragging');
+            var ghost = dragState.node.cloneNode(true);
+            ghost.classList.remove('is-dragging');
+            ghost.classList.remove('selected');
+            ghost.classList.add('drag-ghost');
+            ghost.style.left = clientX + 'px';
+            ghost.style.top = clientY + 'px';
+            document.body.appendChild(ghost);
+            dragState.ghost = ghost;
+          } else {
+            return;
+          }
+        }
+        if (ev && ev.cancelable) ev.preventDefault();
+        updateDragVisuals(clientX, clientY);
+      }
+
+      function endCardDrag() {
+        if (!dragState) return;
+        var ds = dragState;
+        dragState = null;
+        clearDragVisuals();
+        if (!ds.active) return; // là thao tác chạm nhẹ (click bình thường)
+        // Chặn sự kiện click đi kèm ngay sau khi thả kéo
+        window.__phomSuppressClick = Date.now() + 250;
+        var fromIdx = localCardOrder.indexOf(ds.card);
+        if (fromIdx === -1 || ds.targetIdx === null) return;
+        var insertIdx = ds.targetIdx;
+        if (ds.targetSide === 'after') insertIdx = ds.targetIdx + 1;
+        if (fromIdx < insertIdx) insertIdx -= 1;
+        moveCardToIndex(ds.card, insertIdx);
+        sortPickCard = null;
+        render();
+      }
+
+      window.addEventListener('touchmove', function (ev) {
+        if (!dragState || !dragState.isTouch || !ev.touches || !ev.touches.length) return;
+        handleDragMove(ev.touches[0].clientX, ev.touches[0].clientY, ev);
+      }, { passive: false });
+      window.addEventListener('touchend', function () {
+        if (dragState && dragState.isTouch) endCardDrag();
+      });
+      window.addEventListener('touchcancel', function () {
+        if (dragState && dragState.isTouch) { dragState = null; clearDragVisuals(); }
+      });
+      window.addEventListener('mousemove', function (ev) {
+        if (!dragState || dragState.isTouch) return;
+        handleDragMove(ev.clientX, ev.clientY, ev);
+      });
+      window.addEventListener('mouseup', function () {
+        if (dragState && !dragState.isTouch) endCardDrag();
+      });
+
+      function makeDiscardTimerIso() {
+        return new Date(Date.now() + DISCARD_SECONDS * 1000).toISOString();
+      }
+
+      function myIndex() {
+        if (!state || !state.ids) return -1;
+        if (state.ids[0] === playerId) return 0;
+        if (state.ids[1] === playerId) return 1;
+        return -1;
+      }
+
+      function cardEl(c, opts) {
+        opts = opts || {};
+        var d = document.createElement('div');
+        d.className = 'pcard ' + (Core.isRed(c) ? 'red' : 'blk');
+        if (opts.selected) d.className += ' selected';
+        if (opts.sortPick) d.className += ' sort-pick';
+        if (opts.inMeld) d.className += ' in-meld';
+        if (opts.locked) d.className += ' locked';
+
+        var corner = document.createElement('div');
+        corner.className = 'pcard-corner';
+        corner.textContent = Core.RANKS[Core.rank(c)];
+        d.appendChild(corner);
+
+        var mid = document.createElement('div');
+        mid.className = 'pcard-mid';
+        mid.textContent = Core.SUITS[Core.suit(c)];
+        d.appendChild(mid);
+
+        if (opts.inMeld) {
+          var tag = document.createElement('div');
+          tag.className = 'pcard-tag';
+          tag.textContent = 'Phỏm';
+          d.appendChild(tag);
+        }
+        if (opts.onClick) d.addEventListener('click', opts.onClick);
+        return d;
+      }
+
+      function applyServerRoom(row) {
+        if (!row) return;
+        if (row.version <= roomVersion && roomCode === row.code) return; // bỏ qua gói tin cũ
+        roomCode = row.code;
+        roomVersion = row.version;
+        state = row.state;
+        try { localStorage.setItem('phom_room', roomCode); } catch (e) {}
+        render();
+      }
+
+      function subscribeRoom(code) {
+        if (!sb) return;
+        if (realtimeCh) sb.removeChannel(realtimeCh);
+        realtimeCh = sb.channel('phom_' + code)
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'phom_rooms', filter: 'code=eq.' + code }, function (payload) {
+            if (payload && payload.new) {
+              applyServerRoom(payload.new);
+              refreshWallet();
+            }
+          })
+          .subscribe();
+
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(function () {
+          if (!roomCode) return;
+          sb.from('phom_rooms').select('*').eq('code', roomCode).maybeSingle().then(function (r) {
+            if (r.data) applyServerRoom(r.data);
+          });
+        }, 3000);
+      }
+
+      function commit(mutator) {
+        if (!sb || !roomCode || !state) return Promise.resolve(false);
+        var res = mutator(JSON.parse(JSON.stringify(state)));
+        if (!res || !res.state) return Promise.resolve(false);
+        var pay = res.pay || { from: null, to: null, amount: 0 };
+        return sb.rpc('phom_commit', {
+          p_code: roomCode,
+          p_version: roomVersion,
+          p_state: res.state,
+          p_from: pay.from,
+          p_to: pay.to,
+          p_amount: pay.amount
+        }).then(function (rpcRes) {
+          if (rpcRes.error) return false;
+          var info = rpcRes.data || {};
+          if (info.ok) {
+            roomVersion = info.version;
+            state = res.state;
+            if (state.result && typeof info.paid === 'number' && pay.amount > 0) {
+              state.result.paid = info.paid;
+            }
+            refreshWallet();
+            render();
+            return true;
+          }
+          // Conflict -> tải lại bản mới nhất
+          return sb.from('phom_rooms').select('*').eq('code', roomCode).maybeSingle().then(function (r) {
+            if (r.data) applyServerRoom(r.data);
+            return false;
+          });
+        });
+      }
+
+      function createRoom() {
+        var name = el('nameInput').value.trim() || 'Người chơi 1';
+        try { localStorage.setItem('phom_name', name); } catch (e) {}
+        var code = randomCode();
+        var init = {
+          phase: 'lobby',
+          round: 1,
+          ids: [playerId],
+          names: [name],
+          first: 0,
+          bet: 100000,
+          betAccepted: false,
+          betLocked: false,
+          deck: [],
+          hands: [[], []],
+          eaten: [[], []],
+          discards: [[], []],
+          turn: 0,
+          took: false,
+          count: 0,
+          discardEndsAt: null,
+          roundEvents: [],
+          roundDelta: [0, 0],
+          bot: botPick('wait'),
+          shuffleChoice: null,
+          dealChoice: null,
+          result: null,
+          ask: null
+        };
+        sb.from('phom_rooms').insert({ code: code, state: init, version: 1 }).select().single().then(function (res) {
+          if (res.error) {
+            showLobbyMsg('Lỗi tạo phòng: ' + res.error.message);
+            return;
+          }
+          roomVersion = 0;
+          applyServerRoom(res.data);
+          subscribeRoom(code);
+        });
+      }
+
+      function joinRoom(rawCode) {
+        var code = String(rawCode || '').trim().toUpperCase();
+        if (code.length < 4 || code.length > 6) {
+          showLobbyMsg('Mã phòng cần từ 4 đến 6 ký tự.');
+          return;
+        }
+        var name = el('nameInput').value.trim() || 'Người chơi 2';
+        try { localStorage.setItem('phom_name', name); } catch (e) {}
+        sb.rpc('phom_join', { p_code: code, p_player: playerId, p_name: name }).then(function (res) {
+          if (res.error) { showLobbyMsg('Lỗi vào phòng: ' + res.error.message); return; }
+          if (res.data === 'missing') { showLobbyMsg('Không tìm thấy phòng ' + code + '.'); return; }
+          if (res.data === 'full') { showLobbyMsg('Phòng đã đủ 2 người.'); return; }
+          sb.from('phom_rooms').select('*').eq('code', code).single().then(function (r) {
+            if (r.data) {
+              roomVersion = 0;
+              applyServerRoom(r.data);
+              subscribeRoom(code);
+            }
+          });
+        });
+      }
+
+      function dealCardsNow(s) {
+        var deck = s.deck && s.deck.length === 52 ? s.deck.slice() : Core.shuffleDeck(Core.makeDeck());
+        var f = s.first || 0;
+        var other = 1 - f;
+        s.hands = [[], []];
+        s.eaten = [[], []];
+        s.discards = [[], []];
+        for (var i = 0; i < 9; i++) {
+          s.hands[f].push(deck.pop());
+          s.hands[other].push(deck.pop());
+        }
+        s.hands[f].push(deck.pop()); // người đi trước 10 lá
+        s.deck = deck; // còn 33 lá
+        s.turn = f;
+        s.took = true; // người 10 lá chỉ đánh 1 lá đầu
+        s.count = 0;
+        s.discardEndsAt = makeDiscardTimerIso();
+        s.roundEvents = [];
+        s.roundDelta = [0, 0];
+        s.phase = 'play';
+        s.bot = 'Đã chia xong! ' + s.names[f] + ' giữ 10 lá đánh trước nhé!';
+
+        // Kiểm tra Ù khan ngay sau khi chia (x5 cược)
+        var uk0 = Core.isUKhan(s.hands[f]);
+        var uk1 = Core.isUKhan(s.hands[other]);
+        if (uk0 || uk1) {
+          var winner = uk0 ? f : other;
+          var loser = 1 - winner;
+          s.phase = 'ended';
+          s.discardEndsAt = null;
+          s.result = { winner: winner, multiplier: 5, reason: 'Ù khan ngay khi chia bài!', paid: 0 };
+          s.bot = botPick('win');
+          return { state: s, pay: { from: s.ids[loser], to: s.ids[winner], amount: s.bet * 5 } };
+        }
+        return { state: s };
+      }
+
+      function finishRoundIfDone(s, forcedWinner, forcedMult, forcedReason) {
+        var winner, mult, reason;
+        if (typeof forcedWinner === 'number') {
+          winner = forcedWinner;
+          mult = forcedMult || 5;
+          reason = forcedReason || 'Ù!';
+        } else {
+          var res = Core.settle([
+            { hand: s.hands[0], eaten: s.eaten[0] },
+            { hand: s.hands[1], eaten: s.eaten[1] }
+          ], s.first);
+          winner = res.winner;
+          mult = res.multiplier;
+          reason = res.reason;
+        }
+        var loser = 1 - winner;
+        s.phase = 'ended';
+        s.discardEndsAt = null;
+        s.result = { winner: winner, multiplier: mult, reason: reason, paid: 0 };
+        s.bot = botPick('win');
+        return { state: s, pay: { from: s.ids[loser], to: s.ids[winner], amount: s.bet * mult } };
+      }
+
+      function render() {
+        if (!state || !roomCode) {
+          el('lobbyView').classList.remove('hidden');
+          el('gameView').classList.add('hidden');
+          el('roomPill').classList.add('hidden');
+          return;
+        }
+        var me = myIndex();
+        if (me === -1) return;
+        var opp = 1 - me;
+
+        el('lobbyView').classList.add('hidden');
+        el('gameView').classList.remove('hidden');
+        el('roomPill').classList.remove('hidden');
+        el('roomPill').textContent = 'Phòng: ' + roomCode;
+
+        el('myAvt').innerHTML = svgAvatar(me === 0 ? 'p1' : 'p2');
+        el('oppAvt').innerHTML = svgAvatar(opp === 0 ? 'p1' : 'p2');
+        el('myName').textContent = state.names[me] + ' (Bạn)';
+        el('oppName').textContent = state.names[opp] || 'Đang chờ người vào...';
+        el('oppMeta').textContent = state.hands && state.hands[opp] ? state.hands[opp].length + ' lá' : '0 lá';
+        el('phaseBadge').textContent = 'Ván ' + (state.round || 1);
+        el('betBadge').textContent = 'Cược: ' + fmtMoney(state.bet || 0);
+        el('botSpeech').textContent = state.bot || '';
+
+        // Stages
+        el('stageWait').classList.toggle('hidden', state.phase !== 'lobby');
+        el('stageBet').classList.toggle('hidden', state.phase !== 'bet');
+        el('stageShuffle').classList.toggle('hidden', state.phase !== 'shuffle');
+        el('stageDeal').classList.toggle('hidden', state.phase !== 'deal');
+        el('stagePlay').classList.toggle('hidden', state.phase !== 'play' && state.phase !== 'ended');
+        el('actionBar').classList.toggle('hidden', state.phase !== 'play');
+
+        if (state.phase === 'lobby') {
+          el('waitCodeText').textContent = roomCode;
+        }
+
+        if (state.phase === 'bet') {
+          var isFirst = me === state.first;
+          el('betPrompt').textContent = isFirst
+            ? 'Bạn đi trước! Chọn mức cược bàn:'
+            : state.names[state.first] + ' chọn cược ' + fmtMoney(state.bet) + '. Bạn đồng ý không?';
+          el('betOptions').classList.toggle('hidden', !isFirst);
+          el('acceptBetBtn').classList.toggle('hidden', isFirst);
+          var btns = document.querySelectorAll('.bet-opt');
+          for (var bi = 0; bi < btns.length; bi++) {
+            var val = Number(btns[bi].getAttribute('data-bet'));
+            btns[bi].className = val === state.bet ? 'bet-opt btn-pill btn-pink' : 'bet-opt btn-pill';
+          }
+        }
+
+        if (state.phase === 'shuffle') {
+          var myShuf = me === state.first;
+          el('shufflePrompt').textContent = myShuf
+            ? (state.shuffleChoice === 'self' ? 'Bấm nút để tự xáo bài!' : 'Bạn muốn tự xáo bài không?')
+            : 'Bot Na đang hỏi ' + state.names[state.first] + ' xáo bài...';
+          el('shuffleAskBtns').classList.toggle('hidden', !myShuf || state.shuffleChoice === 'self');
+          el('doShuffleBtn').classList.toggle('hidden', !myShuf || state.shuffleChoice !== 'self');
+        }
+
+        if (state.phase === 'deal') {
+          var myDeal = me === state.first;
+          el('dealPrompt').textContent = myDeal
+            ? (state.dealChoice === 'self' ? 'Bấm nút để tự chia bài!' : 'Bạn muốn tự chia bài không?')
+            : 'Bot Na đang hỏi ' + state.names[state.first] + ' chia bài...';
+          el('dealAskBtns').classList.toggle('hidden', !myDeal || state.dealChoice === 'self');
+          el('doDealBtn').classList.toggle('hidden', !myDeal || state.dealChoice !== 'self');
+        }
+
+        if (state.phase === 'play' || state.phase === 'ended') {
+          el('nocCount').textContent = state.deck ? state.deck.length : 0;
+          el('turnTag').textContent = state.phase === 'ended' ? 'Hết ván' : (state.turn === me ? 'Lượt BẠN' : 'Lượt ' + state.names[state.turn]);
+
+          var d0 = el('discardP0'); d0.innerHTML = '';
+          var d1 = el('discardP1'); d1.innerHTML = '';
+          var h0 = el('discardHistP0'); h0.innerHTML = '';
+          var h1 = el('discardHistP1'); h1.innerHTML = '';
+          var arr0 = state.discards[0] || [];
+          var arr1 = state.discards[1] || [];
+          var l0 = arr0.length >= 4 ? ' (Đủ 4)' : (arr0.length === 3 ? ' (Sắp chốt!)' : '');
+          var l1 = arr1.length >= 4 ? ' (Đủ 4)' : (arr1.length === 3 ? ' (Sắp chốt!)' : '');
+          el('discardLabelP0').textContent = (state.names[0] || 'P1') + ' • Đã đánh: ' + arr0.length + '/4' + l0;
+          el('discardLabelP1').textContent = (state.names[1] || 'P2') + ' • Đã đánh: ' + arr1.length + '/4' + l1;
+          el('discardLabelP0').style.color = arr0.length >= 3 ? '#fcd34d' : 'rgba(255,255,255,0.85)';
+          el('discardLabelP1').style.color = arr1.length >= 3 ? '#fcd34d' : 'rgba(255,255,255,0.85)';
+          el('nearEndWarn').classList.toggle('hidden', state.phase !== 'play' || (arr0.length < 3 && arr1.length < 3));
+          if (arr0.length > 0) d0.appendChild(cardEl(arr0[arr0.length - 1], {}));
+          if (arr1.length > 0) d1.appendChild(cardEl(arr1[arr1.length - 1], {}));
+          for (var di0 = 0; di0 < arr0.length; di0++) {
+            var ch0 = document.createElement('span');
+            ch0.className = 'disc-chip ' + (Core.isRed(arr0[di0]) ? 'red' : 'blk');
+            ch0.textContent = Core.cardLabel(arr0[di0]);
+            h0.appendChild(ch0);
+          }
+          for (var di1 = 0; di1 < arr1.length; di1++) {
+            var ch1 = document.createElement('span');
+            ch1.className = 'disc-chip ' + (Core.isRed(arr1[di1]) ? 'red' : 'blk');
+            ch1.textContent = Core.cardLabel(arr1[di1]);
+            h1.appendChild(ch1);
+          }
+
+          var myTurn = state.phase === 'play' && state.turn === me;
+          var oppDiscs = state.discards[opp] || [];
+          var topOpp = oppDiscs.length > 0 ? oppDiscs[oppDiscs.length - 1] : null;
+          var canEatNow = myTurn && !state.took && topOpp !== null && Core.canEat(state.hands[me], topOpp, state.eaten[me]);
+
+          el('eatBtn').disabled = !canEatNow;
+          el('drawBtn').disabled = !(myTurn && !state.took && state.deck.length > 0);
+          el('discardBtn').disabled = !(myTurn && state.took && selectedCard !== null);
+        }
+
+        // Render my hand
+        var hand = state.hands && state.hands[me] ? state.hands[me] : [];
+        var eaten = state.eaten && state.eaten[me] ? state.eaten[me] : [];
+        var ana = hand.length > 0 ? Core.analyze(hand, eaten) : { melds: [], trash: [], points: 0 };
+        var meldMap = {};
+        if (ana) {
+          for (var mi = 0; mi < ana.melds.length; mi++) {
+            for (var mj = 0; mj < ana.melds[mi].length; mj++) meldMap[ana.melds[mi][mj]] = true;
+          }
+        }
+        el('myPoints').textContent = (ana ? ana.points : Core.sumPoints(hand)) + ' điểm lẻ • ' + (ana ? ana.melds.length : 0) + ' Phỏm';
+
+        var eatenMap = {};
+        for (var ei = 0; ei < eaten.length; ei++) eatenMap[eaten[ei]] = true;
+
+        var orderedHand = syncOrderWithHand(hand);
+        el('manualSortBtn').classList.toggle('btn-active', manualSortMode);
+        el('manualSortBtn').textContent = manualSortMode ? 'Xếp tay: Bật' : 'Xếp tay';
+        el('manualSortHint').classList.toggle('hidden', !manualSortMode || state.phase !== 'play');
+        el('moveCardBtns').classList.toggle('hidden', selectedCard === null && sortPickCard === null);
+
+        var hWrap = el('myHand');
+        hWrap.innerHTML = '';
+        for (var hi = 0; hi < orderedHand.length; hi++) {
+          (function (c) {
+            var isLocked = !!eatenMap[c];
+            var ce = cardEl(c, {
+              selected: !manualSortMode && selectedCard === c,
+              sortPick: manualSortMode && sortPickCard === c,
+              inMeld: !!meldMap[c],
+              locked: isLocked,
+              onClick: function () {
+                if (window.__phomSuppressClick && Date.now() < window.__phomSuppressClick) return;
+                if (manualSortMode) {
+                  if (sortPickCard === null) {
+                    sortPickCard = c;
+                  } else if (sortPickCard === c) {
+                    sortPickCard = null;
+                  } else {
+                    swapCardsInOrder(sortPickCard, c);
+                    sortPickCard = null;
+                  }
+                  render();
+                  return;
+                }
+                if (isLocked) {
+                  showToast('Lá đã ăn phải giữ trong Phỏm, không thể đánh.');
+                  return;
+                }
+                selectedCard = (selectedCard === c) ? null : c;
+                render();
+              }
             });
-            renderMatch();
-          }).subscribe();
-      }
-    }
+            ce.addEventListener('touchstart', function (ev) {
+              if (!ev.touches || !ev.touches.length) return;
+              startCardDrag(c, ce, ev.touches[0].clientX, ev.touches[0].clientY, true);
+            }, { passive: true });
+            ce.addEventListener('mousedown', function (ev) {
+              if (ev.button !== 0) return;
+              ev.preventDefault();
+              startCardDrag(c, ce, ev.clientX, ev.clientY, false);
+            });
+            hWrap.appendChild(ce);
+          })(orderedHand[hi]);
+        }
 
-    async function persistMatch(patch) {
-      match = { ...match, ...patch };
-      renderMatch();
-      if (!match.localDemo && sb) {
-        await sb.from("matches").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", match.id);
-      }
-    }
-
-    // --- Render dispatcher ---
-    function renderMatch() {
-      if (!match) return;
-      const gType = getGameType(match);
-      if (gType === "jenga") renderJenga();
-      else renderWordGame();
-
-      // Shared victory modal
-      if (match.status === "round_end") {
-        const winP1 = match.last_winner_id === match.p1_id;
-        const pm = match.penalty_mode || "ai";
-        el("winnerName").textContent = winP1 ? match.p1_name : match.p2_name;
-        el("loserName").textContent = winP1 ? match.p2_name : match.p1_name;
-        el("nextStarterName").textContent = winP1 ? match.p1_name : match.p2_name;
-        el("endedRound").textContent = match.round;
-        el("winReason").textContent = match.win_reason || "";
-        el("rewardText").textContent = match.reward_text || "";
-        el("penaltyText").textContent = match.penalty_text || "";
-        el("penaltyOddsBadge").textContent = `Đã quay trúng: ${PENALTY_LABELS[pm] || "AI chọn"} • Tỷ lệ: 50% / 30% / 20%`;
-        el("penaltyTimerLabel").textContent = pm === "dance" ? "Đồng hồ nhảy 2 phút" : pm === "dare" ? "Đồng hồ thực hiện yêu cầu" : "Đồng hồ hình phạt AI";
-        document.querySelectorAll(".pmode-btn").forEach(b => {
-          const act = b.dataset.pmode === pm;
-          b.className = "pmode-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer " +
-            (act ? "bg-purple-500 text-white border-purple-400" : "glass btn-soft");
-        });
-        if (!match.dance_ends_at) {
-          el("danceClock").textContent = mmss(PENALTY_DURATION[pm] || 60);
-          el("danceStartBtn").textContent = "Bắt đầu";
+        // Pending mortgage ask
+        if (state.ask) {
+          var isFromMe = state.ask.from === playerId;
+          el('askBarText').textContent = isFromMe
+            ? 'Đang chờ đối phương duyệt thế chấp "' + state.ask.item + '" (' + fmtMoney(state.ask.amount) + ')...'
+            : state.names[opp] + ' muốn thế chấp "' + state.ask.item + '" vay ' + fmtMoney(state.ask.amount) + '. Đồng ý?';
+          el('askBarBtns').classList.toggle('hidden', isFromMe);
+          el('askBar').classList.remove('hidden');
         } else {
-          el("danceStartBtn").textContent = "Đếm lại";
+          el('askBar').classList.add('hidden');
         }
-        el("resultModal").classList.remove("hidden");
-        if (lastShownRoundEnd !== match.round) {
-          lastShownRoundEnd = match.round;
-          playVictoryEffects();
-        }
-      } else {
-        el("resultModal").classList.add("hidden");
-      }
-    }
 
-    function renderWordGame() {
-      el("wp1Name").textContent = match.p1_name + (match.p1_id === playerId ? " (Bạn)" : "");
-      el("wp2Name").textContent = match.p2_name + (match.p2_id === playerId ? " (Bạn)" : "");
-      el("wp1Score").textContent = match.p1_score;
-      el("wp2Score").textContent = match.p2_score;
-      el("wRound").textContent = match.round;
-      el("wReqSyllable").textContent = match.required_syllable.toUpperCase();
+        // Victory Modal
+        if (state.phase === 'ended' && state.result) {
+          var r = state.result;
+          el('winTitle').textContent = state.names[r.winner] + ' thắng ván ' + state.round + '!';
+          el('winDesc').textContent = r.reason + ' (x' + r.multiplier + ' cược)';
+          var a0 = Core.analyze(state.hands[0], state.eaten[0]) || { points: Core.sumPoints(state.hands[0]), melds: [] };
+          var a1 = Core.analyze(state.hands[1], state.eaten[1]) || { points: Core.sumPoints(state.hands[1]), melds: [] };
+          var sum = el('winSummary');
+          sum.innerHTML = '';
+          var p0Line = document.createElement('div');
+          p0Line.textContent = state.names[0] + ': ' + a0.points + ' điểm (' + a0.melds.length + ' Phỏm)';
+          var p1Line = document.createElement('div');
+          p1Line.textContent = state.names[1] + ': ' + a1.points + ' điểm (' + a1.melds.length + ' Phỏm)';
+          var payLine = document.createElement('div');
+          payLine.style.marginTop = '6px';
+          payLine.style.fontWeight = '800';
+          payLine.style.color = '#fcd34d';
+          payLine.textContent = 'Tiền kết thúc ván (x' + r.multiplier + '): ' + fmtMoney(r.paid || 0);
+          sum.appendChild(p0Line);
+          sum.appendChild(p1Line);
+          sum.appendChild(payLine);
+          if (state.roundEvents && state.roundEvents.length > 0) {
+            var evTitle = document.createElement('div');
+            evTitle.style.marginTop = '8px';
+            evTitle.style.fontSize = '11px';
+            evTitle.style.fontWeight = '700';
+            evTitle.style.color = '#f9a8d4';
+            evTitle.textContent = 'Biến động trong ván:';
+            sum.appendChild(evTitle);
+            for (var evi = 0; evi < state.roundEvents.length; evi++) {
+              var evLine = document.createElement('div');
+              evLine.style.fontSize = '11px';
+              evLine.style.color = '#fef3c7';
+              evLine.textContent = '• ' + state.roundEvents[evi];
+              sum.appendChild(evLine);
+            }
+          }
 
-      const p1Turn = match.current_turn_id === match.p1_id;
-      el("wp1Card").classList.toggle("ring-2", p1Turn);
-      el("wp1Card").classList.toggle("ring-pink-400", p1Turn);
-      el("wp1Badge").classList.toggle("hidden", !p1Turn);
-      el("wp2Card").classList.toggle("ring-2", !p1Turn);
-      el("wp2Card").classList.toggle("ring-rose-400", !p1Turn);
-      el("wp2Badge").classList.toggle("hidden", p1Turn);
+          el('winAskBtn').classList.toggle('hidden', myBalance > 0);
+          el('winModal').classList.remove('hidden');
 
-      const pendingItem = (match.chain || []).find(i => i.sender === "pending");
-      const canType = match.status === "playing" && !pendingItem && (match.localDemo || match.current_turn_id === playerId);
-      el("wordInput").disabled = !canType;
-      el("sendBtn").disabled = !canType;
-      el("hintBtn").disabled = !canType;
-
-      el("wTurnStatus").textContent = match.localDemo
-        ? `Lượt ${p1Turn ? match.p1_name : match.p2_name} • Nối tiếp bằng tiếng`
-        : match.current_turn_id === playerId ? "Đến lượt BẠN • Nối tiếp bằng tiếng" : `Chờ ${p1Turn ? match.p1_name : match.p2_name} • Tiếng cần nối`;
-
-      if (match.status === "playing" && pendingItem) {
-        const isSender = !match.localDemo && pendingItem.byId === playerId;
-        el("pendingTitle").textContent = isSender
-          ? `Từ "${pendingItem.word}" chưa có trong kho. Đang chờ đối phương duyệt...`
-          : `Nghi vấn từ mới: "${pendingItem.word}" (do ${pendingItem.name}). Có hợp lệ không?`;
-        el("pendingActions").classList.toggle("hidden", isSender);
-        el("pendingBox").classList.remove("hidden");
-      } else el("pendingBox").classList.add("hidden");
-
-      const box = el("chainBox");
-      box.innerHTML = "";
-      (match.chain || []).forEach(item => {
-        const d = document.createElement("div");
-        d.className = "flex " + (item.sender === "ai" || item.sender === "pending" ? "justify-center" : item.sender === "p1" ? "justify-start" : "justify-end");
-        // textContent: chữ người chơi nhập không bao giờ được hiểu là HTML
-        const node = (cls, text) => { const n = document.createElement("div"); n.className = cls; n.textContent = text; return n; };
-        if (item.sender === "ai") {
-          d.appendChild(node("px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-400/35 text-xs font-bold", `AI mở màn • ${item.word}`));
-        } else if (item.sender === "pending") {
-          d.appendChild(node("px-4 py-2 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-xs font-bold", `Chờ duyệt: ${item.word}`));
+          if (lastWinRound !== state.round) {
+            lastWinRound = state.round;
+            playWinSound();
+            if (typeof window.confetti === 'function') {
+              try {
+                window.confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 }, colors: ['#f472b6', '#fcd34d', '#34d399', '#ffffff'] });
+              } catch (e) {}
+            }
+          }
         } else {
-          const note = item.note ? ` • ${item.note}` : "";
-          const bubble = node("max-w-[82%] px-3.5 py-2 rounded-2xl border " + (item.sender === "p1" ? "bg-pink-500/15 border-pink-400/30" : "bg-rose-500/15 border-rose-400/30"), "");
-          bubble.append(node("text-[10px] muted", `${item.name}${note}`), node("text-sm font-bold", item.word));
-          d.appendChild(bubble);
-        }
-        box.appendChild(d);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function renderJenga() {
-      const meta = getJengaMeta(match);
-      const pulled = meta.pulled || [];
-      el("jp1Name").textContent = match.p1_name + (match.p1_id === playerId ? " (Bạn)" : "");
-      el("jp2Name").textContent = match.p2_name + (match.p2_id === playerId ? " (Bạn)" : "");
-      el("jp1Score").textContent = match.p1_score;
-      el("jp2Score").textContent = match.p2_score;
-      el("jRound").textContent = match.round;
-      el("jPulledCount").textContent = pulled.length;
-
-      const p1Turn = match.current_turn_id === match.p1_id;
-      el("jp1Card").classList.toggle("ring-2", p1Turn);
-      el("jp1Card").classList.toggle("ring-pink-400", p1Turn);
-      el("jp1Badge").classList.toggle("hidden", !p1Turn);
-      el("jp2Card").classList.toggle("ring-2", !p1Turn);
-      el("jp2Card").classList.toggle("ring-rose-400", !p1Turn);
-      el("jp2Badge").classList.toggle("hidden", p1Turn);
-
-      const canPull = match.status === "playing" && (match.localDemo || match.current_turn_id === playerId);
-      const turnOwner = p1Turn ? match.p1_name : match.p2_name;
-      el("jTurnStatus").textContent = canPull
-        ? (match.localDemo ? `Lượt ${turnOwner}: chạm thanh gỗ để rút` : "Đến lượt BẠN: chạm 1 thanh gỗ để rút!")
-        : `Đang chờ ${turnOwner} rút gỗ...`;
-
-      const risk = jengaCollapseRisk(pulled.length, 6);
-      el("jRiskText").textContent = meta.collapsed ? "ĐỔ!" : `${risk}%`;
-      el("jRiskText").className = "text-sm font-extrabold " + (meta.collapsed || risk >= 50 ? "text-rose-500" : risk >= 25 ? "text-amber-400" : "text-emerald-400");
-
-      if (meta.lastCard) {
-        el("jCardTag").textContent = meta.lastCard.tag;
-        el("jCardBy").textContent = meta.lastCard.by;
-        el("jCardText").textContent = meta.lastCard.text;
-        el("jCardToast").classList.remove("hidden");
-      } else el("jCardToast").classList.add("hidden");
-
-      if (jengaMountedFor !== match.id && window.LoveChainJenga3D) {
-        jengaMountedFor = match.id;
-        window.LoveChainJenga3D.init(el("jengaCanvasWrap"), handleJengaPull);
-      }
-      if (window.LoveChainJenga3D) {
-        window.LoveChainJenga3D.syncState(pulled, meta.collapsed, canPull);
-      }
-    }
-
-    // Rút 1 thanh gỗ 3D -> quay tỷ lệ sập tháp & thẻ bí mật (35% trống, 25% câu hỏi, 20% 18+, 20% đặc quyền)
-    async function handleJengaPull(blockId, level) {
-      if (!match || match.status !== "playing") return;
-      const meta = getJengaMeta(match);
-      const pulled = meta.pulled || [];
-      if (pulled.includes(blockId)) return;
-
-      const isP1 = match.current_turn_id === match.p1_id;
-      const actorName = isP1 ? match.p1_name : match.p2_name;
-      const otherId = isP1 ? match.p2_id : match.p1_id;
-      const newPulled = [...pulled, blockId];
-
-      // Tính tỷ lệ đổ tháp
-      const risk = jengaCollapseRisk(newPulled.length, level);
-      const collapsed = Math.random() * 100 < risk;
-
-      if (collapsed) {
-        const wName = isP1 ? match.p2_name : match.p1_name;
-        const lName = actorName;
-        const rolledMode = rollWeightedPenaltyMode();
-        await persistMatch({
-          status: "round_end",
-          p1_score: isP1 ? match.p1_score : match.p1_score + 1,
-          p2_score: isP1 ? match.p2_score + 1 : match.p2_score,
-          last_winner_id: otherId,
-          win_reason: `${lName} đã rút làm sập tháp gỗ 3D!`,
-          reward_text: pick(DATA.REWARDS[match.vibe] || DATA.REWARDS.spicy),
-          penalty_mode: rolledMode,
-          penalty_text: buildPenaltyText(rolledMode, match.vibe, wName, lName),
-          dance_ends_at: null,
-          chain: [{
-            sender: "jenga_state",
-            pulled: newPulled,
-            collapsed: true,
-            lastCard: { tag: "Sập tháp!", by: actorName, text: `${actorName} rút thanh này làm đổ cả tháp gỗ!` }
-          }]
-        });
-        return;
-      }
-
-      // Quay nội dung ẩn bên trong thanh gỗ vừa rút
-      const r = Math.random();
-      let card, nextTurnId = otherId;
-      if (r < 0.35) {
-        card = { tag: "Thanh trống • An toàn", by: actorName, text: "Không có thử thách gì! Chuyển lượt sang đối phương." };
-      } else if (r < 0.60) {
-        card = { tag: "Câu hỏi tình yêu (25%)", by: actorName, text: pick(DATA.JENGA_CARDS.question) };
-      } else if (r < 0.80) {
-        card = { ...pickDareCard(match.vibe), by: actorName };
-      } else {
-        const pow = pick(DATA.JENGA_CARDS.power);
-        card = { tag: "Đặc quyền (20%)", by: actorName, text: pow.text };
-        nextTurnId = otherId; // both skip/double pass pressure to the other player
-      }
-
-      await persistMatch({
-        current_turn_id: nextTurnId,
-        chain: [{ sender: "jenga_state", pulled: newPulled, collapsed: false, lastCard: card }]
-      });
-    }
-
-    function showGameFeedback(text, isErr = true) {
-      const f = el("gameFeedback");
-      f.className = "text-xs px-3 py-1.5 rounded-xl font-medium " + (isErr ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500/20 text-emerald-400");
-      f.textContent = text;
-      f.classList.remove("hidden");
-    }
-
-    async function acceptWord(phrase) {
-      const isP1 = match.current_turn_id === match.p1_id;
-      el("wordInput").value = ""; el("gameFeedback").classList.add("hidden");
-      await persistMatch({
-        current_turn_id: isP1 ? match.p2_id : match.p1_id,
-        required_syllable: phrase.split(" ").pop(),
-        used_words: [...match.used_words, phrase],
-        chain: [...match.chain, { sender: isP1 ? "p1" : "p2", name: isP1 ? match.p1_name : match.p2_name, word: phrase }],
-        turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null
-      });
-    }
-
-    async function endWordRound(loserId, reason) {
-      if (!match || match.status !== "playing") return;
-      const loserIsP1 = loserId === match.p1_id;
-      const rolledMode = rollWeightedPenaltyMode();
-      await persistMatch({
-        status: "round_end",
-        p1_score: loserIsP1 ? match.p1_score : match.p1_score + 1,
-        p2_score: loserIsP1 ? match.p2_score + 1 : match.p2_score,
-        last_winner_id: loserIsP1 ? match.p2_id : match.p1_id,
-        win_reason: reason,
-        reward_text: pick(DATA.REWARDS[match.vibe] || DATA.REWARDS.spicy),
-        penalty_mode: rolledMode,
-        penalty_text: buildPenaltyText(rolledMode, match.vibe, loserIsP1 ? match.p2_name : match.p1_name, loserIsP1 ? match.p1_name : match.p2_name),
-        dance_ends_at: null, turn_ends_at: null
-      });
-    }
-
-    // Shared countdown loop
-    setInterval(() => {
-      if (!match) return;
-      if (match.status === "playing" && getGameType(match) === "word") {
-        if ((match.chain || []).some(i => i.sender === "pending")) { el("wTimer").textContent = "Duyệt"; return; }
-        if (!match.turn_ends_at) { el("wTimer").textContent = "∞"; return; }
-        const left = Math.ceil((new Date(match.turn_ends_at).getTime() - Date.now()) / 1000);
-        el("wTimer").textContent = `${Math.max(0, left)}s`;
-        el("wTimer").classList.toggle("text-rose-500", left <= 5);
-        const key = `${match.round}_${match.chain.length}`;
-        if (left <= 0 && timeoutKey !== key) {
-          timeoutKey = key;
-          endWordRound(match.current_turn_id, "Hết giờ! Không kịp nối từ.");
+          el('winModal').classList.add('hidden');
         }
       }
-      if (match.status === "round_end") {
-        const pm = match.penalty_mode || "ai";
-        if (!match.dance_ends_at) {
-          el("danceClock").textContent = mmss(PENALTY_DURATION[pm] || 60);
-        } else {
-          const dl = Math.max(0, Math.ceil((new Date(match.dance_ends_at).getTime() - Date.now()) / 1000));
-          el("danceClock").textContent = mmss(dl);
-          el("danceClock").classList.toggle("text-amber-300", dl <= 10 && dl > 0);
+
+      // --- Button Events ---
+      el('musicBtn').addEventListener('click', function () { toggleMusic(); });
+      el('claimBtn').addEventListener('click', claimDaily);
+      el('walletBtn').addEventListener('click', function () {
+        if (roomCode && state) el('askModal').classList.remove('hidden');
+        else claimDaily();
+      });
+      el('createRoomBtn').addEventListener('click', createRoom);
+      el('joinRoomBtn').addEventListener('click', function () { joinRoom(el('joinCodeInput').value); });
+
+      var betBtns = document.querySelectorAll('.bet-opt');
+      for (var i = 0; i < betBtns.length; i++) {
+        betBtns[i].addEventListener('click', function () {
+          var amt = Number(this.getAttribute('data-bet'));
+          commit(function (s) {
+            s.bet = amt;
+            return { state: s };
+          });
+        });
+      }
+
+      el('acceptBetBtn').addEventListener('click', function () {
+        commit(function (s) {
+          s.betLocked = true;
+          s.phase = 'shuffle';
+          s.shuffleChoice = null;
+          s.bot = botPick('shuffle');
+          return { state: s };
+        });
+      });
+
+      el('shuffleYesBtn').addEventListener('click', function () {
+        commit(function (s) { s.shuffleChoice = 'self'; return { state: s }; });
+      });
+      el('shuffleNoBtn').addEventListener('click', function () {
+        el('shuffleDeckEl').classList.add('shuffling');
+        setTimeout(function () { el('shuffleDeckEl').classList.remove('shuffling'); }, 900);
+        commit(function (s) {
+          s.deck = Core.shuffleDeck(Core.makeDeck());
+          s.phase = 'deal';
+          s.dealChoice = null;
+          s.bot = botPick('deal');
+          return { state: s };
+        });
+      });
+      el('doShuffleBtn').addEventListener('click', function () {
+        el('shuffleDeckEl').classList.add('shuffling');
+        setTimeout(function () { el('shuffleDeckEl').classList.remove('shuffling'); }, 900);
+        commit(function (s) {
+          s.deck = Core.shuffleDeck(Core.makeDeck());
+          s.phase = 'deal';
+          s.dealChoice = null;
+          s.bot = botPick('deal');
+          return { state: s };
+        });
+      });
+
+      el('dealYesBtn').addEventListener('click', function () {
+        commit(function (s) { s.dealChoice = 'self'; return { state: s }; });
+      });
+      el('dealNoBtn').addEventListener('click', function () {
+        commit(function (s) { return dealCardsNow(s); });
+      });
+      el('doDealBtn').addEventListener('click', function () {
+        commit(function (s) { return dealCardsNow(s); });
+      });
+
+      el('rotateBtn').addEventListener('click', toggleLandscape);
+
+      el('sortBtn').addEventListener('click', function () {
+        var me = myIndex();
+        if (me === -1 || !state || !state.hands || !state.hands[me]) return;
+        localCardOrder = state.hands[me].slice().sort(function (a, b) {
+          var ra = Core.rank(a), rb = Core.rank(b);
+          return ra !== rb ? ra - rb : Core.suit(a) - Core.suit(b);
+        });
+        sortPickCard = null;
+        render();
+      });
+
+      el('manualSortBtn').addEventListener('click', function () {
+        manualSortMode = !manualSortMode;
+        sortPickCard = null;
+        if (manualSortMode) selectedCard = null;
+        render();
+      });
+
+      el('moveLeftBtn').addEventListener('click', function () {
+        var target = manualSortMode ? sortPickCard : selectedCard;
+        if (target !== null) nudgeCard(target, -1);
+      });
+      el('moveRightBtn').addEventListener('click', function () {
+        var target = manualSortMode ? sortPickCard : selectedCard;
+        if (target !== null) nudgeCard(target, 1);
+      });
+
+      el('eatBtn').addEventListener('click', function () {
+        var me = myIndex();
+        var opp = 1 - me;
+        commit(function (s) {
+          if (s.turn !== me || s.took) return null;
+          var oppD = s.discards[opp];
+          if (!oppD || oppD.length === 0) return null;
+          var isChot = oppD.length >= 4;
+          var card = oppD[oppD.length - 1];
+          if (!Core.canEat(s.hands[me], card, s.eaten[me])) return null;
+          oppD.pop();
+          s.hands[me].push(card);
+          s.eaten[me].push(card);
+          s.took = true;
+          s.discardEndsAt = makeDiscardTimerIso();
+          var eatMult = isChot ? 4 : 1;
+          var eatAmt = (s.bet || 0) * eatMult;
+          if (!s.roundEvents) s.roundEvents = [];
+          s.roundEvents.push(
+            s.names[me] + (isChot ? ' ĂN CHỐT ' : ' ăn lá ') + Core.cardLabel(card) +
+            ' (x' + eatMult + ' = ' + fmtMoney(eatAmt) + ')'
+          );
+          s.bot = isChot
+            ? ('Ối trời ơi! ' + s.names[me] + ' ĂN CHỐT ' + Core.cardLabel(card) + ' (x4 = ' + fmtMoney(eatAmt) + ')!')
+            : (s.names[me] + ' ăn lá ' + Core.cardLabel(card) + ' (+ ' + fmtMoney(eatAmt) + ')!');
+          if (Core.isU(s.hands[me], s.eaten[me])) {
+            var uTotal = (s.bet || 0) * 5;
+            return finishRoundIfDone(s, me, 5, isChot ? 'Ăn chốt & Ù!' : 'Ù sau khi ăn bài!');
+          }
+          return { state: s, pay: { from: s.ids[opp], to: s.ids[me], amount: eatAmt } };
+        });
+      });
+
+      el('drawBtn').addEventListener('click', function () {
+        var me = myIndex();
+        commit(function (s) {
+          if (s.turn !== me || s.took || !s.deck.length) return null;
+          var card = s.deck.pop();
+          s.hands[me].push(card);
+          s.took = true;
+          s.discardEndsAt = makeDiscardTimerIso();
+          s.bot = botPick('draw');
+          if (Core.isU(s.hands[me], s.eaten[me])) {
+            return finishRoundIfDone(s, me, 5, 'Ù sau khi bốc nọc!');
+          }
+          return { state: s };
+        });
+      });
+
+      function performDiscard(drop, isAuto) {
+        var me = myIndex();
+        if (me === -1 || drop === null) return;
+        selectedCard = null;
+        commit(function (s) {
+          if (s.turn !== me || !s.took) return null;
+          var legal = Core.legalDiscards(s.hands[me], s.eaten[me]);
+          if (legal.indexOf(drop) === -1) return null;
+          var nextH = s.hands[me].filter(function (c) { return c !== drop; });
+          if (s.eaten[me] && s.eaten[me].length > 0 && Core.analyze(nextH, s.eaten[me]) === null) return null;
+          s.hands[me] = nextH;
+          s.discards[me].push(drop);
+          s.count = (s.count || 0) + 1;
+          s.took = false;
+          s.discardEndsAt = null;
+          if (isAuto) {
+            s.bot = 'Hết giờ! Na tự đánh lá ' + Core.cardLabel(drop) + ' giúp ' + s.names[me] + '.';
+          }
+          if (s.count >= 8) {
+            return finishRoundIfDone(s);
+          }
+          s.turn = 1 - me;
+          return { state: s };
+        });
+      }
+
+      el('discardBtn').addEventListener('click', function () {
+        if (selectedCard === null) return;
+        performDiscard(selectedCard, false);
+      });
+
+      // Bộ đếm thời gian đánh bài sau khi bốc / ăn (30 giây)
+      setInterval(function () {
+        var timerEl = el('turnTimer');
+        if (!timerEl) return;
+        if (!state || state.phase !== 'play' || !state.took || !state.discardEndsAt) {
+          timerEl.classList.add('hidden');
+          return;
         }
-      }
-    }, 500);
+        var left = Math.max(0, Math.ceil((new Date(state.discardEndsAt).getTime() - Date.now()) / 1000));
+        timerEl.classList.remove('hidden');
+        timerEl.textContent = '⏱ ' + left + 's';
+        timerEl.className = 'timer-pill' + (left <= 5 ? ' danger' : (left <= 10 ? ' warn' : ''));
 
-    // --- Event Listeners ---
-    el("themeBtn").addEventListener("click", () => {
-      const next = document.body.classList.contains("theme-pastel") ? "dark" : "pastel";
-      applyTheme(next);
-    });
-    el("musicBtn").addEventListener("click", toggleMusic);
+        var me = myIndex();
+        if (left === 0 && me !== -1 && state.turn === me) {
+          var key = (state.round || 1) + '_' + (state.count || 0) + '_' + state.discardEndsAt;
+          if (autoDropKey === key) return;
+          autoDropKey = key;
+          var legal = Core.legalDiscards(state.hands[me], state.eaten[me]);
+          var safe = [];
+          for (var i = 0; i < legal.length; i++) {
+            var cand = legal[i];
+            var nextH = state.hands[me].filter(function (c) { return c !== cand; });
+            if (!state.eaten[me] || !state.eaten[me].length || Core.analyze(nextH, state.eaten[me]) !== null) {
+              safe.push(cand);
+            }
+          }
+          if (safe.length > 0) {
+            // Ưu tiên tự đánh lá điểm cao nhất (lá rác)
+            safe.sort(function (a, b) { return Core.rank(b) - Core.rank(a); });
+            performDiscard(safe[0], true);
+          }
+        }
+      }, 500);
 
-    document.querySelectorAll(".game-pick-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedGame = btn.dataset.game;
-        document.querySelectorAll(".game-pick-btn").forEach(b => {
-          const act = b.dataset.game === selectedGame;
-          b.className = "game-pick-btn rounded-2xl p-3.5 border text-left transition cursor-pointer " +
-            (act ? "bg-pink-500/20 border-pink-400" : "btn-soft bg-white/5 border-white/15");
+      el('nextRoundBtn').addEventListener('click', function () {
+        lastWinRound = 0;
+        selectedCard = null;
+        sortPickCard = null;
+        localCardOrder = [];
+        autoDropKey = '';
+        commit(function (s) {
+          var nextFirst = s.result ? s.result.winner : s.first;
+          s.round = (s.round || 1) + 1;
+          s.first = nextFirst;
+          s.phase = s.betLocked ? 'shuffle' : 'bet';
+          s.hands = [[], []];
+          s.eaten = [[], []];
+          s.discards = [[], []];
+          s.deck = [];
+          s.discardEndsAt = null;
+          s.roundEvents = [];
+          s.roundDelta = [0, 0];
+          s.result = null;
+          s.shuffleChoice = null;
+          s.dealChoice = null;
+          s.bot = s.betLocked ? botPick('shuffle') : botPick('bet');
+          return { state: s };
         });
-        el("turnTimeRow").classList.toggle("hidden", selectedGame === "jenga");
-        el("randomBtnLabel").textContent = selectedGame === "jenga" ? "Ghép đôi Rút Gỗ 3D" : "Ghép đôi ngẫu nhiên";
       });
-    });
 
-    document.querySelectorAll(".vibe-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedVibe = btn.dataset.vibe;
-        document.querySelectorAll(".vibe-btn").forEach(b => {
-          const act = b.dataset.vibe === selectedVibe;
-          b.className = "vibe-btn px-2 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer " +
-            (act ? "bg-pink-500 text-white border-pink-400" : "btn-soft");
-        });
-      });
-    });
-
-    el("toggleSecretBtn").addEventListener("click", () => el("secretBox").classList.toggle("hidden"));
-    el("randomMatchBtn").addEventListener("click", () => joinMatchmaking("random"));
-    el("secretMatchBtn").addEventListener("click", () => joinMatchmaking("secret"));
-    el("cancelWaitBtn").addEventListener("click", async () => {
-      stopQueue();
-      if (sb) await sb.from("match_queue").delete().eq("player_id", playerId);
-      setScreen("lobby");
-    });
-
-    async function leaveMatch() {
-      const current = match;
-      match = null;
-      if (realtimeCh && sb) { sb.removeChannel(realtimeCh); realtimeCh = null; }
-      setScreen("lobby");
-      if (current && !current.localDemo && sb) {
-        await sb.from("matches").update({ status: "closed" }).eq("id", current.id);
-      }
-    }
-    el("leaveBtn").addEventListener("click", leaveMatch);
-    el("resultLeaveBtn").addEventListener("click", leaveMatch);
-
-    el("wordForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!match || match.status !== "playing") return;
-      const phrase = norm(el("wordInput").value);
-      const parts = phrase.split(" ").filter(Boolean);
-      if (parts.length !== 2) return showGameFeedback("Chỉ chơi cụm từ đúng 2 tiếng thôi (vd: hoa quả)!");
-      if (parts[0] !== match.required_syllable) return showGameFeedback(`Từ phải bắt đầu bằng tiếng "${match.required_syllable.toUpperCase()}".`);
-      if (match.used_words.includes(phrase)) return showGameFeedback(`Từ "${phrase}" đã dùng rồi!`);
-      if (DICT.has(phrase)) await acceptWord(phrase);
-      else {
-        const isP1 = match.current_turn_id === match.p1_id;
-        el("wordInput").value = "";
-        showGameFeedback(`Đã gửi "${phrase}" cho đối phương duyệt.`, false);
-        await persistMatch({
-          chain: [...match.chain, { sender: "pending", name: isP1 ? match.p1_name : match.p2_name, word: phrase, byId: match.current_turn_id, slot: isP1 ? "p1" : "p2" }],
-          turn_ends_at: null
+      // Mortgage modal
+      el('openAskBtn').addEventListener('click', function () { el('askModal').classList.remove('hidden'); });
+      el('winAskBtn').addEventListener('click', function () { el('askModal').classList.remove('hidden'); });
+      el('closeAskBtn').addEventListener('click', function () { el('askModal').classList.add('hidden'); });
+      var presets = document.querySelectorAll('.preset-ask');
+      for (var pi = 0; pi < presets.length; pi++) {
+        presets[pi].addEventListener('click', function () {
+          el('askItemInput').value = this.getAttribute('data-item');
+          el('askAmtInput').value = this.getAttribute('data-amt');
         });
       }
-    });
-
-    el("approveWordBtn").addEventListener("click", async () => {
-      const idx = (match.chain || []).findIndex(i => i.sender === "pending");
-      if (idx === -1) return;
-      const p = match.chain[idx];
-      if (!match.localDemo && p.byId === playerId) return;
-      addWordToMemory(p.word, true, true);
-      const nextChain = match.chain.slice();
-      nextChain[idx] = { sender: p.slot || "p1", name: p.name, word: p.word, note: "Đã lưu kho" };
-      el("gameFeedback").classList.add("hidden");
-      await persistMatch({
-        current_turn_id: p.byId === match.p1_id ? match.p2_id : match.p1_id,
-        required_syllable: p.word.split(" ").pop(),
-        used_words: [...match.used_words, p.word],
-        chain: nextChain,
-        turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null
-      });
-    });
-
-    el("rejectWordBtn").addEventListener("click", async () => {
-      const idx = (match.chain || []).findIndex(i => i.sender === "pending");
-      if (idx === -1) return;
-      const p = match.chain[idx];
-      if (!match.localDemo && p.byId === playerId) return;
-      showGameFeedback(`Đã từ chối "${p.word}". Lượt quay lại ${p.name}.`, true);
-      await persistMatch({
-        chain: match.chain.filter((_, i) => i !== idx),
-        turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null
-      });
-    });
-
-    el("hintBtn").addEventListener("click", () => {
-      const list = (BY_FIRST[match.required_syllable] || []).filter(w => !match.used_words.includes(w));
-      if (list.length) { el("wordInput").value = pick(list); showGameFeedback(`Gợi ý: "${el("wordInput").value}"`, false); }
-      else showGameFeedback("Chưa có sẵn gợi ý, bạn tự nghĩ nhé!", true);
-    });
-
-    el("wGiveUpBtn").addEventListener("click", () => {
-      const loserId = match.localDemo ? match.current_turn_id : playerId;
-      endWordRound(loserId, "Đã chọn chịu thua.");
-    });
-
-    el("rerollRewardBtn").addEventListener("click", () => persistMatch({ reward_text: pick(DATA.REWARDS[match.vibe] || DATA.REWARDS.spicy) }));
-    el("rerollPenaltyBtn").addEventListener("click", () => {
-      const m = rollWeightedPenaltyMode();
-      const winP1 = match.last_winner_id === match.p1_id;
-      persistMatch({ penalty_mode: m, penalty_text: buildPenaltyText(m, match.vibe, winP1 ? match.p1_name : match.p2_name, winP1 ? match.p2_name : match.p1_name), dance_ends_at: null });
-    });
-    document.querySelectorAll(".pmode-btn").forEach(b => {
-      b.addEventListener("click", () => {
-        const m = b.dataset.pmode;
-        const winP1 = match.last_winner_id === match.p1_id;
-        persistMatch({ penalty_mode: m, penalty_text: buildPenaltyText(m, match.vibe, winP1 ? match.p1_name : match.p2_name, winP1 ? match.p2_name : match.p1_name), dance_ends_at: null });
-      });
-    });
-    el("danceStartBtn").addEventListener("click", () => {
-      const dur = PENALTY_DURATION[match.penalty_mode || "ai"] || 60;
-      persistMatch({ dance_ends_at: new Date(Date.now() + dur * 1000).toISOString() });
-    });
-    el("penaltyAddBtn").addEventListener("click", () => {
-      const dur = PENALTY_DURATION[match.penalty_mode || "ai"] || 60;
-      const base = match.dance_ends_at && new Date(match.dance_ends_at).getTime() > Date.now()
-        ? new Date(match.dance_ends_at).getTime()
-        : Date.now() + dur * 1000;
-      persistMatch({ dance_ends_at: new Date(base + 30 * 1000).toISOString() });
-    });
-
-    el("nextRoundBtn").addEventListener("click", () => {
-      lastShownRoundEnd = 0;
-      const starterId = match.last_winner_id || match.p1_id;
-      if (getGameType(match) === "jenga") {
-        if (window.LoveChainJenga3D) window.LoveChainJenga3D.resetTower();
-        persistMatch({
-          status: "playing", round: match.round + 1, current_turn_id: starterId,
-          chain: [{ sender: "jenga_state", pulled: [], collapsed: false, lastCard: null }],
-          reward_text: null, penalty_text: null, dance_ends_at: null, win_reason: null
+      el('sendAskBtn').addEventListener('click', function () {
+        var item = el('askItemInput').value.trim();
+        var amt = Math.max(0, Math.floor(Number(el('askAmtInput').value) || 0));
+        if (!item || amt <= 0) return;
+        el('askModal').classList.add('hidden');
+        commit(function (s) {
+          s.ask = { from: playerId, item: item, amount: amt };
+          return { state: s };
         });
-      } else {
-        const starter = pick(DATA.STARTERS);
-        persistMatch({
-          status: "playing", round: match.round + 1, current_turn_id: starterId,
-          required_syllable: starter.split(" ").pop(), used_words: [starter],
-          chain: [{ sender: "ai", name: "AI", word: starter }],
-          turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null,
-          reward_text: null, penalty_text: null, dance_ends_at: null, win_reason: null
+      });
+      el('askAcceptBtn').addEventListener('click', function () {
+        commit(function (s) {
+          if (!s.ask || s.ask.from === playerId) return null;
+          var ask = s.ask;
+          s.ask = null;
+          s.bot = 'Giao dịch thế chấp hoàn tất!';
+          return { state: s, pay: { from: playerId, to: ask.from, amount: ask.amount } };
         });
-      }
-    });
+      });
+      el('askRejectBtn').addEventListener('click', function () {
+        commit(function (s) {
+          if (!s.ask) return null;
+          s.ask = null;
+          s.bot = 'Bên kia chưa đồng ý kèo thế chấp này rồi.';
+          return { state: s };
+        });
+      });
 
-    window.addEventListener("load", () => { if (window.lucide) lucide.createIcons(); });
+      // Reload room on visibility change
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && roomCode && sb) {
+          sb.from('phom_rooms').select('*').eq('code', roomCode).maybeSingle().then(function (r) {
+            if (r.data) applyServerRoom(r.data);
+          });
+          refreshWallet();
+        }
+      });
+
+      // Init
+      refreshWallet();
+      try {
+        if (localStorage.getItem('phom_music') === '1') {
+          el('musicBtn').textContent = 'Nhạc: Chạm bật';
+        }
+        var lastRoom = localStorage.getItem('phom_room');
+        if (lastRoom && sb) {
+          sb.from('phom_rooms').select('*').eq('code', lastRoom).maybeSingle().then(function (r) {
+            if (r.data && r.data.state && r.data.state.ids && (r.data.state.ids[0] === playerId || r.data.state.ids[1] === playerId)) {
+              roomVersion = 0;
+              applyServerRoom(r.data);
+              subscribeRoom(lastRoom);
+            }
+          });
+        }
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>
