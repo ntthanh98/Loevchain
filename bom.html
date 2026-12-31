@@ -3,40 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gỡ bom tình yêu — LoveChain</title>
+<title>Gỡ Bom — LoveChain</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <style>
 /* Không dùng Tailwind, thư viện hay cú pháp mới để chạy được trên iPhone đời cũ */
 *{box-sizing:border-box}
-body{margin:0;padding:14px 16px 40px;background:#1a0b16;color:#fdeef6;font:16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;padding:14px 16px 40px;background:#fff7f0;color:#3a231c;font:16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;-webkit-text-size-adjust:100%}
 #app{max-width:460px;margin:0 auto}
 #app>*{margin:0 0 12px}
-h1{font-size:30px;line-height:1.2;color:#ff4f8b}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 8px}
-a{color:#ff9dbd}
-button,input{font:600 16px -apple-system,sans-serif;border:2px solid #5a2b4b;border-radius:12px;background:#2e1527;color:#fdeef6;padding:12px;touch-action:manipulation;-webkit-appearance:none}
+h1{font-size:30px;line-height:1.2;color:#e11d48}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 8px}
+a{color:#e11d48;font-weight:700;text-decoration:none}
+button,input{font:700 16px -apple-system,sans-serif;border:2px solid #f0d7c7;border-radius:16px;background:#fff;color:#3a231c;padding:12px;touch-action:manipulation;-webkit-appearance:none;box-shadow:0 3px 0 #ebd2c3}
 button{cursor:pointer}
 .wide{display:block;width:100%;margin-bottom:8px;text-align:left}
-.main{background:#ff4f8b;border-color:#ff4f8b;color:#2a0716;text-align:center}
-.dim{color:#c79ab4;font-weight:400}
-.box{background:#2e1527;border:2px solid #5a2b4b;border-radius:16px;padding:14px}
-.done{border-color:#4fd18b}
+.main{background:linear-gradient(180deg,#ff6b78,#f43f5e);border-color:#ffc2ca;color:#fff;text-align:center;box-shadow:0 4px 0 #c82542}
+.dim{color:#8f6e60;font-weight:600}
+.box{background:#fff;border:2px solid #f4dfd2;border-radius:20px;padding:14px;box-shadow:0 8px 20px rgba(186,114,86,0.12),0 3px 0 #eed4c6}
+.done{border-color:#10b981;background:#ecfdf5}
 .page{background:#fbf3e4;color:#3a2230;border-left:8px solid #ff4f8b;border-radius:6px 16px 16px 6px;padding:14px}
 .page li{margin-bottom:6px}.page ol,.box ol{padding-left:22px;margin:6px 0}
 .code{font:800 34px Menlo,monospace;letter-spacing:6px;text-align:center}
 #code{width:100%;text-align:center;font-size:26px;letter-spacing:6px}
-#hud{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:#1a0b16;display:flex;justify-content:space-between;align-items:center;padding:6px 0}
-#clock{font:800 36px Menlo,monospace;color:#ff4f8b}
+#hud{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:#fff7f0;display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+#clock{font:800 36px Menlo,monospace;color:#e11d48}
 #clock.low{color:#ffc857}
-#msg{min-height:24px;text-align:center;color:#ffc857;font-weight:600}
+#msg{min-height:24px;text-align:center;color:#b45309;font-weight:700}
 .row{display:flex;flex-wrap:wrap;margin:0 -4px}
 .row>*{margin:4px;flex:1 0 40%}
-.wire{display:flex;align-items:center;width:100%;margin-bottom:8px;background:#14070f;height:46px}
+.wire{display:flex;align-items:center;width:100%;margin-bottom:8px;background:#fff2eb;height:46px}
 .wire i{flex:1;height:10px;border-radius:5px;margin-right:10px}
 .wire.cut i{opacity:.25}
 .wire span{width:52px;text-align:right}
-.sym{font-size:38px;line-height:1;background:#14070f}
-.hit{border-color:#4fd18b;color:#4fd18b}
+.sym{font-size:38px;line-height:1;background:#fff2eb}
+.hit{border-color:#10b981;color:#059669;background:#ecfdf5}
 #big{display:block;margin:0 auto;width:140px;height:140px;border-radius:70px;font-size:26px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#strip{height:18px;border-radius:9px;margin-top:12px;background:#14070f}
+#strip{height:18px;border-radius:9px;margin-top:12px;background:#fff2eb}
 .maze{display:block;margin:0 auto;width:100%;max-width:260px}
 .pad{display:block;width:204px;margin:10px auto 0;text-align:center}
 .pad button{width:60px;margin:3px;font-size:22px}
@@ -389,8 +390,18 @@ function mission(code) {
   };
 }
 
-var WIN = ["Người cầm sách được một cái ôm thật chặt.", "Người cầm bom chọn món ăn tối nay.", "Chụp chung một tấm ảnh ăn mừng.", "Mỗi người khen người kia một điều.", "Người cầm bom được xoa vai 1 phút.", "Người cầm sách chọn phim tối nay.", "Hẹn một buổi đi chơi và chốt ngày ngay."];
-var LOSE = ["Người đọc sách hát tặng một đoạn.", "Người cầm bom lấy cho người kia ly nước.", "Cả hai làm mặt xấu chụp một tấm.", "Kể một kỷ niệm đáng nhớ của hai người.", "Bắt chước dáng người kia lúc dỗi.", "Nói 3 điều bạn thích ở người kia.", "Gửi một tin nhắn thoại thật ngọt."];
+var SUPA_URL = "https://qerwxzxctnbdstxgcpkh.supabase.co";
+var SUPA_KEY = "sb_publishable_y52OOPARjIMzPmvALb5XFg_dk8K3kg5";
+var sbBom = window.supabase ? window.supabase.createClient(SUPA_URL, SUPA_KEY) : null;
+var bomBet = 100000;
+function getBomPid() {
+  try {
+    var id = localStorage.getItem("ntty_pid");
+    if (!id) { id = "p_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ntty_pid", id); }
+    return id;
+  } catch (e) { return "p_" + Math.random().toString(36).slice(2, 10); }
+}
+function fmtBom(n) { return (Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ"; }
 
 var game = null, ticker = 0;
 function saved() { try { return Math.min(9, Math.max(1, Number(localStorage.getItem("bom_level")) || 1)); } catch (e) { return 1; } }
@@ -414,9 +425,17 @@ function beep(freq, len) {
 }
 
 function home() {
-  show('<a href="index.html">‹ Về LoveChain</a><h1>Gỡ bom tình yêu</h1><p class="dim">2 đến 5 người, mỗi người một máy. Ngồi cạnh hoặc gọi điện, không nhìn màn hình của nhau.</p>' +
-    '<button class="wide main" id="hold">Tôi cầm bom</button><button class="wide" id="read">Tôi cầm sách hướng dẫn</button><button class="wide" id="help">Cách chơi</button>' +
-    '<p class="dim">Người cầm bom bấm trước để lấy mã 5 số, rồi đọc mã cho những người còn lại. Mỗi ván một bom mới, luật mới.</p>');
+  show('<a href="index.html#hub">‹ Về Kho game</a><h1>💣 Gỡ Bom</h1><p class="dim">2 đến 5 người, mỗi người một máy. Gỡ xong thắng tiền cược, nổ bom trừ tiền cược.</p>' +
+    '<div class="box"><p><b>Chọn mức cược (xu ảo)</b></p><div class="row">' +
+    '<button class="bopt' + (bomBet === 50000 ? ' main' : '') + '" data-b="50000">50k</button>' +
+    '<button class="bopt' + (bomBet === 100000 ? ' main' : '') + '" data-b="100000">100k</button>' +
+    '<button class="bopt' + (bomBet === 200000 ? ' main' : '') + '" data-b="200000">200k</button>' +
+    '<button class="bopt' + (bomBet === 500000 ? ' main' : '') + '" data-b="500000">500k</button>' +
+    '</div></div>' +
+    '<button class="wide main" id="hold">Tôi cầm bom</button><button class="wide" id="read">Tôi cầm sách hướng dẫn</button><button class="wide" id="help">Cách chơi</button>');
+  each("[data-b]", function (btn) {
+    btn.onclick = function () { bomBet = Number(btn.getAttribute("data-b")); home(); };
+  });
   $("hold").onclick = function () { lobby(saved()); };
   $("read").onclick = function () { askCode(); };
   $("help").onclick = help;
@@ -467,9 +486,26 @@ function book(m, tab) {
 function start(m) {
   show('<div id="hud"><b>Cấp ' + m.level + '</b><span id="clock">' + fmt(m.seconds) + '</span><b id="hearts">♥♥♥</b></div><p id="msg">Tả cho người cầm sách: bom có những phần nào?</p>' +
     m.modules.map(function (x, i) { return '<section class="box" id="m' + i + '"><h2>' + x.type.name + '</h2><div class="body"></div></section>'; }).join("") +
-    '<button class="wide" id="quit">Bỏ ván này</button>');
+    '<button class="wide" id="aiTip" style="margin-bottom:8px;background:#e0f2fe;color:#075985;border-color:#7dd3fc;">💡 Trợ lý AI gợi ý bước tiếp</button><button class="wide" id="quit">Bỏ ván này</button>');
   var g = game = { m: m, end: Date.now() + m.seconds * 1000, left: m.seconds, strikes: 0, solved: 0, over: false };
   $("quit").onclick = home;
+  $("aiTip").onclick = function () {
+    for (var i = 0; i < m.modules.length; i++) {
+      var box = $("m" + i);
+      if (box && box.className.indexOf("done") === -1) {
+        var mod = m.modules[i];
+        var tip = "Phần " + (i + 1) + " (" + mod.type.name + "): ";
+        if (mod.type.name.indexOf("Dây") >= 0) tip += "Kiểm tra số máy chẵn/lẻ và đếm số dây cùng màu.";
+        else if (mod.type.name.indexOf("Ký hiệu") >= 0) tip += "Tìm cột có đủ 4 ký hiệu rồi bấm đúng từ trên xuống.";
+        else if (mod.type.name.indexOf("Nút") >= 0) tip += "Đối chiếu màu + chữ trên nút trước, thả đúng số giây dải sáng.";
+        else if (mod.type.name.indexOf("Lưới") >= 0 || mod.type.name.indexOf("Mê") >= 0) tip += "Đi từng bước chậm để tránh va tường mất tim.";
+        else if (mod.type.name.indexOf("Đèn") >= 0) tip += "Bấm Xem lại để nhớ thứ tự màu và tra bảng số tim hiện tại.";
+        else tip += "Đọc kỹ câu hỏi và loại trừ nhanh các từ không khớp.";
+        $("msg").textContent = "🤖 " + tip;
+        return;
+      }
+    }
+  };
   m.modules.forEach(function (x, i) {
     var el = $("m" + i), done = false;
     x.type.play(x.data, el.querySelector(".body"), {
@@ -511,11 +547,13 @@ function finish(win, why) {
   if (!g || g.over) return;
   g.over = true;
   var level = win ? Math.min(9, g.m.level + 1) : g.m.level;
-  var used = fmt(g.m.seconds - g.left), list = win ? WIN : LOSE;
+  var used = fmt(g.m.seconds - g.left);
+  var delta = win ? bomBet : -bomBet;
   save(level);
+  if (sbBom) { sbBom.rpc("lc_adjust_wallet", { p_player: getBomPid(), p_delta: delta }).then(function () {}, function () {}); }
   beep(win ? 1040 : 80, win ? 0.5 : 0.9);
-  show('<div class="box"><h1>' + (win ? "Gỡ được rồi!" : "Bùm!") + "</h1><p>" + (win ? "Mất " + used + ", sai " + g.strikes + " lần." : why) +
-    '</p><p class="dim">' + (win ? "Phần thưởng" : "Hình phạt vui") + "</p><h2>" + list[Math.floor(Math.random() * list.length)] + "</h2></div>" +
+  show('<div class="box"><h1>' + (win ? "Gỡ được rồi! 🎉" : "Bùm! 💥") + "</h1><p>" + (win ? "Mất " + used + ", sai " + g.strikes + " lần." : why) +
+    '</p><p class="dim">' + (win ? "Thưởng thắng cược" : "Trừ tiền cược") + "</p><h2>" + (win ? "+" : "-") + fmtBom(bomBet) + "</h2></div>" +
     '<button class="wide main" id="again">' + (win ? "Lên cấp " + level : "Thử lại cấp " + level) + '</button><button class="wide" id="swap">Đổi vai, tôi cầm sách</button><button class="wide" id="back">Về sảnh</button>');
   $("again").onclick = function () { lobby(level); };
   $("swap").onclick = askCode;

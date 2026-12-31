@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff6b8b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Nối Từ — LoveChain</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="./data.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Nunito', system-ui, -apple-system, sans-serif; }
+    html, body {
+      margin: 0; min-height: 100vh; overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 8%, #ffe3dc 0%, transparent 45%),
+        radial-gradient(circle at 92% 14%, #fff0d6 0%, transparent 42%),
+        #fffaf4;
+      color: #3a231c;
+    }
+    .cream-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #f4dfd2;
+      box-shadow: 0 10px 24px rgba(186, 114, 86, 0.13), 0 3px 0 #eed4c6;
+    }
+    .coin-pill {
+      background: #fffdf7; border: 2px solid #f4d695;
+      box-shadow: 0 3px 10px rgba(226, 174, 65, 0.2), 0 2px 0 #ebd08c;
+      color: #6b4700;
+    }
+    .btn-coral {
+      background: linear-gradient(180deg, #ff7096 0%, #ff4d7a 100%);
+      border: 2px solid #ffd4df;
+      box-shadow: 0 8px 20px rgba(255, 77, 122, 0.34), 0 4px 0 #cc355d;
+      color: #fff; font-weight: 900;
+    }
+    .btn-coral:active { transform: translateY(2px); }
+    .btn-coral:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-soft {
+      background: #fff4ec; border: 2px solid #f0d7c7; color: #5b3b2e; font-weight: 800;
+    }
+    .bet-btn {
+      padding: 8px 10px; border-radius: 14px; font-size: 12px; font-weight: 800;
+      border: 2px solid #f0d7c7; background: #fff9f5; color: #6c4a3c; cursor: pointer;
+    }
+    .bet-btn.active {
+      background: linear-gradient(180deg, #ffd166 0%, #f59e0b 100%);
+      border-color: #fff3c4; color: #3d2200;
+      box-shadow: 0 3px 0 #c97b04;
+    }
+    .timer-ring {
+      width: 60px; height: 60px; border-radius: 999px;
+      border: 5px solid #ffd2dc;
+      border-top-color: #ff4d7a;
+      background: #ffffff;
+      box-shadow: 0 6px 14px rgba(255, 77, 122, 0.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; color: #ff4d7a;
+    }
+    .timer-ring.danger { border-color: #fecaca; border-top-color: #e11d48; color: #e11d48; }
+    .bubble-p1 {
+      background: #ffe4ec; border: 2px solid #ffc2d4; color: #4a1c2a;
+      border-radius: 18px 18px 18px 6px;
+    }
+    .bubble-p2 {
+      background: #d8f8eb; border: 2px solid #a7ebd0; color: #12402d;
+      border-radius: 18px 18px 6px 18px;
+    }
+    .spotlight {
+      background: linear-gradient(180deg, #fff5f7 0%, #fffaf4 100%);
+      border: 2.5px solid #ffc6d5;
+      box-shadow: 0 12px 26px rgba(255, 77, 122, 0.12), 0 4px 0 #f8d2dc;
+    }
+    .toy-input {
+      background: #fff; border: 2px solid #eed6c8; color: #3a231c;
+      font-weight: 700; outline: none;
+    }
+    .toy-input:focus { border-color: #ff5e89; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="max-w-md mx-auto px-3.5 py-3 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2">
+        <a href="./index.html#hub" class="btn-soft px-3 py-1.5 rounded-full text-xs" style="text-decoration:none;">← Kho</a>
+        <span class="text-lg font-black" style="color:#ff4f7a;">Nối Từ</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="coin-pill px-3 py-1 rounded-full text-xs font-black">🪙 <span id="walletTop">0đ</span></span>
+        <button id="leaveBtn" type="button" class="hidden btn-soft px-2.5 py-1 rounded-full text-xs cursor-pointer">Thoát</button>
+      </div>
+    </header>
+
+    <!-- LOBBY -->
+    <main id="lobbyView" class="flex-1 flex items-center justify-center">
+      <div class="w-full cream-card rounded-[30px] p-5">
+        <div class="text-center mb-4">
+          <div class="text-4xl mb-1">💬</div>
+          <h1 class="text-2xl font-black" style="color:#ff4f7a;">Nối Từ Cá Cược</h1>
+          <p class="text-xs font-bold" style="color:#8f6e60;">Đúng 2 tiếng • Thắng ăn trọn tiền cược bàn</p>
+          <p id="dictCountLabel" class="text-[11px] font-extrabold text-emerald-600 mt-1">Kho từ: 137 từ</p>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label for="nicknameInput" class="block text-xs font-extrabold mb-1" style="color:#7d5b4d;">Tên của bạn</label>
+            <input id="nicknameInput" type="text" maxlength="24" placeholder="Ví dụ: Minh, Bé Mèo..."
+              class="toy-input w-full px-4 py-2.5 rounded-2xl text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold mb-1.5" style="color:#7d5b4d;">Chọn mức cược (xu ảo)</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-bet="20000" class="bet-btn">20k</button>
+              <button type="button" data-bet="50000" class="bet-btn">50k</button>
+              <button type="button" data-bet="100000" class="bet-btn active">100k</button>
+              <button type="button" data-bet="200000" class="bet-btn">200k</button>
+              <button type="button" data-bet="500000" class="bet-btn">500k</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-orange-50 border-2 border-orange-100">
+            <span class="text-xs font-extrabold" style="color:#6c4a3c;">Thời gian mỗi lượt</span>
+            <select id="turnSecSelect" class="rounded-xl px-2.5 py-1 text-xs font-extrabold bg-white border-2 border-orange-200 text-orange-900">
+              <option value="20">20 giây</option>
+              <option value="30" selected>30 giây</option>
+              <option value="45">45 giây</option>
+              <option value="0">Không giới hạn</option>
+            </select>
+          </div>
+
+          <div id="lobbyFeedback" class="hidden text-xs px-3 py-2 rounded-2xl bg-rose-50 border-2 border-rose-200 text-rose-600 font-bold"></div>
+
+          <button id="playBotBtn" type="button" class="w-full py-3.5 rounded-full text-sm font-black cursor-pointer text-white shadow" style="background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 6px 0 #047857;">
+            🤖 Đấu solo với Bot AI
+          </button>
+
+          <button id="randomMatchBtn" type="button" class="btn-coral w-full py-3.5 rounded-full text-sm cursor-pointer">
+            Ghép đôi ngẫu nhiên
+          </button>
+
+          <button id="toggleSecretBtn" type="button" class="btn-soft w-full py-3 rounded-full text-xs cursor-pointer">
+            🔑 Ghép riêng bằng từ khóa bí mật
+          </button>
+
+          <div id="secretBox" class="hidden p-3 rounded-2xl bg-pink-50 border-2 border-pink-100 space-y-2">
+            <p class="text-[11px] font-bold text-pink-700">Hai bạn nhập cùng 1 từ khóa (vd: <b>1402</b>) rồi bấm Ghép ngay.</p>
+            <div class="flex gap-2">
+              <input id="secretInput" type="text" placeholder="Từ khóa bí mật..." class="toy-input flex-1 px-3 py-2 rounded-xl text-sm" />
+              <button id="secretMatchBtn" type="button" class="btn-coral px-4 py-2 rounded-xl text-xs cursor-pointer whitespace-nowrap">Ghép</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- WAITING -->
+    <main id="waitingView" class="hidden flex-1 flex items-center justify-center">
+      <div class="w-full cream-card rounded-[30px] p-8 text-center">
+        <div class="text-5xl mb-3 animate-bounce">🔍</div>
+        <h2 class="text-xl font-black mb-1" style="color:#ff4f7a;">Đang tìm đối thủ...</h2>
+        <p id="waitDesc" class="text-xs font-bold mb-5" style="color:#8f6e60;"></p>
+        <button id="cancelWaitBtn" type="button" class="btn-soft px-6 py-2.5 rounded-full text-xs cursor-pointer">Hủy chờ</button>
+      </div>
+    </main>
+
+    <!-- ACTIVE GAME VIEW (Bám sát phác thảo #2) -->
+    <main id="wordGameView" class="hidden flex-1 flex flex-col gap-2.5">
+      <!-- Scoreboard -->
+      <div class="grid grid-cols-3 gap-2 items-center">
+        <div id="wp1Card" class="cream-card rounded-2xl p-2.5 text-center">
+          <div id="wp1Name" class="text-xs font-black truncate">P1</div>
+          <div class="text-sm font-black text-pink-600"><span id="wp1Score">0</span> thắng</div>
+          <span id="wp1Badge" class="hidden inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-black">Lượt</span>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black mb-1">Ván <span id="wRound">1</span> • <span id="wBetTag">100k</span></span>
+          <div id="wTimer" class="timer-ring">30s</div>
+        </div>
+
+        <div id="wp2Card" class="cream-card rounded-2xl p-2.5 text-center">
+          <div id="wp2Name" class="text-xs font-black truncate">P2</div>
+          <div class="text-sm font-black text-emerald-600"><span id="wp2Score">0</span> thắng</div>
+          <span id="wp2Badge" class="hidden inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-black">Lượt</span>
+        </div>
+      </div>
+
+      <!-- Spotlight Syllable Card -->
+      <div class="spotlight rounded-[26px] p-4 text-center">
+        <div id="wTurnStatus" class="text-xs font-extrabold" style="color:#8f6e60;">Từ khóa tiếp theo bắt đầu bằng:</div>
+        <div id="wReqSyllable" class="text-4xl font-black tracking-wide uppercase my-1" style="color:#ff4d7a;text-shadow:0 3px 0 #ffd1dc;">--</div>
+        <div class="flex items-center justify-center gap-2 mt-2">
+          <button id="hintBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-amber-100 border-2 border-amber-200 text-amber-800 text-xs font-black cursor-pointer disabled:opacity-40">
+            💡 Gợi ý
+          </button>
+          <button id="wGiveUpBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-rose-100 border-2 border-rose-200 text-rose-700 text-xs font-black cursor-pointer">
+            🚩 Bỏ cuộc
+          </button>
+        </div>
+      </div>
+
+      <!-- Word Chain -->
+      <div id="chainBox" class="cream-card rounded-[24px] p-3 flex-1 min-h-[190px] max-h-[320px] overflow-y-auto space-y-2"></div>
+
+      <!-- Pending Approval Box -->
+      <div id="pendingBox" class="hidden cream-card rounded-2xl p-3 border-amber-300 bg-amber-50 space-y-2">
+        <div id="pendingTitle" class="text-xs font-extrabold text-amber-900">Đang chờ duyệt...</div>
+        <div id="pendingActions" class="hidden flex gap-2">
+          <button id="approveWordBtn" type="button" class="flex-1 py-2 rounded-full bg-emerald-500 text-white text-xs font-black cursor-pointer">Chấp nhận &amp; lưu</button>
+          <button id="rejectWordBtn" type="button" class="flex-1 py-2 rounded-full bg-rose-500 text-white text-xs font-black cursor-pointer">Từ chối</button>
+        </div>
+      </div>
+
+      <!-- Bottom Input -->
+      <form id="wordForm" class="cream-card rounded-full p-1.5 flex items-center gap-2">
+        <input id="wordInput" type="text" autocomplete="off" placeholder="Nhập cụm từ đúng 2 tiếng..."
+          class="flex-1 px-3.5 py-2 rounded-full bg-transparent text-sm font-bold outline-none disabled:opacity-50" />
+        <button id="sendBtn" type="submit" class="btn-coral px-5 py-2 rounded-full text-sm cursor-pointer">Gửi</button>
+      </form>
+      <div id="gameFeedback" class="hidden text-xs px-3 py-1.5 rounded-2xl font-bold text-center"></div>
+    </main>
+  </div>
+
+  <!-- RESULT MODAL (Cá cược xu ảo, KHÔNG còn thử thách / hình phạt 18+) -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm cream-card rounded-[30px] p-6 text-center">
+      <div class="text-5xl mb-2">🏆</div>
+      <h3 class="text-2xl font-black" style="color:#ff4f7a;"><span id="winnerName"></span> thắng ván <span id="endedRound">1</span>!</h3>
+      <p id="winReason" class="text-xs font-bold mt-1 mb-4" style="color:#8f6e60;"></p>
+      <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 mb-5">
+        <div class="text-xs font-extrabold text-amber-800">Tiền cược chuyển khoản</div>
+        <div id="paidText" class="text-2xl font-black text-amber-900 mt-1">+0đ</div>
+        <div class="text-[11px] font-bold text-amber-700 mt-1">Từ <span id="loserName"></span> → <span id="winnerName2"></span></div>
+      </div>
+      <button id="nextRoundBtn" type="button" class="btn-coral w-full py-3.5 rounded-full text-sm cursor-pointer mb-2">
+        Chơi ván tiếp theo (<span id="nextStarterName"></span> đi trước)
+      </button>
+      <button id="resultLeaveBtn" type="button" class="btn-soft w-full py-2.5 rounded-full text-xs cursor-pointer">
+        Về sảnh chọn cược
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://qerwxzxctnbdstxgcpkh.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_y52OOPARjIMzPmvALb5XFg_dk8K3kg5";
+    const IS_ONLINE = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
+    const sb = IS_ONLINE && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const DATA = window.LOVECHAIN_DATA || { STARTERS: ["tình yêu"], DICT: ["tình yêu"] };
+    const DICT = new Set(DATA.DICT);
+    const BASE_DICT_SIZE = DICT.size;
+    const BY_FIRST = {};
+    const LEARNED_KEY = "ntty_learned_words";
+    const el = (id) => document.getElementById(id);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,!?;:"'()]/g, "");
+    const fmtVnd = (n) => (Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ";
+    const fmtShort = (n) => n >= 1000 ? (n / 1000) + "k" : String(n);
+
+    function indexWord(w) {
+      const f = w.split(" ")[0];
+      if (!BY_FIRST[f]) BY_FIRST[f] = [];
+      if (!BY_FIRST[f].includes(w)) BY_FIRST[f].push(w);
+    }
+    DICT.forEach(indexWord);
+
+    function updateDictCounter() {
+      const added = DICT.size - BASE_DICT_SIZE;
+      el("dictCountLabel").textContent = added > 0 ? `Kho từ: ${DICT.size} từ (+${added} đã học)` : `Kho từ: ${DICT.size} từ`;
+    }
+    function addWordToMemory(word, saveLocal = true, saveRemote = true) {
+      const clean = norm(word);
+      if (!clean || clean.split(" ").length !== 2) return;
+      if (!DICT.has(clean)) { DICT.add(clean); indexWord(clean); updateDictCounter(); }
+      if (saveLocal) {
+        try {
+          const prev = JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]");
+          if (!prev.includes(clean)) { prev.push(clean); localStorage.setItem(LEARNED_KEY, JSON.stringify(prev)); }
+        } catch {}
+      }
+      if (saveRemote && sb) sb.from("custom_words").upsert({ word: clean }, { onConflict: "word" }).then(() => {}, () => {});
+    }
+    function loadLearnedWords() {
+      try { const saved = JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]"); if (Array.isArray(saved)) saved.forEach(w => addWordToMemory(w, false, false)); } catch {}
+      updateDictCounter();
+      if (sb) sb.from("custom_words").select("word").then(({ data, error }) => {
+        if (!error && Array.isArray(data)) data.forEach(r => r && r.word && addWordToMemory(r.word, true, false));
+      }, () => {});
+    }
+
+    function getPlayerId() {
+      try {
+        let id = localStorage.getItem("ntty_pid");
+        if (!id) { id = "p_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ntty_pid", id); }
+        return id;
+      } catch { return "p_" + Math.random().toString(36).slice(2, 10); }
+    }
+
+    const playerId = getPlayerId();
+    let selectedBet = 100000;
+    let match = null;
+    let pollTimer = null;
+    let realtimeCh = null;
+    let lastShownRoundEnd = 0;
+    let timeoutKey = "";
+    let queueSession = null;
+
+    loadLearnedWords();
+    try {
+      const prof = JSON.parse(localStorage.getItem("lovechain_profile") || "null");
+      if (prof && prof.name) el("nicknameInput").value = prof.name;
+    } catch {}
+
+    function refreshWallet() {
+      if (!sb) return;
+      sb.from("wallets").select("balance").eq("player_id", playerId).maybeSingle().then(({ data }) => {
+        el("walletTop").textContent = fmtVnd(data ? data.balance : 0);
+      }, () => {});
+    }
+    refreshWallet();
+
+    function getBet(m) {
+      const found = (m && m.chain || []).find(i => i.sender === "meta");
+      return found ? Number(found.bet) || 100000 : 100000;
+    }
+    function setScreen(name) {
+      el("lobbyView").classList.toggle("hidden", name !== "lobby");
+      el("waitingView").classList.toggle("hidden", name !== "waiting");
+      el("wordGameView").classList.toggle("hidden", name !== "word");
+      el("leaveBtn").classList.toggle("hidden", name !== "word");
+      if (name !== "word") el("resultModal").classList.add("hidden");
+    }
+    function showLobbyError(msg) {
+      el("lobbyFeedback").textContent = msg;
+      el("lobbyFeedback").classList.remove("hidden");
+    }
+
+    const QUEUE_TICK_MS = 2000;
+    const QUEUE_STALE_MS = 15000;
+    function stopQueue() { queueSession = null; clearTimeout(pollTimer); }
+    async function removeMyQueueRow() {
+      const { data, error } = await sb.from("match_queue").delete().eq("player_id", playerId).select();
+      if (error) throw error;
+      return Boolean(data && data.length);
+    }
+    async function addMyQueueRow(q) {
+      const { data, error } = await sb.from("match_queue").insert({
+        player_id: playerId, nickname: q.nickname, vibe: String(q.bet), mode: q.mode, secret_key: q.queueKey, turn_seconds: q.turnSec
+      }).select().single();
+      if (error) throw error;
+      q.now = data.created_at;
+      if (!q.joinedAt) q.joinedAt = data.created_at;
+    }
+    async function startQueue(q) {
+      stopQueue(); queueSession = q; q.missing = 0;
+      el("waitDesc").textContent = q.mode === "secret"
+        ? `Bảo người kia nhập đúng từ khóa "${el("secretInput").value}" rồi bấm Ghép.`
+        : `Đang chờ người chơi Nối Từ cùng mức cược ${fmtShort(q.bet)}.`;
+      setScreen("waiting");
+      try {
+        await removeMyQueueRow();
+        if (queueSession !== q) return;
+        await addMyQueueRow(q);
+        await queueTick(q);
+      } catch (err) {
+        if (queueSession !== q) return;
+        stopQueue(); setScreen("lobby");
+        showLobbyError("Lỗi kết nối Supabase: " + (err.message || "Kiểm tra mạng."));
+      }
+    }
+    async function queueTick(q) {
+      if (queueSession !== q) return;
+      try {
+        const { data: found } = await sb.from("matches").select("*")
+          .in("status", ["playing", "round_end"])
+          .or(`p1_id.eq.${playerId},p2_id.eq.${playerId}`)
+          .gt("created_at", q.joinedAt)
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (queueSession !== q) return;
+        if (found) { stopQueue(); openActiveMatch(found); return; }
+        const stillQueued = await removeMyQueueRow();
+        if (queueSession !== q) return;
+        if (stillQueued || ++q.missing >= 3) {
+          q.missing = 0;
+          await addMyQueueRow(q);
+          await tryClaimPartner(q);
+        }
+      } catch {}
+      if (queueSession === q) { clearTimeout(pollTimer); pollTimer = setTimeout(() => queueTick(q), QUEUE_TICK_MS); }
+    }
+    async function tryClaimPartner(q) {
+      const freshAfter = new Date(new Date(q.now).getTime() - QUEUE_STALE_MS).toISOString();
+      const { data: rows, error } = await sb.from("match_queue").select("*")
+        .eq("mode", q.mode).eq("secret_key", q.queueKey)
+        .neq("player_id", playerId).gt("created_at", freshAfter)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      const waiting = (rows || []).find(r => r.player_id < playerId);
+      if (!waiting || queueSession !== q) return;
+      if (!(await removeMyQueueRow())) return;
+      const { data: del } = await sb.from("match_queue").delete().eq("id", waiting.id).select();
+      if (!del || !del.length) { await addMyQueueRow(q); return; }
+      const bet = Math.min(Number(waiting.vibe) || q.bet, q.bet);
+      const payload = createMatch(q.mode, bet, Math.max(waiting.turn_seconds == null ? 30 : waiting.turn_seconds, q.turnSec), waiting.player_id, waiting.nickname, playerId, q.nickname, false);
+      const { data: created, error: createErr } = await sb.from("matches").insert(payload).select().single();
+      if (createErr) throw createErr;
+      stopQueue(); openActiveMatch(created);
+    }
+
+    function createMatch(mode, bet, turnSec, p1Id, p1Name, p2Id, p2Name, isDemo) {
+      const starter = pick(DATA.STARTERS);
+      return {
+        ...(isDemo ? { id: "demo", localDemo: true } : {}),
+        vibe: "sweet", mode, status: "playing", round: 1, turn_seconds: turnSec,
+        p1_id: p1Id, p1_name: p1Name, p2_id: p2Id, p2_name: p2Name,
+        p1_score: 0, p2_score: 0, current_turn_id: Math.random() < 0.5 ? p1Id : p2Id,
+        last_winner_id: null, win_reason: null,
+        required_syllable: starter.split(" ").pop(),
+        used_words: [starter],
+        chain: [
+          { sender: "meta", bet },
+          { sender: "ai", name: "Mở màn", word: starter }
+        ],
+        turn_ends_at: turnSec > 0 ? new Date(Date.now() + turnSec * 1000).toISOString() : null,
+        reward_text: null, penalty_mode: "bet", penalty_text: null, dance_ends_at: null
+      };
+    }
+
+    function openActiveMatch(m) {
+      match = m; setScreen("word"); renderMatch();
+      if (!m.localDemo && sb) {
+        if (realtimeCh) sb.removeChannel(realtimeCh);
+        realtimeCh = sb.channel("m_" + m.id)
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "matches", filter: `id=eq.${m.id}` }, (payload) => {
+            match = payload.new;
+            if (match.status === "closed") { match = null; setScreen("lobby"); showLobbyError("Đối phương đã rời trận."); return; }
+            (match.chain || []).forEach(it => { if (it && it.note === "Đã lưu kho" && it.word) addWordToMemory(it.word, true, false); });
+            renderMatch();
+            refreshWallet();
+          }).subscribe();
+      }
+    }
+
+    async function persistMatch(patch) {
+      match = { ...match, ...patch }; renderMatch();
+      if (!match.localDemo && sb) {
+        await sb.from("matches").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", match.id);
+      }
+    }
+
+    function renderMatch() {
+      if (!match) return;
+      const bet = getBet(match);
+      el("wp1Name").textContent = match.p1_name + (match.p1_id === playerId ? " (Bạn)" : "");
+      el("wp2Name").textContent = match.p2_name + (match.p2_id === playerId ? " (Bạn)" : "");
+      el("wp1Score").textContent = match.p1_score;
+      el("wp2Score").textContent = match.p2_score;
+      el("wRound").textContent = match.round;
+      el("wBetTag").textContent = fmtShort(bet);
+      el("wReqSyllable").textContent = match.required_syllable.toUpperCase();
+
+      const p1Turn = match.current_turn_id === match.p1_id;
+      el("wp1Badge").classList.toggle("hidden", !p1Turn);
+      el("wp2Badge").classList.toggle("hidden", p1Turn);
+
+      const pendingItem = (match.chain || []).find(i => i.sender === "pending");
+      const canType = match.status === "playing" && !pendingItem && (match.localDemo || match.current_turn_id === playerId);
+      el("wordInput").disabled = !canType;
+      el("sendBtn").disabled = !canType;
+      el("hintBtn").disabled = !canType;
+
+      el("wTurnStatus").textContent = match.localDemo
+        ? `Lượt ${p1Turn ? match.p1_name : match.p2_name} • Từ tiếp theo bắt đầu bằng:`
+        : match.current_turn_id === playerId ? "Đến lượt BẠN • Từ tiếp theo bắt đầu bằng:" : `Chờ ${p1Turn ? match.p1_name : match.p2_name} nối tiếng:`;
+
+      if (match.status === "playing" && pendingItem) {
+        const isSender = !match.localDemo && pendingItem.byId === playerId;
+        el("pendingTitle").textContent = isSender
+          ? `Từ "${pendingItem.word}" chưa có trong kho. Đang chờ đối phương duyệt...`
+          : `Duyệt từ mới: "${pendingItem.word}" (${pendingItem.name}). Có hợp lệ không?`;
+        el("pendingActions").classList.toggle("hidden", isSender);
+        el("pendingBox").classList.remove("hidden");
+      } else el("pendingBox").classList.add("hidden");
+
+      const box = el("chainBox"); box.innerHTML = "";
+      (match.chain || []).forEach(item => {
+        if (!item || item.sender === "meta") return;
+        const d = document.createElement("div");
+        d.className = "flex " + (item.sender === "ai" || item.sender === "pending" ? "justify-center" : item.sender === "p1" ? "justify-start" : "justify-end");
+        const node = (cls, text) => { const n = document.createElement("div"); n.className = cls; n.textContent = text; return n; };
+        if (item.sender === "ai") d.appendChild(node("px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black", `Mở màn: ${item.word}`));
+        else if (item.sender === "pending") d.appendChild(node("px-3.5 py-1.5 rounded-2xl bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs font-black", `Chờ duyệt: ${item.word}`));
+        else {
+          const b = node("max-w-[82%] px-3.5 py-2 " + (item.sender === "p1" ? "bubble-p1" : "bubble-p2"), "");
+          b.append(node("text-[10px] font-bold opacity-70", `${item.name}${item.note ? " • " + item.note : ""}`), node("text-sm font-black", item.word));
+          d.appendChild(b);
+        }
+        box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+
+      if (match.status === "round_end") {
+        const winP1 = match.last_winner_id === match.p1_id;
+        el("winnerName").textContent = winP1 ? match.p1_name : match.p2_name;
+        el("winnerName2").textContent = winP1 ? match.p1_name : match.p2_name;
+        el("loserName").textContent = winP1 ? match.p2_name : match.p1_name;
+        el("nextStarterName").textContent = winP1 ? match.p1_name : match.p2_name;
+        el("endedRound").textContent = match.round;
+        el("winReason").textContent = match.win_reason || "";
+        el("paidText").textContent = "+" + fmtVnd(match.penalty_text || bet);
+        el("resultModal").classList.remove("hidden");
+        if (lastShownRoundEnd !== match.round) {
+          lastShownRoundEnd = match.round;
+          if (typeof confetti === "function") confetti({ particleCount: 65, spread: 70, origin: { y: 0.6 } });
+        }
+      } else el("resultModal").classList.add("hidden");
+    }
+
+    function showGameFeedback(text, isErr = true) {
+      const f = el("gameFeedback");
+      f.className = "text-xs px-3 py-1.5 rounded-2xl font-bold text-center " + (isErr ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700");
+      f.textContent = text; f.classList.remove("hidden");
+    }
+
+    async function endWordRound(loserId, reason) {
+      if (!match || match.status !== "playing") return;
+      const loserIsP1 = loserId === match.p1_id;
+      const winnerId = loserIsP1 ? match.p2_id : match.p1_id;
+      const bet = getBet(match);
+      let paid = bet;
+      if (!match.localDemo && sb) {
+        const { data } = await sb.rpc("lc_settle", { p_from: loserId, p_to: winnerId, p_amount: bet });
+        if (data && typeof data.paid === "number") paid = data.paid;
+        refreshWallet();
+      }
+      await persistMatch({
+        status: "round_end",
+        p1_score: loserIsP1 ? match.p1_score : match.p1_score + 1,
+        p2_score: loserIsP1 ? match.p2_score + 1 : match.p2_score,
+        last_winner_id: winnerId, win_reason: reason,
+        penalty_mode: "bet", penalty_text: String(paid), turn_ends_at: null
+      });
+    }
+
+    setInterval(() => {
+      if (!match || match.status !== "playing") return;
+      if ((match.chain || []).some(i => i.sender === "pending")) { el("wTimer").textContent = "Duyệt"; return; }
+      if (!match.turn_ends_at) { el("wTimer").textContent = "∞"; return; }
+      const left = Math.ceil((new Date(match.turn_ends_at).getTime() - Date.now()) / 1000);
+      el("wTimer").textContent = `${Math.max(0, left)}s`;
+      el("wTimer").classList.toggle("danger", left <= 5);
+      const key = `${match.round}_${match.chain.length}`;
+      if (left <= 0 && timeoutKey !== key) { timeoutKey = key; endWordRound(match.current_turn_id, "Hết giờ! Không kịp nối từ."); }
+    }, 500);
+
+    document.querySelectorAll(".bet-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        selectedBet = Number(b.dataset.bet);
+        document.querySelectorAll(".bet-btn").forEach(x => x.classList.toggle("active", x === b));
+      });
+    });
+
+    async function join(mode) {
+      el("lobbyFeedback").classList.add("hidden");
+      const nickname = el("nicknameInput").value.trim() || "Ẩn danh";
+      const rawSecret = norm(el("secretInput").value).replace(/\s+/g, "-");
+      const turnSec = Number(el("turnSecSelect").value);
+      if (mode === "secret" && !rawSecret) return showLobbyError("Hãy nhập từ khóa bí mật!");
+      const queueKey = mode === "secret" ? `word::${rawSecret}` : `word::bet::${selectedBet}`;
+      if (!sb) { openActiveMatch(createMatch(mode, selectedBet, turnSec, playerId, nickname, "demo_p2", "Đối thủ (Thử)", true)); return; }
+      startQueue({ mode, bet: selectedBet, turnSec, nickname, queueKey });
+    }
+
+    el("toggleSecretBtn").addEventListener("click", () => el("secretBox").classList.toggle("hidden"));
+    el("randomMatchBtn").addEventListener("click", () => join("random"));
+    el("secretMatchBtn").addEventListener("click", () => join("secret"));
+    el("cancelWaitBtn").addEventListener("click", async () => { stopQueue(); if (sb) await sb.from("match_queue").delete().eq("player_id", playerId); setScreen("lobby"); });
+
+    async function leaveMatch() {
+      const cur = match; match = null;
+      if (realtimeCh && sb) { sb.removeChannel(realtimeCh); realtimeCh = null; }
+      setScreen("lobby");
+      if (cur && !cur.localDemo && sb) await sb.from("matches").update({ status: "closed" }).eq("id", cur.id);
+    }
+    el("leaveBtn").addEventListener("click", leaveMatch);
+    el("resultLeaveBtn").addEventListener("click", leaveMatch);
+
+    el("wordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!match || match.status !== "playing") return;
+      const phrase = norm(el("wordInput").value);
+      const parts = phrase.split(" ").filter(Boolean);
+      if (parts.length !== 2) return showGameFeedback("Chỉ nhập cụm từ đúng 2 tiếng!");
+      if (parts[0] !== match.required_syllable) return showGameFeedback(`Từ phải bắt đầu bằng "${match.required_syllable.toUpperCase()}".`);
+      if (match.used_words.includes(phrase)) return showGameFeedback(`Từ "${phrase}" đã dùng rồi!`);
+      const isP1 = match.current_turn_id === match.p1_id;
+      el("wordInput").value = ""; el("gameFeedback").classList.add("hidden");
+      if (DICT.has(phrase)) {
+        await persistMatch({
+          current_turn_id: isP1 ? match.p2_id : match.p1_id,
+          required_syllable: phrase.split(" ").pop(),
+          used_words: [...match.used_words, phrase],
+          chain: [...match.chain, { sender: isP1 ? "p1" : "p2", name: isP1 ? match.p1_name : match.p2_name, word: phrase }],
+          turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null
+        });
+      } else {
+        showGameFeedback(`Đã gửi "${phrase}" chờ đối phương duyệt.`, false);
+        await persistMatch({
+          chain: [...match.chain, { sender: "pending", name: isP1 ? match.p1_name : match.p2_name, word: phrase, byId: match.current_turn_id, slot: isP1 ? "p1" : "p2" }],
+          turn_ends_at: null
+        });
+      }
+    });
+
+    el("approveWordBtn").addEventListener("click", async () => {
+      const idx = (match.chain || []).findIndex(i => i.sender === "pending");
+      if (idx === -1) return;
+      const p = match.chain[idx];
+      if (!match.localDemo && p.byId === playerId) return;
+      addWordToMemory(p.word, true, true);
+      const nextChain = match.chain.slice();
+      nextChain[idx] = { sender: p.slot || "p1", name: p.name, word: p.word, note: "Đã lưu kho" };
+      el("gameFeedback").classList.add("hidden");
+      await persistMatch({
+        current_turn_id: p.byId === match.p1_id ? match.p2_id : match.p1_id,
+        required_syllable: p.word.split(" ").pop(),
+        used_words: [...match.used_words, p.word],
+        chain: nextChain,
+        turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null
+      });
+    });
+
+    el("rejectWordBtn").addEventListener("click", async () => {
+      const idx = (match.chain || []).findIndex(i => i.sender === "pending");
+      if (idx === -1) return;
+      const p = match.chain[idx];
+      if (!match.localDemo && p.byId === playerId) return;
+      showGameFeedback(`Đã từ chối "${p.word}".`, true);
+      await persistMatch({
+        chain: match.chain.filter((_, i) => i !== idx),
+        turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null
+      });
+    });
+
+    el("hintBtn").addEventListener("click", () => {
+      const list = (BY_FIRST[match.required_syllable] || []).filter(w => !match.used_words.includes(w));
+      if (list.length) { el("wordInput").value = pick(list); showGameFeedback(`Gợi ý: "${el("wordInput").value}"`, false); }
+      else showGameFeedback("Chưa có gợi ý sẵn!", true);
+    });
+    el("wGiveUpBtn").addEventListener("click", () => endWordRound(match.localDemo ? match.current_turn_id : playerId, "Đã chọn bỏ cuộc."));
+
+    el("nextRoundBtn").addEventListener("click", () => {
+      lastShownRoundEnd = 0;
+      const bet = getBet(match);
+      const starter = pick(DATA.STARTERS);
+      persistMatch({
+        status: "playing", round: match.round + 1, current_turn_id: match.last_winner_id || match.p1_id,
+        required_syllable: starter.split(" ").pop(), used_words: [starter],
+        chain: [{ sender: "meta", bet }, { sender: "ai", name: "Mở màn", word: starter }],
+        turn_ends_at: match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null,
+        win_reason: null, penalty_text: null
+      });
+    });
+  
+    // === BỘ NÃO AI NỐI TỪ (DỰA TRÊN BY_FIRST + TỪ ĐIỂN ĐÃ HỌC) ===
+    let noituBotTimer = null;
+    function scheduleNoituBot() {
+      clearTimeout(noituBotTimer);
+      if (!match || !match.aiBot || match.status !== "playing") return;
+      if (match.current_turn_id !== "ai_bot_na") return;
+      noituBotTimer = setTimeout(() => {
+        if (!match || !match.aiBot || match.status !== "playing" || match.current_turn_id !== "ai_bot_na") return;
+        const req = match.required_syllable;
+        const used = new Set(match.used_words || []);
+        const cands = (BY_FIRST[req] || []).filter((w) => !used.has(w));
+        if (cands.length === 0) {
+          match.status = "ended";
+          match.last_winner_id = myId;
+          match.win_reason = "Bot AI bí từ! Bạn thắng!";
+          if (sb) sb.rpc("lc_adjust_wallet", { p_player: myId, p_delta: Number(match.bet || selectedBet) }).then(() => refreshWallet(), () => {});
+          renderGame();
+          return;
+        }
+        // Chọn từ có đuôi vẫn còn lựa chọn (khó hơn chút nhưng vẫn vui)
+        const reply = cands[Math.floor(Math.random() * cands.length)];
+        const nextReq = reply.split(" ").pop();
+        match.used_words = [...(match.used_words || []), reply];
+        match.chain = [...(match.chain || []), { sender: "ai_bot_na", text: reply }];
+        match.required_syllable = nextReq;
+        match.current_turn_id = myId;
+        match.turn_ends_at = match.turn_seconds > 0 ? new Date(Date.now() + match.turn_seconds * 1000).toISOString() : null;
+        renderGame();
+      }, 950);
+    }
+
+    function startBotNoitu() {
+      clearTimeout(noituBotTimer);
+      const name = el("nameInput").value.trim() || "Bạn";
+      const turnSec = Number(el("turnSecSelect").value) || 30;
+      const m = createMatch("bot", selectedBet, turnSec, myId, name, "ai_bot_na", "Bot Na (AI)", true);
+      m.aiBot = true;
+      m.bet = selectedBet;
+      m.current_turn_id = myId;
+      openActiveMatch(m);
+    }
+
+    if (el("playBotBtn")) el("playBotBtn").addEventListener("click", startBotNoitu);
+    const _origRenderGameNoitu = typeof renderGame === "function" ? renderGame : null;
+    if (_origRenderGameNoitu) {
+      renderGame = function () {
+        _origRenderGameNoitu();
+        if (match && match.aiBot && match.status === "playing" && match.current_turn_id === "ai_bot_na") {
+          scheduleNoituBot();
+        }
+      };
+    }
+
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "LoveChain — Kho Game Vui",
+  "short_name": "LoveChain",
+  "description": "Kho game vui cho trẻ em, người lớn và nhóm bạn: Nối Từ, Rút Gỗ 3D, Gỡ Bom, Phỏm 2 Người.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#160918",
+  "theme_color": "#ec4899",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

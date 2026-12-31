@@ -1,18 +1,18 @@
-# LoveChain v6 — Nối Từ, Rút Gỗ 3D, Gỡ Bom & Phỏm 2 Người
+# LoveChain v8 — Giao Diện Kem Ấm Mới & Cá Cược Xu Ảo Cho Cả 4 Game
 
-Bộ game cặp đôi & nhóm bạn online, đặt phẳng toàn bộ file cùng 1 thư mục gốc để dễ upload và sửa ngay trên điện thoại.
+Toàn bộ giao diện đã đập bỏ nền tối cũ, làm mới hoàn toàn theo phong cách **Kem ấm tươi sáng (tactile toy-card)** dành cho trẻ em, người lớn và nhóm bạn. **Tất cả 4 game đều chuyển sang cá cược xu ảo chung ví `wallets` (1.000.000đ/ngày)** — không còn phần thử thách 18+ hay hình phạt nhảy/yêu cầu.
 
-## Danh sách game
-1. **Nối Từ Tình Yêu (`index.html` + `data.js`)** — đúng 2 tiếng, chỉ đối phương duyệt từ mới, tự ghi nhớ vào kho từ chung `custom_words`, ghép đôi heartbeat (ngẫu nhiên & từ khóa bí mật).
-2. **Rút Gỗ 3D (`index.html` + `jenga3d.js` + `data.js`)** — tháp 12 tầng / 36 thanh (Three.js + OrbitControls), vuốt xoay 360°, ẩn **35% trống / 25% câu hỏi / 20% thử thách (`sweet` hoặc `spicy`) / 20% đặc quyền**.
-3. **Gỡ Bom Tình Yêu (`bom.html`)** — chơi 2–5 người, mỗi người một máy, không cần Supabase. Nhập mã 5 số, 6 loại mô-đun, 9 cấp độ.
-4. **Phỏm 2 Người (`phom.html` + `phom.sql`)** — 2 người chơi thật + Bot Na làm MC/chia bài (hỏi tự xáo/tự chia, tự chat vui), phòng riêng qua Supabase Realtime, ví xu ảo **1.000.000đ/ngày** (giờ VN) & hộp thế chấp/yêu cầu.
+## Luồng màn hình tách biệt hoàn toàn
+1. **Trang giới thiệu (`index.html` → Splash):** Logo LoveChain + 4 icon game + nút **START GAME**.
+2. **Hồ sơ cá nhân (`index.html` → Profile):** 6 avatar SVG + Tên + Mã PIN 4 số + ví xu ảo.
+3. **Kho game (`index.html` → Hub):** Banner LoveChain + lưới **2×2 nổi khối** dẫn sang 4 file HTML riêng biệt.
+4. **4 game độc lập:**
+   - `noitu.html` — Nối Từ cá cược (2 tiếng, đồng hồ tròn, bong bóng hồng – xanh bạc hà, cược 20k–500k)
+   - `rutgo.html` — Rút Gỗ 3D cá cược (nền kem sáng, thanh đo nguy cơ đổ, không thử thách, sập tháp thua cược)
+   - `bom.html` — Gỡ Bom cá cược (giao diện kem–đỏ san hô tươi sáng, ES2019 nhẹ, thắng +cược / nổ -cược)
+   - `phom.html` — Phỏm 2 Người (bàn nỉ xanh ngọc tươi + viền kem vàng ấm, Bot Na, kéo–thả bài bằng tay, xoay ngang 90°, ăn ×1 / chốt ×4 / cháy ×4 / ù ×5)
 
-## Cấu trúc file phẳng (đặt chung 1 thư mục trên GitHub)
-- `index.html` — Sảnh chung LoveChain + Nối Từ + Rút Gỗ 3D
-- `data.js` — Kho từ Nối Từ, câu hỏi/thử thách Rút Gỗ, thưởng/phạt (dễ tự sửa trên điện thoại)
-- `jenga3d.js` — Tháp gỗ 3D Three.js xoay bằng tay
-- `bom.html` — Game Gỡ Bom (tự chứa, chạy tốt trên iPhone đời cũ)
-- `phom.html` — Game Phỏm 2 người & Bot Na (tự chứa)
-- `phom.sql` — Script chạy 1 lần trong Supabase SQL Editor để tạo `wallets`, `phom_rooms` và các hàm RPC
-- `README.md`, `LICENSE` (MIT), `vercel.json`
+## File SQL chạy 1 lần trong Supabase SQL Editor
+- `phom.sql` (nếu chưa chạy)
+- `profiles.sql` (đăng nhập Tên + PIN 4 số)
+- `wallet_games.sql` (chuyển xu ảo cho Nối Từ, Rút Gỗ 3D & Gỡ Bom)

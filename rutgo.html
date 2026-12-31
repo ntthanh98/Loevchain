@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Rút Gỗ 3D — LoveChain</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="./jenga3d.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Nunito', system-ui, -apple-system, sans-serif; }
+    html, body {
+      margin: 0; min-height: 100vh; overflow-x: hidden;
+      background:
+        radial-gradient(circle at 18% 10%, #fff1d6 0%, transparent 45%),
+        radial-gradient(circle at 86% 20%, #ffe6df 0%, transparent 44%),
+        #fffaf3;
+      color: #3a231c;
+    }
+    .cream-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #f4dfd2;
+      box-shadow: 0 10px 24px rgba(186, 114, 86, 0.13), 0 3px 0 #eed4c6;
+    }
+    .coin-pill {
+      background: #fffdf7; border: 2px solid #f4d695;
+      box-shadow: 0 3px 10px rgba(226, 174, 65, 0.2), 0 2px 0 #ebd08c;
+      color: #6b4700;
+    }
+    .btn-amber {
+      background: linear-gradient(180deg, #ffc44d 0%, #f59e0b 100%);
+      border: 2px solid #fff2c6;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.34), 0 4px 0 #c97706;
+      color: #3b2100; font-weight: 900;
+    }
+    .btn-amber:active { transform: translateY(2px); }
+    .btn-soft {
+      background: #fff4ec; border: 2px solid #f0d7c7; color: #5b3b2e; font-weight: 800;
+    }
+    .bet-btn {
+      padding: 8px 10px; border-radius: 14px; font-size: 12px; font-weight: 800;
+      border: 2px solid #f0d7c7; background: #fff9f5; color: #6c4a3c; cursor: pointer;
+    }
+    .bet-btn.active {
+      background: linear-gradient(180deg, #ffd166 0%, #f59e0b 100%);
+      border-color: #fff3c4; color: #3d2200;
+      box-shadow: 0 3px 0 #c97b04;
+    }
+    .jenga-stage {
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #ffefe0 68%, #fce1cf 100%);
+      border: 2.5px solid #f5d8c4;
+      box-shadow: inset 0 0 28px rgba(186, 114, 86, 0.14), 0 12px 28px rgba(186, 114, 86, 0.14);
+      touch-action: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="max-w-md mx-auto px-3.5 py-3 min-h-screen flex flex-col">
+    <header class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2">
+        <a href="./index.html#hub" class="btn-soft px-3 py-1.5 rounded-full text-xs" style="text-decoration:none;">← Kho</a>
+        <span class="text-lg font-black" style="color:#d97706;">Rút Gỗ 3D</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="coin-pill px-3 py-1 rounded-full text-xs font-black">🪙 <span id="walletTop">0đ</span></span>
+        <button id="leaveBtn" type="button" class="hidden btn-soft px-2.5 py-1 rounded-full text-xs cursor-pointer">Thoát</button>
+      </div>
+    </header>
+
+    <!-- LOBBY -->
+    <main id="lobbyView" class="flex-1 flex items-center justify-center">
+      <div class="w-full cream-card rounded-[30px] p-5">
+        <div class="text-center mb-4">
+          <div class="text-4xl mb-1">🪵</div>
+          <h1 class="text-2xl font-black" style="color:#d97706;">Rút Gỗ 3D Cá Cược</h1>
+          <p class="text-xs font-bold" style="color:#8f6e60;">36 thanh gỗ • Xoay 360° • Làm sập tháp thua tiền cược</p>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label for="nicknameInput" class="block text-xs font-extrabold mb-1" style="color:#7d5b4d;">Tên của bạn</label>
+            <input id="nicknameInput" type="text" maxlength="24" placeholder="Ví dụ: Minh, Bé Mèo..."
+              class="w-full px-4 py-2.5 rounded-2xl bg-white border-2 border-orange-100 text-sm font-bold outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold mb-1.5" style="color:#7d5b4d;">Chọn mức cược (xu ảo)</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-bet="20000" class="bet-btn">20k</button>
+              <button type="button" data-bet="50000" class="bet-btn">50k</button>
+              <button type="button" data-bet="100000" class="bet-btn active">100k</button>
+              <button type="button" data-bet="200000" class="bet-btn">200k</button>
+              <button type="button" data-bet="500000" class="bet-btn">500k</button>
+            </div>
+          </div>
+
+          <div id="lobbyFeedback" class="hidden text-xs px-3 py-2 rounded-2xl bg-rose-50 border-2 border-rose-200 text-rose-600 font-bold"></div>
+
+          <button id="playBotBtn" type="button" class="w-full py-3.5 rounded-full text-sm font-black cursor-pointer text-white shadow" style="background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 6px 0 #047857;">
+            🤖 Đấu solo với Bot AI
+          </button>
+
+          <button id="randomMatchBtn" type="button" class="btn-amber w-full py-3.5 rounded-full text-sm cursor-pointer">
+            Ghép đôi ngẫu nhiên
+          </button>
+
+          <button id="toggleSecretBtn" type="button" class="btn-soft w-full py-3 rounded-full text-xs cursor-pointer">
+            🔑 Ghép riêng bằng từ khóa bí mật
+          </button>
+
+          <div id="secretBox" class="hidden p-3 rounded-2xl bg-amber-50 border-2 border-amber-100 space-y-2">
+            <div class="flex gap-2">
+              <input id="secretInput" type="text" placeholder="Từ khóa bí mật..." class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-amber-200 text-sm font-bold outline-none" />
+              <button id="secretMatchBtn" type="button" class="btn-amber px-4 py-2 rounded-xl text-xs cursor-pointer">Ghép</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- WAITING -->
+    <main id="waitingView" class="hidden flex-1 flex items-center justify-center">
+      <div class="w-full cream-card rounded-[30px] p-8 text-center">
+        <div class="text-5xl mb-3 animate-bounce">🪵</div>
+        <h2 class="text-xl font-black mb-1" style="color:#d97706;">Đang tìm đối thủ...</h2>
+        <p id="waitDesc" class="text-xs font-bold mb-5" style="color:#8f6e60;"></p>
+        <button id="cancelWaitBtn" type="button" class="btn-soft px-6 py-2.5 rounded-full text-xs cursor-pointer">Hủy chờ</button>
+      </div>
+    </main>
+
+    <!-- JENGA 3D GAME VIEW (Bám sát phác thảo #3) -->
+    <main id="jengaGameView" class="hidden flex-1 flex flex-col gap-2.5">
+      <div class="grid grid-cols-3 gap-2 items-center">
+        <div class="cream-card rounded-2xl p-2.5 text-center">
+          <div id="jp1Name" class="text-xs font-black truncate">P1</div>
+          <div class="text-xs font-black text-amber-600"><span id="jp1Score">0</span> thắng</div>
+          <span id="jp1Badge" class="hidden inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-black">Rút</span>
+        </div>
+
+        <div class="cream-card rounded-2xl py-2 px-1 text-center">
+          <div class="text-[10px] font-black text-amber-700">Cược <span id="jBetTag">100k</span></div>
+          <div class="text-base font-black"><span id="jPulledCount">0</span> / 36</div>
+        </div>
+
+        <div class="cream-card rounded-2xl p-2.5 text-center">
+          <div id="jp2Name" class="text-xs font-black truncate">P2</div>
+          <div class="text-xs font-black text-pink-600"><span id="jp2Score">0</span> thắng</div>
+          <span id="jp2Badge" class="hidden inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-black">Rút</span>
+        </div>
+      </div>
+
+      <!-- Status + Risk Meter -->
+      <div class="cream-card rounded-2xl px-3.5 py-2.5">
+        <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+          <span id="jTurnStatus" style="color:#5b3b2e;">Chạm vào 1 thanh gỗ để rút!</span>
+          <span class="text-amber-700">Nguy cơ đổ: <b id="jRiskText">0%</b></span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-orange-100 overflow-hidden">
+          <div id="jRiskBar" class="h-full rounded-full transition-all duration-300" style="width:0%;background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);"></div>
+        </div>
+      </div>
+
+      <!-- Bright 3D Stage -->
+      <div id="jengaCanvasWrap" class="jenga-stage rounded-[28px] flex-1 min-h-[340px] max-h-[480px] overflow-hidden relative">
+        <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);pointer-events:none;background:rgba(255,255,255,0.85);padding:3px 10px;border-radius:999px;font-size:10px;font-weight:800;color:#7d5b4d;z-index:2;">
+          ↺ Vuốt xoay 360° • Chụm tay zoom
+        </div>
+      </div>
+
+      <!-- Status Toast -->
+      <div id="jStatusToast" class="cream-card rounded-2xl p-3 text-center text-xs font-extrabold" style="color:#6c4a3c;">
+        Rút an toàn chuyển lượt — ai làm sập tháp thua trọn tiền cược!
+      </div>
+    </main>
+  </div>
+
+  <!-- RESULT MODAL (Cá cược xu ảo) -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm cream-card rounded-[30px] p-6 text-center">
+      <div class="text-5xl mb-2">🏆</div>
+      <h3 class="text-2xl font-black" style="color:#d97706;"><span id="winnerName"></span> thắng ván <span id="endedRound">1</span>!</h3>
+      <p id="winReason" class="text-xs font-bold mt-1 mb-4" style="color:#8f6e60;"></p>
+      <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 mb-5">
+        <div class="text-xs font-extrabold text-amber-800">Tiền cược chuyển khoản</div>
+        <div id="paidText" class="text-2xl font-black text-amber-900 mt-1">+0đ</div>
+        <div class="text-[11px] font-bold text-amber-700 mt-1">Từ <span id="loserName"></span> → <span id="winnerName2"></span></div>
+      </div>
+      <button id="nextRoundBtn" type="button" class="btn-amber w-full py-3.5 rounded-full text-sm cursor-pointer mb-2">
+        Chơi ván tiếp theo (<span id="nextStarterName"></span> rút trước)
+      </button>
+      <button id="resultLeaveBtn" type="button" class="btn-soft w-full py-2.5 rounded-full text-xs cursor-pointer">
+        Về sảnh chọn cược
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://qerwxzxctnbdstxgcpkh.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_y52OOPARjIMzPmvALb5XFg_dk8K3kg5";
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const el = (id) => document.getElementById(id);
+    const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const fmtVnd = (n) => (Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ";
+    const fmtShort = (n) => n >= 1000 ? (n / 1000) + "k" : String(n);
+
+    function getPlayerId() {
+      try {
+        let id = localStorage.getItem("ntty_pid");
+        if (!id) { id = "p_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ntty_pid", id); }
+        return id;
+      } catch { return "p_" + Math.random().toString(36).slice(2, 10); }
+    }
+
+    const playerId = getPlayerId();
+    let selectedBet = 100000;
+    let match = null;
+    let pollTimer = null;
+    let realtimeCh = null;
+    let lastShownRoundEnd = 0;
+    let queueSession = null;
+    let jengaMountedFor = null;
+
+    try {
+      const prof = JSON.parse(localStorage.getItem("lovechain_profile") || "null");
+      if (prof && prof.name) el("nicknameInput").value = prof.name;
+    } catch {}
+
+    function refreshWallet() {
+      if (!sb) return;
+      sb.from("wallets").select("balance").eq("player_id", playerId).maybeSingle().then(({ data }) => {
+        el("walletTop").textContent = fmtVnd(data ? data.balance : 0);
+      }, () => {});
+    }
+    refreshWallet();
+
+    function getMeta(m) {
+      return (m && m.chain || []).find(i => i.sender === "jenga_state") || { sender: "jenga_state", pulled: [], collapsed: false, bet: 100000, msg: "" };
+    }
+    function riskOf(pulledCount, level) {
+      if (pulledCount < 3) return 0;
+      return Math.min(88, Math.round(((pulledCount - 2) / 18) * 62 + (level / 12) * 14));
+    }
+    function setScreen(name) {
+      el("lobbyView").classList.toggle("hidden", name !== "lobby");
+      el("waitingView").classList.toggle("hidden", name !== "waiting");
+      el("jengaGameView").classList.toggle("hidden", name !== "jenga");
+      el("leaveBtn").classList.toggle("hidden", name !== "jenga");
+      if (name !== "jenga") {
+        el("resultModal").classList.add("hidden");
+        if (window.LoveChainJenga3D) window.LoveChainJenga3D.dispose();
+        jengaMountedFor = null;
+      }
+    }
+    function showLobbyError(msg) { el("lobbyFeedback").textContent = msg; el("lobbyFeedback").classList.remove("hidden"); }
+
+    const QUEUE_TICK_MS = 2000;
+    const QUEUE_STALE_MS = 15000;
+    function stopQueue() { queueSession = null; clearTimeout(pollTimer); }
+    async function removeMyQueueRow() {
+      const { data, error } = await sb.from("match_queue").delete().eq("player_id", playerId).select();
+      if (error) throw error;
+      return Boolean(data && data.length);
+    }
+    async function addMyQueueRow(q) {
+      const { data, error } = await sb.from("match_queue").insert({
+        player_id: playerId, nickname: q.nickname, vibe: String(q.bet), mode: q.mode, secret_key: q.queueKey, turn_seconds: 0
+      }).select().single();
+      if (error) throw error;
+      q.now = data.created_at;
+      if (!q.joinedAt) q.joinedAt = data.created_at;
+    }
+    async function startQueue(q) {
+      stopQueue(); queueSession = q; q.missing = 0;
+      el("waitDesc").textContent = q.mode === "secret"
+        ? `Bảo người kia nhập đúng từ khóa "${el("secretInput").value}" rồi bấm Ghép.`
+        : `Đang chờ người chơi Rút Gỗ 3D cùng mức cược ${fmtShort(q.bet)}.`;
+      setScreen("waiting");
+      try {
+        await removeMyQueueRow();
+        if (queueSession !== q) return;
+        await addMyQueueRow(q);
+        await queueTick(q);
+      } catch (err) {
+        if (queueSession !== q) return;
+        stopQueue(); setScreen("lobby"); showLobbyError("Lỗi kết nối Supabase: " + (err.message || "Kiểm tra mạng."));
+      }
+    }
+    async function queueTick(q) {
+      if (queueSession !== q) return;
+      try {
+        const { data: found } = await sb.from("matches").select("*")
+          .in("status", ["playing", "round_end"])
+          .or(`p1_id.eq.${playerId},p2_id.eq.${playerId}`)
+          .gt("created_at", q.joinedAt).order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (queueSession !== q) return;
+        if (found) { stopQueue(); openActiveMatch(found); return; }
+        const stillQueued = await removeMyQueueRow();
+        if (queueSession !== q) return;
+        if (stillQueued || ++q.missing >= 3) { q.missing = 0; await addMyQueueRow(q); await tryClaimPartner(q); }
+      } catch {}
+      if (queueSession === q) { clearTimeout(pollTimer); pollTimer = setTimeout(() => queueTick(q), QUEUE_TICK_MS); }
+    }
+    async function tryClaimPartner(q) {
+      const freshAfter = new Date(new Date(q.now).getTime() - QUEUE_STALE_MS).toISOString();
+      const { data: rows, error } = await sb.from("match_queue").select("*")
+        .eq("mode", q.mode).eq("secret_key", q.queueKey)
+        .neq("player_id", playerId).gt("created_at", freshAfter).order("created_at", { ascending: true });
+      if (error) throw error;
+      const waiting = (rows || []).find(r => r.player_id < playerId);
+      if (!waiting || queueSession !== q) return;
+      if (!(await removeMyQueueRow())) return;
+      const { data: del } = await sb.from("match_queue").delete().eq("id", waiting.id).select();
+      if (!del || !del.length) { await addMyQueueRow(q); return; }
+      const bet = Math.min(Number(waiting.vibe) || q.bet, q.bet);
+      const payload = createMatch(q.mode, bet, waiting.player_id, waiting.nickname, playerId, q.nickname, false);
+      const { data: created, error: createErr } = await sb.from("matches").insert(payload).select().single();
+      if (createErr) throw createErr;
+      stopQueue(); openActiveMatch(created);
+    }
+
+    function createMatch(mode, bet, p1Id, p1Name, p2Id, p2Name, isDemo) {
+      return {
+        ...(isDemo ? { id: "demo", localDemo: true } : {}),
+        vibe: "sweet", mode, status: "playing", round: 1, turn_seconds: 0,
+        p1_id: p1Id, p1_name: p1Name, p2_id: p2Id, p2_name: p2Name,
+        p1_score: 0, p2_score: 0, current_turn_id: Math.random() < 0.5 ? p1Id : p2Id,
+        last_winner_id: null, win_reason: null, required_syllable: "__jenga__", used_words: [],
+        chain: [{ sender: "jenga_state", pulled: [], collapsed: false, bet, msg: "Chạm 1 thanh gỗ bất kỳ để rút!" }],
+        turn_ends_at: null, reward_text: null, penalty_mode: "bet", penalty_text: null, dance_ends_at: null
+      };
+    }
+
+    function openActiveMatch(m) {
+      match = m; setScreen("jenga"); renderJenga();
+      if (!m.localDemo && sb) {
+        if (realtimeCh) sb.removeChannel(realtimeCh);
+        realtimeCh = sb.channel("m_" + m.id)
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "matches", filter: `id=eq.${m.id}` }, (payload) => {
+            match = payload.new;
+            if (match.status === "closed") { match = null; setScreen("lobby"); showLobbyError("Đối phương đã rời trận."); return; }
+            renderJenga(); refreshWallet();
+          }).subscribe();
+      }
+    }
+
+    async function persistMatch(patch) {
+      match = { ...match, ...patch }; renderJenga();
+      if (!match.localDemo && sb) await sb.from("matches").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", match.id);
+    }
+
+    function renderJenga() {
+      if (!match) return;
+      const meta = getMeta(match);
+      const pulled = meta.pulled || [];
+      const bet = Number(meta.bet) || 100000;
+      el("jp1Name").textContent = match.p1_name + (match.p1_id === playerId ? " (Bạn)" : "");
+      el("jp2Name").textContent = match.p2_name + (match.p2_id === playerId ? " (Bạn)" : "");
+      el("jp1Score").textContent = match.p1_score;
+      el("jp2Score").textContent = match.p2_score;
+      el("jBetTag").textContent = fmtShort(bet);
+      el("jPulledCount").textContent = pulled.length;
+
+      const p1Turn = match.current_turn_id === match.p1_id;
+      el("jp1Badge").classList.toggle("hidden", !p1Turn);
+      el("jp2Badge").classList.toggle("hidden", p1Turn);
+
+      const canPull = match.status === "playing" && (match.localDemo || match.current_turn_id === playerId);
+      el("jTurnStatus").textContent = canPull ? "Đến lượt BẠN rút gỗ!" : `Chờ ${p1Turn ? match.p1_name : match.p2_name} rút...`;
+
+      const risk = meta.collapsed ? 100 : riskOf(pulled.length, 6);
+      el("jRiskText").textContent = meta.collapsed ? "ĐỔ!" : `${risk}%`;
+      el("jRiskBar").style.width = `${risk}%`;
+      el("jStatusToast").textContent = meta.msg || "Rút an toàn chuyển lượt — ai làm sập tháp thua cược!";
+
+      if (jengaMountedFor !== match.id && window.LoveChainJenga3D) {
+        jengaMountedFor = match.id;
+        window.LoveChainJenga3D.init(el("jengaCanvasWrap"), handlePull);
+      }
+      if (window.LoveChainJenga3D) window.LoveChainJenga3D.syncState(pulled, meta.collapsed, canPull);
+
+      if (match.status === "round_end") {
+        const winP1 = match.last_winner_id === match.p1_id;
+        el("winnerName").textContent = winP1 ? match.p1_name : match.p2_name;
+        el("winnerName2").textContent = winP1 ? match.p1_name : match.p2_name;
+        el("loserName").textContent = winP1 ? match.p2_name : match.p1_name;
+        el("nextStarterName").textContent = winP1 ? match.p1_name : match.p2_name;
+        el("endedRound").textContent = match.round;
+        el("winReason").textContent = match.win_reason || "";
+        el("paidText").textContent = "+" + fmtVnd(match.penalty_text || bet);
+        el("resultModal").classList.remove("hidden");
+        if (lastShownRoundEnd !== match.round) {
+          lastShownRoundEnd = match.round;
+          if (typeof confetti === "function") confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+        }
+      } else el("resultModal").classList.add("hidden");
+    }
+
+    async function handlePull(blockId, level) {
+      if (!match || match.status !== "playing") return;
+      const meta = getMeta(match);
+      const pulled = meta.pulled || [];
+      if (pulled.includes(blockId)) return;
+      const isP1 = match.current_turn_id === match.p1_id;
+      const actorId = isP1 ? match.p1_id : match.p2_id;
+      const actorName = isP1 ? match.p1_name : match.p2_name;
+      const otherId = isP1 ? match.p2_id : match.p1_id;
+      const bet = Number(meta.bet) || 100000;
+      const nextPulled = [...pulled, blockId];
+      const collapsed = Math.random() * 100 < riskOf(nextPulled.length, level);
+
+      if (collapsed) {
+        let paid = bet;
+        if (!match.localDemo && sb) {
+          const { data } = await sb.rpc("lc_settle", { p_from: actorId, p_to: otherId, p_amount: bet });
+          if (data && typeof data.paid === "number") paid = data.paid;
+          refreshWallet();
+        }
+        await persistMatch({
+          status: "round_end",
+          p1_score: isP1 ? match.p1_score : match.p1_score + 1,
+          p2_score: isP1 ? match.p2_score + 1 : match.p2_score,
+          last_winner_id: otherId,
+          win_reason: `${actorName} làm sập tháp gỗ 3D!`,
+          penalty_text: String(paid),
+          chain: [{ sender: "jenga_state", pulled: nextPulled, collapsed: true, bet, msg: `${actorName} làm đổ tháp!` }]
+        });
+        return;
+      }
+
+      await persistMatch({
+        current_turn_id: otherId,
+        chain: [{ sender: "jenga_state", pulled: nextPulled, collapsed: false, bet, msg: `${actorName} rút an toàn! Chuyển lượt.` }]
+      });
+    }
+
+    document.querySelectorAll(".bet-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        selectedBet = Number(b.dataset.bet);
+        document.querySelectorAll(".bet-btn").forEach(x => x.classList.toggle("active", x === b));
+      });
+    });
+
+    function join(mode) {
+      el("lobbyFeedback").classList.add("hidden");
+      const nickname = el("nicknameInput").value.trim() || "Ẩn danh";
+      const rawSecret = norm(el("secretInput").value).replace(/\s+/g, "-");
+      if (mode === "secret" && !rawSecret) return showLobbyError("Hãy nhập từ khóa bí mật!");
+      const queueKey = mode === "secret" ? `jenga::${rawSecret}` : `jenga::bet::${selectedBet}`;
+      if (!sb) { openActiveMatch(createMatch(mode, selectedBet, playerId, nickname, "demo_p2", "Đối thủ (Thử)", true)); return; }
+      startQueue({ mode, bet: selectedBet, nickname, queueKey });
+    }
+
+    el("toggleSecretBtn").addEventListener("click", () => el("secretBox").classList.toggle("hidden"));
+    el("randomMatchBtn").addEventListener("click", () => join("random"));
+    el("secretMatchBtn").addEventListener("click", () => join("secret"));
+    el("cancelWaitBtn").addEventListener("click", async () => { stopQueue(); if (sb) await sb.from("match_queue").delete().eq("player_id", playerId); setScreen("lobby"); });
+
+    async function leaveMatch() {
+      const cur = match; match = null;
+      if (realtimeCh && sb) { sb.removeChannel(realtimeCh); realtimeCh = null; }
+      setScreen("lobby");
+      if (cur && !cur.localDemo && sb) await sb.from("matches").update({ status: "closed" }).eq("id", cur.id);
+    }
+    el("leaveBtn").addEventListener("click", leaveMatch);
+    el("resultLeaveBtn").addEventListener("click", leaveMatch);
+
+    el("nextRoundBtn").addEventListener("click", () => {
+      lastShownRoundEnd = 0;
+      const bet = Number(getMeta(match).bet) || 100000;
+      if (window.LoveChainJenga3D) window.LoveChainJenga3D.resetTower();
+      persistMatch({
+        status: "playing", round: match.round + 1, current_turn_id: match.last_winner_id || match.p1_id,
+        chain: [{ sender: "jenga_state", pulled: [], collapsed: false, bet, msg: "Ván mới bắt đầu! Chạm 1 thanh gỗ để rút." }],
+        win_reason: null, penalty_text: null
+      });
+    });
+  
+    // === BỘ NÃO AI RÚT GỖ 3D ===
+    let rutgoBotTimer = null;
+    function getAvailableBlocks() {
+      const pulled = new Set((getMeta(match).pulled) || []);
+      const out = [];
+      for (let lv = 1; lv <= 10; lv++) {
+        for (let k = 0; k < 3; k++) {
+          const id = "b_" + lv + "_" + k;
+          if (!pulled.has(id)) out.push({ id, level: lv, risk: riskOf(pulled.size + 1, lv) });
+        }
+      }
+      out.sort((a, b) => a.risk - b.risk);
+      return out;
+    }
+
+    function scheduleRutgoBot() {
+      clearTimeout(rutgoBotTimer);
+      if (!match || !match.aiBot || match.status !== "playing") return;
+      if (match.current_turn_id !== "ai_bot_na") return;
+      rutgoBotTimer = setTimeout(() => {
+        if (!match || !match.aiBot || match.status !== "playing" || match.current_turn_id !== "ai_bot_na") return;
+        const avail = getAvailableBlocks();
+        if (avail.length === 0) return;
+        const safePool = avail.slice(0, Math.min(5, avail.length));
+        const pickBlock = safePool[Math.floor(Math.random() * safePool.length)];
+        handlePull(pickBlock.id, pickBlock.level);
+      }, 1100);
+    }
+
+    function startBotRutgo() {
+      clearTimeout(rutgoBotTimer);
+      const name = el("nameInput").value.trim() || "Bạn";
+      const m = createMatch("bot", selectedBet, myId, name, "ai_bot_na", "Bot Na (AI)", true);
+      m.aiBot = true;
+      m.current_turn_id = myId;
+      openActiveMatch(m);
+    }
+
+    if (el("playBotBtn")) el("playBotBtn").addEventListener("click", startBotRutgo);
+    const _origRenderJenga = typeof renderJenga === "function" ? renderJenga : null;
+    if (_origRenderJenga) {
+      renderJenga = function () {
+        _origRenderJenga();
+        if (match && match.aiBot && match.status === "playing" && match.current_turn_id === "ai_bot_na") {
+          scheduleRutgoBot();
+        }
+      };
+    }
+
+</script>
+</body>
+</html>
