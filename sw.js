@@ -1,5 +1,5 @@
 // LoveChain v8 PWA Service Worker (network-first để luôn nhận code mới nhất)
-const CACHE_NAME = "lovechain-v8.5-shell";
+const CACHE_NAME = "lovechain-v8.6-shell";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -10,20 +10,20 @@ const SHELL_ASSETS = [
   "./data.js",
   "./jenga3d.js",
   "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./avt-boy1.png",
-  "./avt-girl1.png",
-  "./avt-boy2.png",
-  "./avt-girl2.png",
-  "./avt-boy3.png",
-  "./avt-girl3.png",
-  "./avt-cat.png",
-  "./avt-bear.png",
-  "./avt-fox.png",
-  "./avt-dog.png",
-  "./avt-bot.png",
-  "./avt-star.png"
+  "./images/icon-192.png",
+  "./images/icon-512.png",
+  "./images/avt-boy1.png",
+  "./images/avt-girl1.png",
+  "./images/avt-boy2.png",
+  "./images/avt-girl2.png",
+  "./images/avt-boy3.png",
+  "./images/avt-girl3.png",
+  "./images/avt-cat.png",
+  "./images/avt-bear.png",
+  "./images/avt-fox.png",
+  "./images/avt-dog.png",
+  "./images/avt-bot.png",
+  "./images/avt-star.png"
 ];
 
 self.addEventListener("install", (event) => {

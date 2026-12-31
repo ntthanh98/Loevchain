@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ec4899" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./images/icon-192.png" />
   <title>Phỏm LoveChain — 2 Người &amp; Bot Na</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -1002,7 +1002,7 @@
       var DISCARD_SECONDS = 30;
       var toastTimer = null;
 
-      var botPng = '<img src="./avt-bot.png" alt="Bot Na" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:999px;" />';
+      var botPng = '<img src="./images/avt-bot.png" alt="Bot Na" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:999px;" />';
       el('botHeroAvt').innerHTML = botPng;
       el('botAvt').innerHTML = botPng;
 
@@ -1879,10 +1879,10 @@
           if (_pf && _pf.avatar && validAvts[_pf.avatar]) myAvtKey = _pf.avatar;
         } catch (e) {}
         el('myAvt').innerHTML = myAvtKey
-          ? '<img src="./avt-' + myAvtKey + '.png" alt="Avatar" />'
+          ? '<img src="./images/avt-' + myAvtKey + '.png" alt="Avatar" />'
           : svgAvatar(me === 0 ? 'p1' : 'p2');
         el('oppAvt').innerHTML = (isBotMode && opp === 1)
-          ? '<img src="./avt-bot.png" alt="Bot Na" />'
+          ? '<img src="./images/avt-bot.png" alt="Bot Na" />'
           : svgAvatar(opp === 0 ? 'p1' : 'p2');
         var isActivePlay = state.phase === 'play';
         var isOver = state.phase === 'ended' && state.result;
