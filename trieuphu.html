@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ai Là Triệu Phú Nhí — LoveChain</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="./images/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(170deg, #fff8f1 0%, #ffeedd 55%, #ffe6f0 100%);
+      color: #3a231c;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)) 14px;
+      overflow-x: hidden;
+    }
+    .shell { max-width: 500px; margin: 0 auto; position: relative; }
+    .hidden { display: none !important; }
+    .cream-card {
+      background: #fffdf9;
+      border: 3px solid #f4dccb;
+      border-radius: 26px;
+      box-shadow: 0 10px 24px rgba(186, 114, 86, 0.14);
+    }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .pill-btn {
+      border: 2px solid #f0d3be;
+      background: #ffffff;
+      color: #6b4738;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(186, 114, 86, 0.18);
+    }
+    .pill-btn:active { transform: translateY(2px); box-shadow: none; }
+    .coin-pill {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      border-color: #fef08a;
+      color: #78350f;
+      font-weight: 900;
+    }
+    .hero-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #ff7a59, #ff4d84);
+      box-shadow: 0 6px 0 #d63366, 0 12px 24px rgba(255, 77, 132, 0.28);
+      cursor: pointer;
+    }
+    .hero-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #d63366; }
+    .seg-btn {
+      flex: 1;
+      border: 3px solid #f3d6c2;
+      background: #fff8f3;
+      color: #6b4738;
+      border-radius: 18px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      border-color: #f59e0b;
+      color: #78350f;
+      box-shadow: 0 4px 0 #d97706;
+    }
+    .mode-btn {
+      flex: 1;
+      border: 3px solid #e2d5f7;
+      background: #f8f5ff;
+      color: #5b21b6;
+      border-radius: 18px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #a78bfa, #ec4899);
+      border-color: #9333ea;
+      color: #fff;
+      box-shadow: 0 4px 0 #7e22ce;
+    }
+    .toy-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 2px solid #f0d3be;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: #3a231c;
+      outline: none;
+    }
+    .toy-input:focus { border-color: #ff4d84; }
+    .avt-bubble {
+      width: 72px; height: 72px; border-radius: 999px;
+      border: 4px solid #fbbf24; background: #fff3c4;
+      overflow: hidden; margin: 0 auto 10px auto;
+      animation: lc-float 3s ease-in-out infinite;
+    }
+    .avt-bubble img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avt-sm {
+      width: 38px; height: 38px; border-radius: 999px;
+      border: 2.5px solid #f0d3be; overflow: hidden; flex-shrink: 0; background: #fff;
+    }
+    .avt-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes lc-float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+    @keyframes lc-hop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-11px) scale(1.12) rotate(-4deg); }
+      70% { transform: translateY(-4px) scale(1.06) rotate(4deg); }
+    }
+    @keyframes lc-glow {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(251,191,36,0.45), 0 8px 20px rgba(245,158,11,0.35); }
+      50% { box-shadow: 0 0 0 9px rgba(251,191,36,0.22), 0 12px 26px rgba(245,158,11,0.45); }
+    }
+    .hop-loop { animation: lc-hop 0.9s ease-in-out infinite, lc-glow 1.8s ease-in-out infinite; }
+
+    /* Dual scoreboard */
+    .duel-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+    }
+    .duel-card {
+      background: #fffdf9;
+      border: 3px solid #f0d7c5;
+      border-radius: 18px;
+      padding: 8px 10px;
+      display: flex; align-items: center; gap: 8px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .duel-card.active {
+      border-color: #ff4d84;
+      background: #fff1f5;
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(255, 77, 132, 0.22);
+    }
+    .duel-name { font-size: 12px; font-weight: 900; color: #3a231c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .duel-score { font-size: 13px; font-weight: 900; color: #d97706; }
+
+    /* Prize ladder */
+    .ladder-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 4px; flex-wrap: nowrap; overflow-x: auto;
+      padding: 4px 2px 6px 2px; margin-bottom: 10px;
+    }
+    .step-dot {
+      flex: 0 0 auto;
+      min-width: 34px; height: 34px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900;
+      background: #fff3e8; color: #9c7a68;
+      border: 2px solid #f0d7c5;
+    }
+    .step-dot.safe { border-color: #f59e0b; color: #b45309; background: #fef3c7; }
+    .step-dot.done { background: #10b981; border-color: #059669; color: #fff; }
+    .step-dot.curr {
+      background: linear-gradient(135deg, #ff7a59, #ff4d84);
+      border-color: #d63366; color: #fff; transform: scale(1.1);
+      box-shadow: 0 4px 10px rgba(255, 77, 132, 0.35);
+    }
+
+    /* Lifelines */
+    .lifelines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .life-btn {
+      border: 2px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      border-radius: 16px;
+      padding: 9px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #7dd3fc;
+    }
+    .life-btn:disabled {
+      opacity: 0.4; filter: grayscale(0.75);
+      cursor: not-allowed; box-shadow: none;
+    }
+
+    /* Question & answers */
+    .q-card {
+      padding: 16px 15px;
+      margin-bottom: 12px;
+      background: #fffdf9;
+    }
+    .q-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px; gap: 6px; flex-wrap: wrap;
+    }
+    .topic-tag {
+      font-size: 11px; font-weight: 900;
+      padding: 4px 10px; border-radius: 999px;
+      background: #fce7f3; color: #be185d;
+    }
+    .diff-tag {
+      font-size: 10px; font-weight: 900;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .diff-easy { background: #dcfce7; color: #166534; }
+    .diff-mid { background: #fef3c7; color: #92400e; }
+    .diff-hard { background: #fee2e2; color: #991b1b; }
+    .prize-tag {
+      font-size: 13px; font-weight: 900;
+      color: #b45309; background: #fef3c7;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1.5px solid #fcd34d;
+    }
+    .q-text {
+      font-size: 19px; line-height: 1.4; font-weight: 900;
+      color: #3a231c; margin: 6px 0 8px 0; text-align: center;
+    }
+    .speak-btn {
+      border: 2px solid #fde68a; background: #fffbeb; color: #b45309;
+      border-radius: 999px; padding: 5px 12px; font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .answers { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+    .ans-btn {
+      width: 100%; text-align: left;
+      border: 3px solid #f0d7c5;
+      background: #fffdf9;
+      color: #3a231c;
+      border-radius: 20px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 11px;
+      box-shadow: 0 5px 0 #ead0be;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .ans-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #ead0be; }
+    .ans-btn:disabled { cursor: default; }
+    .ans-btn.elim { opacity: 0.22; text-decoration: line-through; pointer-events: none; }
+    .ans-btn.correct {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      border-color: #059669; color: #fff; box-shadow: 0 5px 0 #047857;
+    }
+    .ans-btn.wrong {
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      border-color: #be123c; color: #fff; box-shadow: 0 5px 0 #9f1239;
+    }
+    .ans-letter {
+      width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px;
+      background: #ffedd5; color: #c2410c;
+    }
+    .ans-btn.correct .ans-letter, .ans-btn.wrong .ans-letter {
+      background: rgba(255,255,255,0.28); color: #fff;
+    }
+    .help-box {
+      padding: 12px 14px; border-radius: 18px;
+      background: #eff6ff; border: 2px solid #93c5fd;
+      color: #1e3a8a; font-size: 13px; font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .poll-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; }
+    .poll-track { flex: 1; height: 12px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
+    .poll-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #3b82f6); border-radius: 999px; }
+
+    /* Honor / Victory Podium Screen */
+    .honor-card {
+      padding: 24px 18px;
+      text-align: center;
+      background: linear-gradient(180deg, #fffbeb 0%, #fffdf9 45%, #fff0f6 100%);
+      border: 4px solid #fcd34d;
+      position: relative;
+      overflow: hidden;
+    }
+    .honor-banner {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #78350f;
+      background: linear-gradient(135deg, #fde68a, #fbbf24);
+      margin-bottom: 10px;
+    }
+    .honor-crown { font-size: 46px; line-height: 1; margin-bottom: 4px; }
+    .honor-title {
+      margin: 4px 0;
+      font-size: 27px;
+      font-weight: 900;
+      color: #be123c;
+    }
+    .honor-badge {
+      display: inline-block;
+      margin: 6px 0 12px 0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .podium-wrap {
+      display: flex; align-items: flex-end; justify-content: center; gap: 12px;
+      margin: 14px 0 16px 0;
+    }
+    .podium-col {
+      flex: 1; max-width: 170px;
+      border-radius: 20px; padding: 12px 10px;
+      text-align: center;
+    }
+    .podium-1 {
+      background: linear-gradient(180deg, #fef3c7, #fde68a);
+      border: 3px solid #f59e0b;
+      padding-top: 16px; padding-bottom: 18px;
+    }
+    .podium-2 {
+      background: linear-gradient(180deg, #f1f5f9, #e2e8f0);
+      border: 3px solid #94a3b8;
+    }
+    .prize-big {
+      font-size: 32px; font-weight: 900; color: #d97706; margin: 6px 0;
+    }
+    #confettiCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 99;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .avt-bubble, .hop-loop { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" class="hidden"></canvas>
+  <div class="shell">
+    <!-- Top bar -->
+    <div class="top-bar">
+      <a href="./index.html#hub" class="pill-btn">← Kho game</a>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="soundToggleBtn" type="button" class="pill-btn">🔊 Tiếng: Bật</button>
+        <div class="pill-btn coin-pill">🪙 <span id="walletBal">0đ</span></div>
+      </div>
+    </div>
+
+    <!-- LOBBY -->
+    <main id="lobbyView" class="cream-card" style="padding:20px 18px;text-align:center;">
+      <div class="avt-bubble" id="lobbyAvt"></div>
+      <div style="display:inline-block;font-size:11px;font-weight:900;padding:4px 12px;border-radius:999px;background:#fef3c7;color:#b45309;margin-bottom:6px;">
+        Thử thách trí tuệ Lớp 1 – Lớp 2
+      </div>
+      <h1 style="margin:0;font-size:27px;font-weight:900;color:#e11d48;">Ai Là Triệu Phú Nhí</h1>
+      <p style="margin:6px 0 14px 0;font-size:13px;font-weight:700;color:#7d5b4d;">
+        Câu hỏi tăng dần độ khó (Dễ → Vừa → Hóc búa) để bé rèn tư duy thật giỏi!
+      </p>
+
+      <!-- Mode: Solo / Duel -->
+      <div style="text-align:left;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:900;color:#7d5b4d;margin-bottom:6px;">Chế độ chơi:</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <button type="button" data-mode="solo" class="mode-btn active" style="font-size:12.5px;padding:10px 4px;">🧒 1 Bé</button>
+          <button type="button" data-mode="duel" class="mode-btn" style="font-size:12.5px;padding:10px 4px;">🤝 Cùng máy</button>
+          <button type="button" data-mode="online" class="mode-btn" style="font-size:12.5px;padding:10px 4px;">📱 2 Máy</button>
+        </div>
+      </div>
+
+      <!-- Grade: 1 / 2 ONLY (removed Tổng hợp) -->
+      <div style="text-align:left;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:900;color:#7d5b4d;margin-bottom:6px;">Chọn lớp của bé:</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" data-grade="1" class="seg-btn active">🌸 Lớp 1</button>
+          <button type="button" data-grade="2" class="seg-btn">⭐ Lớp 2</button>
+        </div>
+      </div>
+
+      <!-- Dual player names -->
+      <div id="duelSetup" class="hidden" style="background:#f8f5ff;border:2px solid #e2d5f7;border-radius:18px;padding:12px;margin-bottom:12px;text-align:left;">
+        <div style="font-size:12px;font-weight:900;color:#6d28d9;margin-bottom:8px;">Nhập tên 2 bé (mỗi bé chơi trọn 5 câu rồi chuyển máy):</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label style="font-size:11px;font-weight:800;color:#6b4738;">Bé 1</label>
+            <input id="p1NameInput" type="text" maxlength="14" value="Bé 1" class="toy-input" />
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:800;color:#6b4738;">Bé 2</label>
+            <input id="p2NameInput" type="text" maxlength="14" value="Bé 2" class="toy-input" />
+          </div>
+        </div>
+      </div>
+
+      <div id="onlineSetup" class="hidden" style="background:#f0f9ff;border:2px solid #bae6fd;border-radius:18px;padding:12px;margin-bottom:12px;text-align:left;">
+        <div style="font-size:12px;font-weight:900;color:#0369a1;margin-bottom:6px;">Chơi 2 máy online (mã phòng TP-XXXX):</div>
+        <label style="font-size:11px;font-weight:800;color:#475569;">Tên của bé</label>
+        <input id="onlineNameInput" type="text" maxlength="14" value="Bé" class="toy-input" style="margin-bottom:8px;" />
+        <div id="onlineMsg" class="hidden" style="font-size:11px;font-weight:800;color:#be123c;background:#ffe4e6;border-radius:10px;padding:6px 8px;margin-bottom:8px;"></div>
+        <button id="createTpRoomBtn" type="button" class="hero-btn" style="padding:11px;font-size:14px;margin-bottom:8px;">Tạo phòng mới</button>
+        <div style="display:flex;gap:6px;">
+          <input id="joinTpCodeInput" type="text" maxlength="4" placeholder="Mã 4 ký tự" class="toy-input" style="text-transform:uppercase;flex:1;" />
+          <button id="joinTpRoomBtn" type="button" class="pill-btn" style="padding:10px 14px;white-space:nowrap;background:#0ea5e9;color:#fff;border-color:#0284c7;">Vào phòng</button>
+        </div>
+      </div>
+
+      <div id="modeRuleBox" style="background:#fff7ed;border:2px solid #fed7aa;border-radius:18px;padding:11px 12px;margin-bottom:14px;text-align:left;font-size:12.5px;font-weight:700;color:#7c2d12;line-height:1.55;">
+        • <strong>10 câu tăng độ khó:</strong> 3 Dễ → 4 Vừa → 3 Hóc búa<br/>
+        • <strong>Mốc an toàn:</strong> Câu 5 (<strong>100.000đ</strong>) &amp; Câu 10 (<strong>1.000.000đ</strong>)<br/>
+        • <strong>3 trợ giúp:</strong> 50:50, Hỏi Cô Giáo, Hỏi Bạn Bè
+      </div>
+
+      <button id="startBtn" type="button" class="hero-btn">Bắt đầu chơi ngay ▶</button>
+    </main>
+
+    <!-- HANDOFF VIEW (Cùng máy: chuyển lượt trọn vẹn) -->
+    <main id="handoffView" class="hidden cream-card" style="padding:28px 18px;text-align:center;">
+      <div class="avt-bubble" id="handoffAvt"></div>
+      <div style="display:inline-block;font-size:11px;font-weight:900;padding:4px 12px;border-radius:999px;background:#fef3c7;color:#b45309;margin-bottom:8px;">
+        Chuyển lượt thi đấu
+      </div>
+      <h2 id="handoffTitle" style="margin:0 0 8px 0;font-size:24px;font-weight:900;color:#e11d48;">Tới lượt Bé 2!</h2>
+      <p id="handoffSub" style="margin:0 0 18px 0;font-size:14px;font-weight:700;color:#7d5b4d;"></p>
+      <button id="handoffGoBtn" type="button" class="hero-btn">Bé 2 sẵn sàng chơi ▶</button>
+    </main>
+
+    <!-- WAIT VIEW (2 máy online chờ đối thủ) -->
+    <main id="waitRoomView" class="hidden cream-card" style="padding:26px 18px;text-align:center;">
+      <div style="font-size:44px;margin-bottom:6px;">📡</div>
+      <h2 style="margin:0 0 6px 0;font-size:22px;font-weight:900;color:#0369a1;">Đang chờ đối thủ vào phòng</h2>
+      <p style="margin:0 0 12px 0;font-size:13px;font-weight:700;color:#64748b;">Gửi mã 4 ký tự này cho máy thứ 2 nhé:</p>
+      <div id="waitRoomCode" style="font-size:34px;font-weight:900;letter-spacing:6px;color:#e11d48;background:#fff1f2;border:3px dashed #fda4af;border-radius:20px;padding:12px;margin-bottom:14px;">----</div>
+      <button id="cancelWaitBtn" type="button" class="pill-btn" style="justify-content:center;width:100%;padding:11px;">Hủy phòng</button>
+    </main>
+
+    <!-- GAME VIEW -->
+    <main id="gameView" class="hidden">
+      <!-- Dual scoreboard -->
+      <div id="duelBar" class="duel-bar hidden">
+        <div id="duelCard0" class="duel-card active">
+          <div id="duelAvt0" class="avt-sm"></div>
+          <div style="min-width:0;">
+            <div id="duelName0" class="duel-name">Bé 1</div>
+            <div id="duelScore0" class="duel-score">0 điểm</div>
+          </div>
+        </div>
+        <div id="duelCard1" class="duel-card">
+          <div id="duelAvt1" class="avt-sm"></div>
+          <div style="min-width:0;">
+            <div id="duelName1" class="duel-name">Bé 2</div>
+            <div id="duelScore1" class="duel-score">0 điểm</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ladder -->
+      <div id="ladderRow" class="ladder-row"></div>
+
+      <!-- Lifelines (solo only) -->
+      <div id="lifelinesRow" class="lifelines">
+        <button id="life50Btn" type="button" class="life-btn">✂️ 50:50</button>
+        <button id="lifeHintBtn" type="button" class="life-btn">👩‍🏫 Hỏi Cô</button>
+        <button id="lifePollBtn" type="button" class="life-btn">👫 Hỏi Bạn</button>
+      </div>
+
+      <!-- Question Card -->
+      <section class="cream-card q-card">
+        <div class="q-meta">
+          <div style="display:flex;align-items:center;gap:5px;">
+            <span id="topicTag" class="topic-tag">Toán vui</span>
+            <span id="diffTag" class="diff-tag diff-easy">Dễ</span>
+          </div>
+          <button id="speakBtn" type="button" class="speak-btn">🔊 Đọc</button>
+          <span id="prizeTag" class="prize-tag">10.000đ</span>
+        </div>
+        <div id="turnBanner" class="hidden" style="text-align:center;font-size:12px;font-weight:900;color:#be185d;background:#fce7f3;border-radius:999px;padding:3px 10px;margin-bottom:6px;display:inline-block;width:100%;">
+          Lượt của Bé 1
+        </div>
+        <div id="qText" class="q-text">...</div>
+        <div id="qFeedback" style="text-align:center;font-size:13px;font-weight:800;color:#9c7a68;min-height:18px;"></div>
+      </section>
+
+      <!-- Help Box -->
+      <div id="helpBox" class="help-box hidden"></div>
+
+      <!-- Answers -->
+      <div id="answersWrap" class="answers"></div>
+
+      <!-- Bottom controls -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <button id="stopBtn" type="button" class="pill-btn" style="flex:1;justify-content:center;padding:11px;">
+          🎁 Dừng &amp; nhận xu
+        </button>
+        <button id="nextBtn" type="button" class="hero-btn hidden" style="flex:1.2;padding:11px;font-size:15px;">
+          Câu tiếp theo ▶
+        </button>
+      </div>
+    </main>
+
+    <!-- HONOR / VICTORY SCREEN -->
+    <main id="resultView" class="hidden cream-card honor-card">
+      <div class="honor-banner">✨ Bảng Vàng Vinh Danh ✨</div>
+      <div id="resCrown" class="honor-crown">👑</div>
+
+      <!-- Solo winner visual -->
+      <div id="soloHonorWrap">
+        <div class="avt-bubble hop-loop" id="resAvt" style="width:92px;height:92px;border-width:5px;margin-top:6px;"></div>
+        <h2 id="resTitle" class="honor-title">Triệu Phú Nhí!</h2>
+        <div id="resBadge" class="honor-badge">🏅 Quán Quân Xuất Sắc</div>
+        <p id="resSub" style="margin:0 0 6px 0;font-size:14px;font-weight:800;color:#7d5b4d;"></p>
+        <div id="resPrize" class="prize-big">+0đ</div>
+      </div>
+
+      <!-- Duel Podium visual -->
+      <div id="duelHonorWrap" class="hidden">
+        <h2 id="duelWinTitle" class="honor-title">Vinh danh quán quân!</h2>
+        <div id="duelBadge" class="honor-badge">🏆 Trận đấu siêu đỉnh</div>
+        <div id="podiumWrap" class="podium-wrap"></div>
+        <div id="duelSummaryText" style="font-size:13px;font-weight:800;color:#7d5b4d;margin-bottom:8px;"></div>
+      </div>
+
+      <div id="resSaveMsg" style="font-size:12px;font-weight:800;color:#059669;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button id="playAgainBtn" type="button" class="hero-btn">Chơi ván mới 🔄</button>
+        <button id="backLobbyBtn" type="button" class="pill-btn" style="justify-content:center;padding:11px;">Đổi lớp / Chế độ</button>
+        <a href="./index.html#hub" class="pill-btn" style="justify-content:center;padding:11px;">Về Kho Game</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var SUPABASE_URL = 'https://qerwxzxctnbdstxgcpkh.supabase.co';
+      var SUPABASE_ANON_KEY = 'sb_publishable_y52OOPARjIMzPmvALb5XFg_dk8K3kg5';
+      var sb = (window.supabase && window.supabase.createClient)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      var PRIZES = [10000, 20000, 40000, 60000, 100000, 150000, 250000, 400000, 650000, 1000000];
+      var SAFE_STEPS = [4, 9];
+      var LETTERS = ['A', 'B', 'C', 'D'];
+      var DIFF_NAMES = { 1: 'Dễ', 2: 'Vừa', 3: 'Hóc búa' };
+      var DIFF_CLS = { 1: 'diff-easy', 2: 'diff-mid', 3: 'diff-hard' };
+
+      // Ngân hàng câu hỏi bám sát chương trình GDPT 2018 (Lớp 2 chỉ nhân/chia 2 và 5!)
+      // Format: [grade(1|2), diff(1=Dễ, 2=Vừa, 3=Hóc búa), topic, question, [A,B,C,D], correctIdx, hint]
+      var BANK = [
+        // ================= LỚP 1 — DỄ (1) =================
+        [1, 1, 'Toán vui', '3 cộng 4 bằng mấy?', ['6', '7', '8', '9'], 1, 'Bé giơ 3 ngón tay rồi thêm 4 ngón nữa nhé!'],
+        [1, 1, 'Toán vui', '10 trừ 3 bằng mấy?', ['6', '7', '8', '5'], 1, 'Đếm lùi từ 10 xuống 3 bước: 9, 8, ...'],
+        [1, 1, 'Toán vui', 'Số nào đứng ngay sau số 7?', ['6', '8', '9', '5'], 1, 'Đếm tiếp sau số 7 là số mấy?'],
+        [1, 1, 'Toán vui', 'Hình tam giác có mấy cạnh?', ['2 cạnh', '3 cạnh', '4 cạnh', '5 cạnh'], 1, 'Chữ "tam" có nghĩa là ba đấy!'],
+        [1, 1, 'Toán vui', 'Một tuần lễ có mấy ngày?', ['5 ngày', '6 ngày', '7 ngày', '8 ngày'], 2, 'Từ Thứ Hai đến Chủ nhật có mấy ngày?'],
+        [1, 1, 'Toán vui', 'Bánh xe đạp thường có hình gì?', ['Hình vuông', 'Hình tam giác', 'Hình tròn', 'Hình chữ nhật'], 2, 'Nhờ hình này mà xe lăn được đấy!'],
+        [1, 1, 'Toán vui', 'Số nào bé nhất trong các số: 8, 3, 6, 5?', ['8', '3', '6', '5'], 1, 'Trong bốn số này, số nào đếm sớm nhất?'],
+        [1, 1, 'Tiếng Việt', 'Từ nào trái nghĩa với từ "to"?', ['Lớn', 'Nhỏ', 'Cao', 'Dài'], 1, 'Cái gì không "to" thì sẽ là...'],
+        [1, 1, 'Tiếng Việt', 'Từ nào trái nghĩa với từ "nóng"?', ['Ấm', 'Lạnh', 'Đẹp', 'Vui'], 1, 'Trời mùa đông không nóng mà rất...'],
+        [1, 1, 'Tiếng Việt', 'Con gì gáy "ò ó o" buổi sáng?', ['Gà trống', 'Con mèo', 'Con bò', 'Con ếch'], 0, 'Bạn này đánh thức mọi người dậy sớm.'],
+        [1, 1, 'Tiếng Việt', 'Con gì kêu "meo meo" và thích bắt chuột?', ['Con chó', 'Con mèo', 'Con vịt', 'Con thỏ'], 1, 'Bạn thú cưng rất mềm mại này sống trong nhà.'],
+        [1, 1, 'Tự nhiên', 'Đèn giao thông màu nào thì bé được đi?', ['Đỏ', 'Vàng', 'Xanh lá', 'Tím'], 2, 'Đèn đỏ dừng lại, đèn màu nào đi tiếp?'],
+        [1, 1, 'Tự nhiên', 'Cơ quan nào giúp bé nhìn thấy mọi vật?', ['Đôi tai', 'Đôi mắt', 'Cái mũi', 'Đôi tay'], 1, 'Bé dùng bộ phận này để đọc sách đấy.'],
+        [1, 1, 'Tự nhiên', 'Cơ quan nào giúp bé nghe tiếng hát?', ['Đôi tai', 'Đôi mắt', 'Cái miệng', 'Cái chân'], 0, 'Hai bên đầu của bé có gì nhỉ?'],
+        [1, 1, 'Tự nhiên', 'Quả gì vỏ xanh, ruột đỏ, ăn rất mát vào mùa hè?', ['Quả chanh', 'Quả dưa hấu', 'Quả bí', 'Củ khoai'], 1, 'Bên trong có nhiều hạt đen nhỏ đấy!'],
+        [1, 1, 'Đời sống', 'Lá cờ Việt Nam có ngôi sao màu gì?', ['Xanh', 'Trắng', 'Vàng', 'Đen'], 2, 'Nền đỏ, ngôi sao năm cánh màu...'],
+        [1, 1, 'Đời sống', 'Khi nhận quà từ người lớn, bé nên nói gì?', ['Tạm biệt', 'Cháu cảm ơn ạ', 'Đi ra đi', 'Không có gì'], 1, 'Câu nói thể hiện bé rất lễ phép.'],
+        [1, 1, 'Đời sống', 'Buổi sáng khi gặp cô giáo, bé nói gì?', ['Cháu chào cô ạ', 'Chúc ngủ ngon', 'Cảm ơn cô', 'Xin lỗi cô'], 0, 'Lúc mới đến lớp mình phải làm gì trước?'],
+
+        // ================= LỚP 1 — VỪA (2) =================
+        [1, 2, 'Toán vui', 'Bé có 12 cái kẹo, cho bạn 4 cái rồi được mẹ cho thêm 2 cái. Bé còn mấy cái?', ['8 cái', '9 cái', '10 cái', '11 cái'], 2, 'Làm từng bước: 12 trừ 4, rồi cộng thêm 2.'],
+        [1, 2, 'Toán vui', 'Số nào cộng với 7 thì bằng 15?', ['6', '7', '8', '9'], 2, 'Bé lấy 15 trừ đi 7 thử xem nào!'],
+        [1, 2, 'Toán vui', 'Hôm nay là Thứ Tư, vậy 2 ngày nữa là thứ mấy?', ['Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'], 1, 'Thứ Tư -> Thứ Năm -> ...'],
+        [1, 2, 'Toán vui', 'Số nào nằm giữa số 14 và số 16?', ['13', '15', '17', '12'], 1, 'Đếm: 14, ..., 16.'],
+        [1, 2, 'Toán vui', 'Tìm số còn thiếu: 2, 4, 6, ..., 10', ['7', '8', '9', '5'], 1, 'Mỗi số sau lớn hơn số trước 2 đơn vị!'],
+        [1, 2, 'Toán vui', 'Kim ngắn chỉ số 8, kim dài chỉ số 12 là mấy giờ?', ['12 giờ', '8 giờ', '10 giờ', '6 giờ'], 1, 'Kim dài ở số 12 là giờ đúng, xem kim ngắn chỉ số nào!'],
+        [1, 2, 'Tiếng Việt', 'Tiếng "bạn" có vần gì?', ['an', 'at', 'am', 'ang'], 0, 'Đọc chậm: b-an-ban nặng bạn.'],
+        [1, 2, 'Tiếng Việt', 'Từ nào viết ĐÚNG chính tả?', ['Con gấu', 'Con rấu', 'Con dấu', 'Con jấu'], 0, 'Tên con vật hay ăn mật ong.'],
+        [1, 2, 'Tiếng Việt', 'Từ nào trái nghĩa với "cao"?', ['Dài', 'Thấp', 'Lớn', 'Rộng'], 1, 'Bạn không cao thì bạn...'],
+        [1, 2, 'Tiếng Việt', 'Trong câu "Em bé đang ngủ", có mấy tiếng?', ['3 tiếng', '4 tiếng', '5 tiếng', '2 tiếng'], 1, 'Bé đếm từng chữ cách nhau bằng dấu cách nhé!'],
+        [1, 2, 'Tự nhiên', 'Loài vật nào vừa sống được trên cạn vừa sống dưới nước?', ['Con mèo', 'Con ếch', 'Con chim sẻ', 'Con bò'], 1, 'Bạn này kêu "ộp ộp" khi trời mưa.'],
+        [1, 2, 'Tự nhiên', 'Vào ban đêm, trên trời thường có gì sáng?', ['Mặt trời', 'Mặt trăng và sao', 'Cầu vồng', 'Mây mưa'], 1, 'Nhìn lên bầu trời tối bé thấy gì?'],
+        [1, 2, 'Tự nhiên', 'Loài vật nào đẻ ra trứng?', ['Con mèo', 'Con gà', 'Con chó', 'Con bò'], 1, 'Mỗi sáng mình hay ăn trứng ốp la của bạn này!'],
+        [1, 2, 'Tự nhiên', 'Mùa nào trong năm trời thường lạnh nhất?', ['Mùa xuân', 'Mùa hè', 'Mùa thu', 'Mùa đông'], 3, 'Mùa mình phải mặc áo ấm và quàng khăn.'],
+        [1, 2, 'Đời sống', 'Khi làm đổ nước làm ướt sách của bạn, bé nên nói gì?', ['Tớ xin lỗi bạn', 'Cảm ơn bạn', 'Tạm biệt bạn', 'Mặc kệ đi'], 0, 'Câu nói giúp bạn vui lòng khi mình lỡ tay.'],
+        [1, 2, 'Đời sống', 'Trước khi ăn cơm, bé cần làm gì để giữ vệ sinh?', ['Rửa tay bằng xà phòng', 'Đi ngủ', 'Chạy bộ', 'Xem tivi'], 0, 'Đôi tay sạch giúp không bị đau bụng!'],
+
+        // ================= LỚP 1 — HÓC BÚA (3) =================
+        [1, 3, 'Toán đố', 'Bình đứng thứ 3 từ trên xuống và thứ 2 từ dưới lên. Hàng đó có mấy bạn?', ['4 bạn', '5 bạn', '6 bạn', '3 bạn'], 0, 'Cẩn thận! Bạn Bình bị đếm lặp 2 lần đấy: 3 + 2 - 1.'],
+        [1, 3, 'Toán đố', 'Lan có 9 quả bóng, hơn Mai 3 quả. Hỏi cả hai bạn có tất cả mấy quả bóng?', ['12 quả', '15 quả', '18 quả', '6 quả'], 1, 'Tìm số bóng của Mai trước (9 - 3 = 6), rồi cộng lại!'],
+        [1, 3, 'Toán đố', 'Một con gà và một con chó có tổng cộng bao nhiêu cái chân?', ['4 chân', '5 chân', '6 chân', '8 chân'], 2, 'Gà có 2 chân, chó có 4 chân. Cộng lại nhé!'],
+        [1, 3, 'Toán đố', 'An đi học lúc 7 giờ. Em đến sớm hơn An 1 giờ. Em đi lúc mấy giờ?', ['8 giờ', '6 giờ', '5 giờ', '9 giờ'], 1, 'Đi sớm hơn nghĩa là trước 7 giờ.'],
+        [1, 3, 'Toán đố', 'Ghép 2 hình vuông bằng nhau cạnh nhau sẽ được hình gì?', ['Hình tròn', 'Hình tam giác', 'Hình chữ nhật', 'Hình ngôi sao'], 2, 'Chiều dài sẽ gấp đôi chiều rộng!'],
+        [1, 3, 'Toán đố', 'Tìm số còn thiếu: 1, 4, 7, 10, ...', ['11', '12', '13', '14'], 2, 'Mỗi số tăng thêm 3 đơn vị nhé!'],
+        [1, 3, 'Tư duy', 'Cái gì càng đào sâu xuống thì càng dài ra?', ['Sợi dây', 'Cái hố', 'Tờ giấy', 'Chiếc bánh'], 1, 'Đố mẹo! Đất càng lấy bớt đi thì cái gì lớn thêm?'],
+        [1, 3, 'Tư duy', 'Trong giỏ có 5 quả táo. Lấy ra 2 quả thì TRÊN TAY bé có mấy quả?', ['3 quả', '2 quả', '5 quả', '0 quả'], 1, 'Đọc kỹ câu hỏi nhé: hỏi TRÊN TAY, không phải trong giỏ!'],
+        [1, 3, 'Tư duy', 'Con gì không có chân mà vẫn bò nhanh dưới cỏ?', ['Con mèo', 'Con rắn', 'Con gà', 'Con vịt'], 1, 'Thân dài, uốn lượn và hay thè lưỡi.'],
+        [1, 3, 'Tư duy', 'Cái gì có kim mà không biết khâu?', ['Cái kéo', 'Đồng hồ', 'Cái bút', 'Quyển sách'], 1, 'Nó chạy tích tắc trên tường cả ngày đấy!'],
+        [1, 3, 'Tiếng Việt', 'Tìm từ khác nhóm: "Hoa hồng, Hoa cúc, Quả xoài, Hoa mai"', ['Hoa hồng', 'Hoa cúc', 'Quả xoài', 'Hoa mai'], 2, 'Ba từ đều là tên hoa, riêng 1 từ là...'],
+        [1, 3, 'Tiếng Việt', 'Cặp từ nào là cặp từ TRÁI NGHĨA?', ['To - Lớn', 'Đẹp - Xinh', 'Ngày - Đêm', 'Vui - Mừng'], 2, 'Tìm 2 từ có nghĩa ngược hẳn nhau nhé!'],
+        [1, 3, 'Đời sống', 'Khi qua đường ở ngã tư, bé nên đi ở đâu?', ['Chạy nhanh giữa đường', 'Đi trên vạch kẻ trắng dành cho người đi bộ', 'Đi sau xe buýt', 'Nhắm mắt đi'], 1, 'Luôn đi đúng vạch và nắm tay người lớn!'],
+        [1, 3, 'Đời sống', 'Cái gì có mặt nhưng không có mắt, mũi, miệng?', ['Cái bàn', 'Đồng hồ', 'Con búp bê', 'Con gấu'], 1, 'Chúng ta hay nhìn vào mặt nó để xem giờ.'],
+
+        // ================= LỚP 2 — DỄ (1) =================
+        [2, 1, 'Toán vui', '12 cộng 8 bằng mấy?', ['18', '19', '20', '21'], 2, '2 cộng 8 bằng 10, nhớ 1 sang hàng chục!'],
+        [2, 1, 'Toán vui', '2 nhân 5 bằng mấy?', ['7', '8', '10', '12'], 2, '5 cộng 5 bằng bao nhiêu nhỉ?'],
+        [2, 1, 'Toán vui', '1 giờ có bao nhiêu phút?', ['30 phút', '45 phút', '60 phút', '100 phút'], 2, 'Kim dài quay đúng 1 vòng đồng hồ.'],
+        [2, 1, 'Toán vui', 'Số lớn nhất có 2 chữ số là số nào?', ['90', '98', '99', '100'], 2, 'Hai chữ số giống nhau lớn nhất.'],
+        [2, 1, 'Toán vui', '1 mét bằng bao nhiêu xăng-ti-mét?', ['10 cm', '50 cm', '100 cm', '1000 cm'], 2, 'Số tròn trăm nhỏ nhất đấy bé!'],
+        [2, 1, 'Toán vui', 'Một năm có bao nhiêu tháng?', ['10 tháng', '11 tháng', '12 tháng', '14 tháng'], 2, 'Từ tháng 1 đến tháng 12 là mấy tháng?'],
+        [2, 1, 'Tiếng Việt', 'Từ nào trái nghĩa với từ "chăm chỉ"?', ['Siêng năng', 'Lười biếng', 'Cần cù', 'Giỏi giang'], 1, 'Không thích học hay làm việc gọi là gì?'],
+        [2, 1, 'Tiếng Việt', 'Từ nào chỉ ĐỒ VẬT?', ['Chạy bộ', 'Quyển sách', 'Xinh đẹp', 'Vui vẻ'], 1, 'Thứ gì bé cầm lên đọc được?'],
+        [2, 1, 'Tiếng Việt', 'Con vật nào được gọi là "chúa sơn lâm"?', ['Con thỏ', 'Con hổ', 'Con hươu', 'Con khỉ'], 1, 'Có bộ lông vằn cam đen rất oai phong.'],
+        [2, 1, 'Tự nhiên', 'Thủ đô của Việt Nam là thành phố nào?', ['Đà Nẵng', 'Hà Nội', 'Hải Phòng', 'Cần Thơ'], 1, 'Có Hồ Gươm và Lăng Bác Hồ ở đây!'],
+        [2, 1, 'Tự nhiên', 'Hành tinh chúng ta đang sống tên là gì?', ['Sao Hỏa', 'Trái Đất', 'Mặt Trăng', 'Sao Kim'], 1, 'Hành tinh xanh có biển, rừng và con người.'],
+        [2, 1, 'Tự nhiên', 'Mặt trời mọc ở hướng nào?', ['Hướng Đông', 'Hướng Tây', 'Hướng Nam', 'Hướng Bắc'], 0, 'Mọc ở hướng Đông, lặn ở hướng Tây.'],
+        [2, 1, 'Đời sống', 'Ngày Nhà giáo Việt Nam là ngày nào?', ['1/6', '20/11', '8/3', '2/9'], 1, 'Ngày các bé tặng hoa chúc mừng thầy cô.'],
+        [2, 1, 'Đời sống', 'Ai là người trồng ra lúa gạo?', ['Bác sĩ', 'Cô giáo', 'Bác nông dân', 'Phi công'], 2, 'Làm việc chăm chỉ trên cánh đồng.'],
+        [2, 1, 'Đời sống', 'Mỗi ngày bé nên đánh răng ít nhất mấy lần?', ['1 lần', '2 lần', '5 lần', 'Không cần'], 1, 'Sáng sau khi ngủ dậy và tối trước khi đi ngủ.'],
+
+        // ================= LỚP 2 — VỪA (2) — CHỈ NHÂN/CHIA 2 VÀ 5 =================
+        [2, 2, 'Toán vui', '5 nhân 6 cộng 10 bằng mấy?', ['35', '40', '45', '30'], 1, 'Tính phép nhân trước: 5 × 6 = 30, rồi cộng 10.'],
+        [2, 2, 'Toán vui', '18 chia 2 bằng mấy?', ['7', '8', '9', '10'], 2, 'Bảng chia 2: số nào nhân 2 bằng 18?'],
+        [2, 2, 'Toán vui', '35 chia 5 bằng mấy?', ['6', '7', '8', '9'], 1, 'Bảng chia 5: 5 nhân mấy bằng 35?'],
+        [2, 2, 'Toán vui', '1 mét 25 xăng-ti-mét bằng bao nhiêu xăng-ti-mét?', ['105 cm', '125 cm', '152 cm', '225 cm'], 1, '1 mét = 100 cm, cộng thêm 25 cm.'],
+        [2, 2, 'Toán vui', 'Số liền trước của số nhỏ nhất có 3 chữ số là số nào?', ['98', '99', '100', '101'], 1, 'Số nhỏ nhất có 3 chữ số là 100 đấy!'],
+        [2, 2, 'Toán vui', 'Mỗi ngày có bao nhiêu giờ?', ['12 giờ', '20 giờ', '24 giờ', '30 giờ'], 2, '12 giờ ban ngày cộng 12 giờ ban đêm.'],
+        [2, 2, 'Tiếng Việt', 'Từ nào chỉ ĐẶC ĐIỂM trong các từ sau?', ['Quyển vở', 'Bơi lội', 'Dịu dàng', 'Chú bộ đội'], 2, 'Từ nào tả tính nết hoặc hình dáng?'],
+        [2, 2, 'Tiếng Việt', 'Điền chữ còn thiếu: "Đi một ngày đàng, học một sàng ..."', ['sách', 'khôn', 'vui', 'chữ'], 1, 'Nghĩa là đi nhiều sẽ học được nhiều điều hay.'],
+        [2, 2, 'Tiếng Việt', 'Từ nào đồng nghĩa với "siêng năng"?', ['Lười biếng', 'Chăm chỉ', 'Buồn bã', 'Nhút nhát'], 1, 'Chỉ bạn nhỏ luôn cố gắng học tốt mỗi ngày.'],
+        [2, 2, 'Tiếng Việt', 'Từ nào viết SAI chính tả?', ['Bánh chưng', 'Dòng sông', 'Con châu', 'Mùa xuân'], 2, 'Con vật đi cày ngoài đồng là con...'],
+        [2, 2, 'Tự nhiên', 'Mùa nào trong năm thường có Tết Trung thu?', ['Mùa xuân', 'Mùa hạ', 'Mùa thu', 'Mùa đông'], 2, 'Rằm tháng 8 rơi vào mùa nào nhỉ?'],
+        [2, 2, 'Tự nhiên', 'Hành tinh nào gần Mặt Trời hơn Trái Đất?', ['Sao Thủy', 'Sao Hỏa', 'Mặt Trăng', 'Sao Mộc'], 0, 'Hành tinh nhỏ nhất nằm sát Mặt Trời!'],
+        [2, 2, 'Tự nhiên', 'Bộ phận nào giúp cây hút nước và muối khoáng từ đất?', ['Lá cây', 'Hoa', 'Rễ cây', 'Thân cây'], 2, 'Nằm sâu dưới lòng đất giữ cây đứng vững.'],
+        [2, 2, 'Tự nhiên', 'Loài chim nào không biết bay nhưng bơi rất giỏi?', ['Chim sẻ', 'Chim cánh cụt', 'Đại bàng', 'Chim bồ câu'], 1, 'Sống ở vùng băng tuyết lạnh giá.'],
+        [2, 2, 'Tự nhiên', 'Bộ phận nào giúp cá thở được dưới nước?', ['Mang cá', 'Đuôi cá', 'Tai cá', 'Vây cá'], 0, 'Nằm hai bên đầu con cá đấy bé.'],
+        [2, 2, 'Đời sống', 'Khi thấy người lạ gọi đi theo không có bố mẹ, bé nên làm gì?', ['Đi theo xem thử', 'Từ chối và chạy về phía đông người/bố mẹ', 'Giấu kín không nói', 'Đứng yên khóc'], 1, 'Luôn bảo vệ bản thân và báo người lớn tin cậy!'],
+        [2, 2, 'Đời sống', 'Số điện thoại gọi cứu hỏa khẩn cấp ở Việt Nam là số nào?', ['113', '114', '115', '111'], 1, '113 công an, 115 cấp cứu, còn cứu hỏa là số giữa!'],
+
+        // ================= LỚP 2 — HÓC BÚA (3) — CHỈ NHÂN/CHIA 2 VÀ 5 =================
+        [2, 3, 'Toán đố', 'Bố 36 tuổi, con 8 tuổi. Hỏi 5 năm nữa bố hơn con bao nhiêu tuổi?', ['28 tuổi', '33 tuổi', '23 tuổi', '38 tuổi'], 0, 'Bẫy đấy! Hiệu số tuổi KHÔNG BAO GIỜ đổi: 36 - 8.'],
+        [2, 3, 'Toán đố', 'Tìm số tiếp theo của dãy: 3, 6, 12, 24, ...', ['30', '36', '48', '42'], 2, 'Mỗi số sau gấp ĐÔI số đứng trước nó!'],
+        [2, 3, 'Toán đố', 'Một chuồng có 4 con thỏ và 2 con gà. Tổng cộng có bao nhiêu cái chân?', ['18 chân', '20 chân', '22 chân', '16 chân'], 1, 'Thỏ: 4+4+4+4 = 16 chân. Gà: 2×2 = 4 chân.'],
+        [2, 3, 'Toán đố', 'Cưa 1 thanh gỗ thành 4 khúc bằng nhau thì cần cưa mấy nhát?', ['2 nhát', '3 nhát', '4 nhát', '5 nhát'], 1, 'Số nhát cưa luôn ít hơn số khúc là 1!'],
+        [2, 3, 'Toán đố', 'Có 45 cái kẹo chia đều vào 5 túi. Mỗi túi có mấy cái kẹo?', ['7 cái', '8 cái', '9 cái', '10 cái'], 2, 'Bảng chia 5: 5 nhân mấy bằng 45?'],
+        [2, 3, 'Toán đố', 'Số tự nhiên nhỏ nhất có 2 chữ số KHÁC NHAU là số nào?', ['10', '11', '12', '20'], 0, 'Chữ số 1 và 0 đã khác nhau chưa nào?'],
+        [2, 3, 'Toán đố', 'Đồng hồ chỉ 3 giờ đúng. Góc tạo bởi kim giờ và kim phút là góc gì?', ['Góc nhọn', 'Góc vuông', 'Góc tù', 'Góc bẹt'], 1, 'Kim giờ ngang số 3, kim phút thẳng lên số 12 giống chữ L!'],
+        [2, 3, 'Tư duy', 'Có 3 quả cam chia đều cho 3 bạn, nhưng vẫn còn 1 quả nằm trong giỏ. Sao lại thế?', ['Có quả bị rơi', 'Một bạn nhận luôn cả giỏ đựng quả cam', 'Chia thiếu', 'Do phép thuật'], 1, 'Bạn cuối cùng cầm cả chiếc giỏ lên đấy!'],
+        [2, 3, 'Tư duy', 'Nếu hôm qua là Thứ Sáu thì ngày mai là thứ mấy?', ['Thứ Bảy', 'Chủ nhật', 'Thứ Hai', 'Thứ Năm'], 1, 'Hôm qua Thứ Sáu -> hôm nay Thứ Bảy -> ngày mai...'],
+        [2, 3, 'Tư duy', 'Một cân sắt và một cân bông, cái nào nặng hơn?', ['Cân sắt nặng hơn', 'Cân bông nặng hơn', 'Nặng bằng nhau', 'Không biết được'], 2, 'Cả hai đều nặng đúng 1 cân mà!'],
+        [2, 3, 'Tư duy', 'Con gì sáng đi bằng 4 chân, trưa 2 chân, tối 3 chân?', ['Con khỉ', 'Con người', 'Con chó', 'Con nhện'], 1, 'Đố mẹo! Bé bò 4 chân, lớn đi 2 chân, già chống gậy.'],
+        [2, 3, 'Tiếng Việt', 'Câu "Có công mài sắt, có ngày nên kim" khuyên chúng ta điều gì?', ['Thích dùng kim khâu', 'Phải kiên trì cố gắng', 'Nên chơi đồ sắt', 'Ngủ thật sớm'], 1, 'Chuyện cậu bé thấy bà cụ mài thỏi sắt thành cây kim nhỏ.'],
+        [2, 3, 'Tiếng Việt', 'Câu "Ăn quả nhớ kẻ trồng cây" dạy chúng ta đức tính gì?', ['Biết ơn người giúp đỡ', 'Chăm tưới cây', 'Ăn nhiều trái cây', 'Đi ngủ sớm'], 0, 'Khi hưởng thành quả phải nhớ công người làm ra.'],
+        [2, 3, 'Tự nhiên', 'Vì sao buổi sáng mặt trời mọc ở hướng Đông, tối lặn ở hướng Tây?', ['Trái Đất tự quay quanh trục', 'Mặt trời bay vòng quanh', 'Gió thổi mặt trời đi', 'Mây đẩy mặt trời'], 0, 'Hành tinh của chúng ta luôn tự quay đều mỗi ngày!'],
+        [2, 3, 'Tự nhiên', 'Nước ở thể lỏng khi gặp nhiệt độ rất lạnh sẽ biến thành gì?', ['Hơi nước', 'Nước đá (thể rắn)', 'Đám mây', 'Cát'], 1, 'Giống như mình bỏ khay nước vào ngăn đá tủ lạnh!'],
+        [2, 3, 'Đời sống', 'Nếu nhà có mùi khét hoặc khói dày, bé nên làm gì đầu tiên?', ['Trốn dưới gầm giường', 'Bịt mũi/miệng bằng khăn ẩm và chạy ra ngoài báo người lớn', 'Mở tủ đồ chơi', 'Đứng nhìn'], 1, 'An toàn tính mạng là quan trọng nhất!']
+      ];
+
+      var soundOn = true;
+      var audioCtx = null;
+      var selectedGrade = 1;
+      var gameMode = 'solo'; // 'solo' | 'duel'
+      var questions = [];
+      var step = 0;
+      var locked = false;
+      var used50 = false;
+      var usedHint = false;
+      var usedPoll = false;
+      var myBalance = 0;
+
+      // Duel state (Cùng máy: mỗi bé chơi trọn 5 câu)
+      var duelNames = ['Bé 1', 'Bé 2'];
+      var duelAvts = ['boy1', 'girl1'];
+      var duelScores = [0, 0];
+      var duelCorrect = [0, 0];
+      var duelTurnPlayer = 0; // 0 = Bé 1, 1 = Bé 2
+      var duelSubStep = 0;    // 0..4
+      var duelQSets = [[], []];
+
+      // Online 2-device state (dùng lại bảng phom_rooms với tiền tố TP-)
+      var tpRoomCode = '';
+      var tpRoomVersion = 0;
+      var tpSlot = 0; // 0 = host, 1 = guest
+      var tpState = null;
+      var tpChannel = null;
+      var tpPollTimer = null;
+      var tpStartTs = 0;
+      var tpMyScore = 0;
+      var tpMyCorrect = 0;
+      var tpMyDone = false;
+
+      function el(id) { return document.getElementById(id); }
+      function fmtVnd(n) {
+        return (Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+      }
+
+      function getPlayerId() {
+        try {
+          var id = localStorage.getItem('ntty_pid');
+          if (!id) { id = 'p_' + Math.random().toString(36).slice(2, 10); localStorage.setItem('ntty_pid', id); }
+          return id;
+        } catch (e) { return 'p_' + Math.random().toString(36).slice(2, 10); }
+      }
+
+      function getProfileAvtKey() {
+        var valid = { cat:1, bear:1, fox:1, dog:1, bot:1, star:1, boy1:1, girl1:1, boy2:1, girl2:1, boy3:1, girl3:1 };
+        try {
+          var p = JSON.parse(localStorage.getItem('lovechain_profile') || 'null');
+          if (p && p.avatar && valid[p.avatar]) return p.avatar;
+        } catch (e) {}
+        return 'star';
+      }
+
+      function avtImg(key, alt) {
+        return '<img src="./images/avt-' + key + '.png" alt="' + (alt || 'Avatar') + '" />';
+      }
+
+      function refreshWallet() {
+        if (!sb) return;
+        sb.from('wallets').select('balance').eq('player_id', getPlayerId()).maybeSingle().then(function (res) {
+          if (res.data && typeof res.data.balance !== 'undefined') {
+            myBalance = Number(res.data.balance) || 0;
+            el('walletBal').textContent = fmtVnd(myBalance);
+          }
+        }, function () {});
+      }
+
+      function playTone(freqs, dur) {
+        if (!soundOn) return;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          for (var i = 0; i < freqs.length; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freqs[i];
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime + i * dur);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (i + 1) * dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + i * dur);
+            osc.stop(audioCtx.currentTime + (i + 1) * dur + 0.02);
+          }
+        } catch (e) {}
+      }
+
+      function speakText(text) {
+        if (!window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = 'vi-VN';
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      function makeNumChoices(ans, spread) {
+        var set = {};
+        set[ans] = true;
+        var arr = [ans];
+        var tries = 0;
+        while (arr.length < 4 && tries < 30) {
+          tries++;
+          var delta = (Math.floor(Math.random() * (spread * 2 + 1)) - spread);
+          if (delta === 0) delta = 1;
+          var cand = ans + delta;
+          if (cand >= 0 && !set[cand]) { set[cand] = true; arr.push(cand); }
+        }
+        arr = shuffle(arr);
+        var opts = [];
+        var cIdx = 0;
+        for (var i = 0; i < arr.length; i++) {
+          opts.push(String(arr[i]));
+          if (arr[i] === ans) cIdx = i;
+        }
+        return { opts: opts, idx: cIdx };
+      }
+
+      // Sinh phép tính ngẫu nhiên vô hạn đúng chuẩn GDPT 2018 (Lớp 2 chỉ nhân/chia 2 và 5)
+      function genRandomMath(grade, diff) {
+        var a, b, ans, text, hint, ch;
+        if (grade === 1) {
+          if (diff === 1) {
+            a = 2 + Math.floor(Math.random() * 6);
+            b = 1 + Math.floor(Math.random() * (10 - a));
+            if (Math.random() < 0.5) {
+              ans = a + b; text = a + ' cộng ' + b + ' bằng mấy?';
+              hint = 'Giơ ' + a + ' ngón tay rồi thêm ' + b + ' ngón nữa nhé!';
+            } else {
+              ans = a; text = (a + b) + ' trừ ' + b + ' bằng mấy?';
+              hint = 'Đếm lùi từ ' + (a + b) + ' xuống ' + b + ' bước!';
+            }
+            ch = makeNumChoices(ans, 3);
+            return [1, 1, 'Toán nhanh', text, ch.opts, ch.idx, hint];
+          }
+          a = 6 + Math.floor(Math.random() * 9);
+          b = 3 + Math.floor(Math.random() * 7);
+          if (Math.random() < 0.5) {
+            ans = a + b; text = a + ' cộng ' + b + ' bằng mấy?';
+            hint = 'Đếm tiếp từ số ' + a + ' thêm ' + b + ' đơn vị nhé!';
+          } else {
+            var total = a + Math.floor(Math.random() * 6);
+            b = 4 + Math.floor(Math.random() * Math.min(7, total - 1));
+            ans = total - b; text = total + ' trừ ' + b + ' bằng mấy?';
+            hint = 'Tách ' + b + ' ra cho dễ trừ nhé!';
+          }
+          ch = makeNumChoices(ans, 4);
+          return [1, diff, 'Toán nhanh', text, ch.opts, ch.idx, hint];
+        }
+        // Lớp 2 (chỉ nhân/chia bảng 2 và 5 + cộng trừ phạm vi 100)
+        var mode = Math.floor(Math.random() * 3);
+        if (diff === 1 || mode === 0) {
+          a = 24 + Math.floor(Math.random() * 45);
+          b = 12 + Math.floor(Math.random() * 28);
+          if (Math.random() < 0.5 && a + b <= 100) {
+            ans = a + b; text = a + ' cộng ' + b + ' bằng mấy?';
+            hint = 'Cộng hàng đơn vị trước, rồi cộng hàng chục nhé!';
+          } else {
+            if (a < b) { var t = a; a = b; b = t; }
+            ans = a - b; text = a + ' trừ ' + b + ' bằng mấy?';
+            hint = 'Trừ hàng đơn vị trước, có mượn thì nhớ trả nhé!';
+          }
+          ch = makeNumChoices(ans, 6);
+          return [2, diff, 'Toán nhanh', text, ch.opts, ch.idx, hint];
+        }
+        var base = Math.random() < 0.5 ? 2 : 5;
+        var k = 2 + Math.floor(Math.random() * 8);
+        if (mode === 1) {
+          ans = base * k;
+          text = base + ' nhân ' + k + ' bằng mấy?';
+          hint = 'Bảng nhân ' + base + ': đếm cách ' + base + ' đúng ' + k + ' lần!';
+          ch = makeNumChoices(ans, base === 2 ? 4 : 10);
+        } else {
+          ans = k;
+          text = (base * k) + ' chia ' + base + ' bằng mấy?';
+          hint = 'Bảng chia ' + base + ': ' + base + ' nhân mấy bằng ' + (base * k) + '?';
+          ch = makeNumChoices(ans, 3);
+        }
+        return [2, diff, 'Toán nhanh', text, ch.opts, ch.idx, hint];
+      }
+
+      // Bộ nhớ chống lặp câu giữa các ván gần nhau (localStorage)
+      function loadSeenMap(grade) {
+        try {
+          var raw = JSON.parse(localStorage.getItem('tp_seen_g' + grade) || '[]');
+          var map = {};
+          if (Array.isArray(raw)) {
+            for (var i = 0; i < raw.length; i++) map[raw[i]] = true;
+          }
+          return map;
+        } catch (e) { return {}; }
+      }
+
+      function saveSeenList(grade, list) {
+        try { localStorage.setItem('tp_seen_g' + grade, JSON.stringify(list.slice(-70))); } catch (e) {}
+      }
+
+      function pickPool(grade, diff, count, seenMap) {
+        var all = BANK.filter(function (q) { return q[0] === grade && q[1] === diff; });
+        var fresh = shuffle(all.filter(function (q) { return !seenMap[q[3]]; }));
+        var old = shuffle(all.filter(function (q) { return seenMap[q[3]]; }));
+        var combined = fresh.concat(old);
+        return combined.slice(0, count);
+      }
+
+      // 3 Dễ -> 4 Vừa -> 3 Hóc búa (kèm 2 câu Toán ngẫu nhiên vô hạn + chống lặp câu)
+      function pickQuestions(grade) {
+        var seenMap = loadSeenMap(grade);
+        var e = pickPool(grade, 1, 2, seenMap);
+        e.push(genRandomMath(grade, 1));
+        var m = pickPool(grade, 2, 3, seenMap);
+        m.push(genRandomMath(grade, 2));
+        var h = pickPool(grade, 3, 3, seenMap);
+        var finalQs = e.concat(m).concat(h);
+
+        var nextSeen = Object.keys(seenMap);
+        for (var i = 0; i < finalQs.length; i++) {
+          if (finalQs[i][2] !== 'Toán nhanh' && !seenMap[finalQs[i][3]]) {
+            nextSeen.push(finalQs[i][3]);
+          }
+        }
+        saveSeenList(grade, nextSeen);
+        return finalQs;
+      }
+
+      // Bộ câu hỏi cho chế độ Cùng máy: 2 bộ riêng biệt, không trùng, cân bằng 2 Dễ + 2 Vừa + 1 Hóc búa mỗi bé
+      function pickDuelSets(grade) {
+        var seenMap = loadSeenMap(grade);
+        var eAll = pickPool(grade, 1, 2, seenMap);
+        var mAll = pickPool(grade, 2, 4, seenMap);
+        var hAll = pickPool(grade, 3, 2, seenMap);
+        var p0 = [eAll[0], genRandomMath(grade, 1), mAll[0], mAll[1], hAll[0]];
+        var p1 = [eAll[1], genRandomMath(grade, 1), mAll[2], mAll[3], hAll[1]];
+        var nextSeen = Object.keys(seenMap);
+        var allPicked = p0.concat(p1);
+        for (var i = 0; i < allPicked.length; i++) {
+          if (allPicked[i] && allPicked[i][2] !== 'Toán nhanh' && !seenMap[allPicked[i][3]]) {
+            nextSeen.push(allPicked[i][3]);
+          }
+        }
+        saveSeenList(grade, nextSeen);
+        return [p0, p1];
+      }
+
+      function setView(name) {
+        el('lobbyView').classList.toggle('hidden', name !== 'lobby');
+        el('handoffView').classList.toggle('hidden', name !== 'handoff');
+        el('waitRoomView').classList.toggle('hidden', name !== 'wait');
+        el('gameView').classList.toggle('hidden', name !== 'game');
+        el('resultView').classList.toggle('hidden', name !== 'result');
+      }
+
+      function renderLadder() {
+        var wrap = el('ladderRow');
+        wrap.innerHTML = '';
+        var total = gameMode === 'duel' ? 5 : PRIZES.length;
+        var cur = gameMode === 'duel' ? duelSubStep : step;
+        for (var i = 0; i < total; i++) {
+          var d = document.createElement('div');
+          d.className = 'step-dot';
+          if (gameMode === 'solo' && SAFE_STEPS.indexOf(i) >= 0) d.className += ' safe';
+          if (i < cur) d.className += ' done';
+          if (i === cur) d.className += ' curr';
+          d.textContent = (i + 1);
+          wrap.appendChild(d);
+        }
+      }
+
+      function renderDuelBar() {
+        var showBar = (gameMode === 'duel' || gameMode === 'online');
+        el('duelBar').classList.toggle('hidden', !showBar);
+        el('turnBanner').classList.toggle('hidden', !showBar);
+        if (!showBar) return;
+
+        if (gameMode === 'duel') {
+          el('duelName0').textContent = duelNames[0];
+          el('duelName1').textContent = duelNames[1];
+          el('duelScore0').textContent = duelScores[0] + ' điểm';
+          el('duelScore1').textContent = duelScores[1] + ' điểm';
+          el('duelCard0').className = 'duel-card' + (duelTurnPlayer === 0 ? ' active' : '');
+          el('duelCard1').className = 'duel-card' + (duelTurnPlayer === 1 ? ' active' : '');
+          el('turnBanner').textContent = 'Lượt của ' + duelNames[duelTurnPlayer] + ' • Câu ' + (duelSubStep + 1) + '/5';
+        } else if (tpState) {
+          var p0 = tpState.players[0] || { name: 'Máy 1', score: 0, step: 0 };
+          var p1 = tpState.players[1] || { name: 'Máy 2', score: 0, step: 0 };
+          el('duelName0').textContent = p0.name;
+          el('duelName1').textContent = p1.name;
+          el('duelScore0').textContent = p0.score + 'đ (' + Math.min(10, p0.step) + '/10)';
+          el('duelScore1').textContent = p1.score + 'đ (' + Math.min(10, p1.step) + '/10)';
+          el('duelCard0').className = 'duel-card' + (tpSlot === 0 ? ' active' : '');
+          el('duelCard1').className = 'duel-card' + (tpSlot === 1 ? ' active' : '');
+          el('turnBanner').textContent = 'Phòng ' + tpRoomCode.replace(/^TP-/, '') + ' • Câu ' + (step + 1) + '/10';
+        }
+      }
+
+      function currentQ() {
+        if (gameMode === 'duel') return duelQSets[duelTurnPlayer][duelSubStep];
+        return questions[step];
+      }
+
+      function renderQuestion() {
+        locked = false;
+        var q = currentQ();
+        if (!q) return;
+        var diff = q[1];
+        el('topicTag').textContent = q[2];
+        el('diffTag').textContent = DIFF_NAMES[diff] || 'Vừa';
+        el('diffTag').className = 'diff-tag ' + (DIFF_CLS[diff] || 'diff-mid');
+        el('prizeTag').textContent = gameMode === 'solo'
+          ? fmtVnd(PRIZES[step])
+          : ('+' + (diff * 10) + ' điểm');
+        el('qText').textContent = q[3];
+        el('qFeedback').textContent = '';
+        el('helpBox').classList.add('hidden');
+        el('helpBox').innerHTML = '';
+        el('nextBtn').classList.add('hidden');
+
+        el('lifelinesRow').classList.toggle('hidden', gameMode !== 'solo');
+        el('stopBtn').classList.toggle('hidden', gameMode !== 'solo');
+        el('life50Btn').disabled = used50;
+        el('lifeHintBtn').disabled = usedHint;
+        el('lifePollBtn').disabled = usedPoll;
+
+        var ansWrap = el('answersWrap');
+        ansWrap.innerHTML = '';
+        for (var i = 0; i < 4; i++) {
+          (function (idx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ans-btn';
+            var badge = document.createElement('span');
+            badge.className = 'ans-letter';
+            badge.textContent = LETTERS[idx];
+            var label = document.createElement('span');
+            label.textContent = q[4][idx];
+            btn.appendChild(badge);
+            btn.appendChild(label);
+            btn.addEventListener('click', function () { chooseAnswer(idx); });
+            ansWrap.appendChild(btn);
+          })(i);
+        }
+        renderLadder();
+        renderDuelBar();
+      }
+
+      function chooseAnswer(idx) {
+        if (locked) return;
+        locked = true;
+        var q = currentQ();
+        var diff = q[1];
+        var correctIdx = q[5];
+        var btns = el('answersWrap').querySelectorAll('.ans-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+
+        // 1) CÙNG MÁY (mỗi bé chơi trọn 5 câu)
+        if (gameMode === 'duel') {
+          if (idx === correctIdx) {
+            var pts = diff * 10;
+            duelScores[duelTurnPlayer] += pts;
+            duelCorrect[duelTurnPlayer] += 1;
+            btns[idx].className += ' correct';
+            playTone([523, 659, 784], 0.1);
+            el('qFeedback').style.color = '#059669';
+            el('qFeedback').textContent = 'Giỏi quá ' + duelNames[duelTurnPlayer] + '! +' + pts + ' điểm!';
+          } else {
+            btns[idx].className += ' wrong';
+            btns[correctIdx].className += ' correct';
+            playTone([300, 220], 0.16);
+            el('qFeedback').style.color = '#e11d48';
+            el('qFeedback').textContent = 'Chưa đúng rồi! Đáp án là ' + LETTERS[correctIdx] + '.';
+          }
+          renderDuelBar();
+          if (duelSubStep >= 4) {
+            if (duelTurnPlayer === 0) {
+              setTimeout(showHandoffToP2, 950);
+            } else {
+              setTimeout(function () {
+                finishPodium(
+                  { name: duelNames[0], avt: duelAvts[0], score: duelScores[0], ok: duelCorrect[0], total: 5 },
+                  { name: duelNames[1], avt: duelAvts[1], score: duelScores[1], ok: duelCorrect[1], total: 5 },
+                  false
+                );
+              }, 1000);
+            }
+          } else {
+            el('nextBtn').classList.remove('hidden');
+          }
+          return;
+        }
+
+        // 2) 2 MÁY ONLINE (song song 10 câu qua Supabase phom_rooms)
+        if (gameMode === 'online') {
+          if (idx === correctIdx) {
+            var opts = diff * 10;
+            tpMyScore += opts;
+            tpMyCorrect += 1;
+            btns[idx].className += ' correct';
+            playTone([523, 659, 784], 0.1);
+            el('qFeedback').style.color = '#059669';
+            el('qFeedback').textContent = 'Chính xác! +' + opts + ' điểm!';
+          } else {
+            btns[idx].className += ' wrong';
+            btns[correctIdx].className += ' correct';
+            playTone([300, 220], 0.16);
+            el('qFeedback').style.color = '#e11d48';
+            el('qFeedback').textContent = 'Sai rồi! Đáp án đúng là ' + LETTERS[correctIdx] + '.';
+          }
+          var isLast = (step >= PRIZES.length - 1);
+          pushOnlineProgress(step + 1, tpMyScore, tpMyCorrect, isLast);
+          if (isLast) {
+            tpMyDone = true;
+            el('qFeedback').textContent += ' Đang chờ kết quả máy kia...';
+            setTimeout(checkOnlineFinish, 900);
+          } else {
+            el('nextBtn').classList.remove('hidden');
+          }
+          return;
+        }
+
+        // 3) 1 BÉ (Solo Millionaire)
+        if (idx === correctIdx) {
+          btns[idx].className += ' correct';
+          playTone([523, 659, 784], 0.11);
+          el('qFeedback').style.color = '#059669';
+          if (step === PRIZES.length - 1) {
+            el('qFeedback').textContent = 'Xuất sắc! Bé đã chinh phục câu cuối cùng!';
+            setTimeout(function () { finishSolo(true, PRIZES[step]); }, 900);
+          } else {
+            el('qFeedback').textContent = (SAFE_STEPS.indexOf(step) >= 0)
+              ? 'Chính xác! Đã khóa mốc an toàn ' + fmtVnd(PRIZES[step]) + '!'
+              : 'Chính xác! Giỏi quá bé ơi!';
+            el('nextBtn').classList.remove('hidden');
+          }
+        } else {
+          btns[idx].className += ' wrong';
+          btns[correctIdx].className += ' correct';
+          playTone([300, 220], 0.18);
+          el('qFeedback').style.color = '#e11d48';
+          el('qFeedback').textContent = 'Tiếc quá! Đáp án đúng là ' + LETTERS[correctIdx] + '.';
+          var safePrize = step > 4 ? PRIZES[4] : 0;
+          setTimeout(function () { finishSolo(false, safePrize); }, 1350);
+        }
+      }
+
+      function showHandoffToP2() {
+        el('handoffAvt').innerHTML = avtImg(duelAvts[1], duelNames[1]);
+        el('handoffTitle').textContent = 'Tới lượt ' + duelNames[1] + '!';
+        el('handoffSub').textContent = duelNames[0] + ' đã hoàn thành 5 câu (' + duelScores[0] + ' điểm). Đưa máy cho ' + duelNames[1] + ' chơi 5 câu riêng nhé!';
+        el('handoffGoBtn').textContent = duelNames[1] + ' sẵn sàng chơi ▶';
+        setView('handoff');
+      }
+
+      function launchConfetti() {
+        var canvas = el('confettiCanvas');
+        canvas.classList.remove('hidden');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        var ctx = canvas.getContext('2d');
+        var colors = ['#ff4d84', '#fbbf24', '#34d399', '#38bdf8', '#a78bfa'];
+        var pieces = [];
+        for (var i = 0; i < 110; i++) {
+          pieces.push({
+            x: Math.random() * canvas.width,
+            y: -20 - Math.random() * 240,
+            r: 5 + Math.random() * 6,
+            vx: (Math.random() - 0.5) * 4.5,
+            vy: 3 + Math.random() * 5,
+            c: colors[i % colors.length]
+          });
+        }
+        var frames = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < pieces.length; i++) {
+            var p = pieces[i];
+            p.x += p.vx; p.y += p.vy;
+            ctx.fillStyle = p.c;
+            ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+          }
+          frames++;
+          if (frames < 165) requestAnimationFrame(tick);
+          else canvas.classList.add('hidden');
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function rewardWallet(earned) {
+        if (earned > 0 && sb) {
+          el('resSaveMsg').textContent = 'Đang cộng thưởng vào ví chung...';
+          sb.rpc('lc_adjust_wallet', { p_player: getPlayerId(), p_delta: earned }).then(function (res) {
+            if (!res.error) {
+              el('resSaveMsg').textContent = 'Đã cộng +' + fmtVnd(earned) + ' vào ví xu chung!';
+              refreshWallet();
+            } else {
+              el('resSaveMsg').textContent = 'Lưu tạm thành tích (+' + fmtVnd(earned) + ').';
+            }
+          }, function () {
+            el('resSaveMsg').textContent = 'Chưa kết nối được ví chung.';
+          });
+        } else {
+          el('resSaveMsg').textContent = earned > 0 ? 'Chế độ chơi thử.' : 'Thử lại để rinh giải thưởng lớn hơn nhé!';
+        }
+      }
+
+      function finishSolo(wonAll, earned) {
+        if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        el('soloHonorWrap').classList.remove('hidden');
+        el('duelHonorWrap').classList.add('hidden');
+        el('resAvt').innerHTML = avtImg(getProfileAvtKey(), 'Avatar');
+        el('resPrize').textContent = '+' + fmtVnd(earned);
+
+        var answered = wonAll ? 10 : Math.min(step, 10);
+        if (wonAll) {
+          el('resCrown').textContent = '👑';
+          el('resTitle').textContent = 'Triệu Phú Nhí!';
+          el('resBadge').textContent = '🏆 Quán Quân Xuất Sắc Lớp ' + selectedGrade;
+          el('resSub').textContent = 'Chúc mừng bé vượt xuất sắc cả 10/10 câu hỏi khó!';
+          playTone([523, 659, 784, 1046], 0.14);
+          launchConfetti();
+        } else if (earned >= 100000) {
+          el('resCrown').textContent = '🥇';
+          el('resTitle').textContent = 'Tự hào về bé!';
+          el('resBadge').textContent = '🌟 Học Sinh Thông Minh Lớp ' + selectedGrade;
+          el('resSub').textContent = 'Bé đã chinh phục ' + answered + ' câu hỏi và khóa thành công mốc thưởng!';
+          playTone([523, 659, 784], 0.13);
+          launchConfetti();
+        } else {
+          el('resCrown').textContent = '🌈';
+          el('resTitle').textContent = 'Cố lên bé ơi!';
+          el('resBadge').textContent = '💪 Tinh Thần Dũng Cảm';
+          el('resSub').textContent = 'Bé đã trả lời đúng ' + answered + ' câu. Lần sau nhất định sẽ cao hơn!';
+        }
+        rewardWallet(earned);
+        setView('result');
+      }
+
+      function buildPodiumCol(rank, p) {
+        var col = document.createElement('div');
+        col.className = 'podium-col ' + (rank === 1 ? 'podium-1' : 'podium-2');
+        var medal = document.createElement('div');
+        medal.style.fontSize = rank === 1 ? '28px' : '22px';
+        medal.textContent = rank === 1 ? '🥇' : '🥈';
+        var av = document.createElement('div');
+        av.className = 'avt-bubble' + (rank === 1 ? ' hop-loop' : '');
+        av.style.width = rank === 1 ? '72px' : '56px';
+        av.style.height = rank === 1 ? '72px' : '56px';
+        av.style.margin = '6px auto';
+        av.innerHTML = avtImg(p.avt || 'star', p.name);
+        var nm = document.createElement('div');
+        nm.style.fontWeight = '900'; nm.style.fontSize = rank === 1 ? '16px' : '14px'; nm.style.color = '#3a231c';
+        nm.textContent = p.name;
+        var sc = document.createElement('div');
+        sc.style.fontWeight = '900'; sc.style.fontSize = '15px'; sc.style.color = rank === 1 ? '#b45309' : '#475569';
+        sc.textContent = p.score + ' điểm';
+        var ct = document.createElement('div');
+        ct.style.fontSize = '11px'; ct.style.fontWeight = '800'; ct.style.color = '#6b4738';
+        ct.textContent = 'Đúng ' + p.ok + '/' + p.total + ' câu';
+        col.appendChild(medal); col.appendChild(av); col.appendChild(nm); col.appendChild(sc); col.appendChild(ct);
+        return col;
+      }
+
+      function finishPodium(p0, p1, isOnline) {
+        if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        el('soloHonorWrap').classList.add('hidden');
+        el('duelHonorWrap').classList.remove('hidden');
+
+        var isTie = p0.score === p1.score && (!isOnline || (p0.sec || 0) === (p1.sec || 0));
+        var p0Wins = p0.score > p1.score || (p0.score === p1.score && isOnline && (p0.sec || 9999) < (p1.sec || 9999));
+        var first = p0Wins ? p0 : p1;
+        var second = p0Wins ? p1 : p0;
+
+        el('resCrown').textContent = isTie ? '🤝' : '👑';
+        el('duelWinTitle').textContent = isTie ? 'Hòa nhau ngoạn mục!' : ('Vinh danh ' + first.name + '!');
+        el('duelBadge').textContent = isTie
+          ? '⭐ Cả hai bé đều cực kỳ xuất sắc!'
+          : ('🏆 Quán Quân Lớp ' + selectedGrade + ' — ' + first.score + ' điểm');
+        el('duelSummaryText').textContent = isTie
+          ? 'Cả hai cùng thưởng 100.000đ xu ảo!'
+          : ('Phần thưởng quán quân: +150.000đ xu ảo vào ví chung!');
+
+        var pod = el('podiumWrap');
+        pod.innerHTML = '';
+        pod.appendChild(buildPodiumCol(2, second));
+        pod.appendChild(buildPodiumCol(1, first));
+
+        playTone([523, 659, 784, 1046], 0.14);
+        launchConfetti();
+        if (!isOnline) {
+          rewardWallet(isTie ? 100000 : 150000);
+        } else {
+          var iWon = (tpSlot === 0 && p0Wins) || (tpSlot === 1 && !p0Wins);
+          rewardWallet(isTie ? 100000 : (iWon ? 150000 : 30000));
+        }
+        setView('result');
+      }
+
+      // === ONLINE 2-DEVICE (tái sử dụng bảng phom_rooms với tiền tố TP-) ===
+      function showOnlineMsg(msg) {
+        var box = el('onlineMsg');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function randomTpCode() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var s = '';
+        for (var i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+        return s;
+      }
+
+      function stopOnlineSync() {
+        clearInterval(tpPollTimer);
+        tpPollTimer = null;
+        if (tpChannel && sb) {
+          try { sb.removeChannel(tpChannel); } catch (e) {}
+          tpChannel = null;
+        }
+      }
+
+      function handleRemoteTpRow(row) {
+        if (!row || !row.state || !row.state.tp) return;
+        tpRoomVersion = row.version || tpRoomVersion;
+        tpState = row.state;
+
+        // Host waiting for guest -> both start immediately when guest joins
+        if (tpState.phase === 'playing' && !el('waitRoomView').classList.contains('hidden')) {
+          questions = tpState.questions;
+          step = 0; tpMyScore = 0; tpMyCorrect = 0; tpMyDone = false;
+          tpStartTs = Date.now();
+          el('duelAvt0').innerHTML = avtImg(tpState.players[0].avt || 'boy1', tpState.players[0].name);
+          el('duelAvt1').innerHTML = avtImg(tpState.players[1].avt || 'girl1', tpState.players[1].name);
+          setView('game');
+          renderQuestion();
+          return;
+        }
+        if (tpState.phase === 'playing') {
+          renderDuelBar();
+          checkOnlineFinish();
+        }
+      }
+
+      function checkOnlineFinish() {
+        if (gameMode !== 'online' || !tpState) return;
+        var p0 = tpState.players[0];
+        var p1 = tpState.players[1];
+        if (p0 && p1 && p0.done && p1.done) {
+          stopOnlineSync();
+          finishPodium(
+            { name: p0.name, avt: p0.avt, score: p0.score, ok: p0.ok || 0, total: 10, sec: p0.sec || 0 },
+            { name: p1.name, avt: p1.avt, score: p1.score, ok: p1.ok || 0, total: 10, sec: p1.sec || 0 },
+            true
+          );
+        }
+      }
+
+      function subscribeTpRoom(code) {
+        stopOnlineSync();
+        if (!sb) return;
+        tpPollTimer = setInterval(function () {
+          sb.from('phom_rooms').select('*').eq('code', code).maybeSingle().then(function (r) {
+            if (r.data) handleRemoteTpRow(r.data);
+          }, function () {});
+        }, 2000);
+      }
+
+      function pushOnlineProgress(nextStep, score, okCnt, isDone) {
+        if (!sb || !tpRoomCode || !tpState) return;
+        var sec = Math.max(1, Math.round((Date.now() - tpStartTs) / 1000));
+        sb.from('phom_rooms').select('*').eq('code', tpRoomCode).maybeSingle().then(function (r) {
+          if (!r.data || !r.data.state) return;
+          var st = r.data.state;
+          st.players[tpSlot].step = nextStep;
+          st.players[tpSlot].score = score;
+          st.players[tpSlot].ok = okCnt;
+          st.players[tpSlot].done = Boolean(isDone);
+          if (isDone) st.players[tpSlot].sec = sec;
+          sb.from('phom_rooms').update({ state: st, version: (r.data.version || 1) + 1 }).eq('code', tpRoomCode).then(function () {
+            tpState = st;
+            renderDuelBar();
+            checkOnlineFinish();
+          }, function () {});
+        }, function () {});
+      }
+
+      function createTpRoom() {
+        if (!sb) return showOnlineMsg('Chưa kết nối được Supabase!');
+        el('onlineMsg').classList.add('hidden');
+        var shortCode = randomTpCode();
+        tpRoomCode = 'TP-' + shortCode;
+        tpSlot = 0;
+        var name = el('onlineNameInput').value.trim() || 'Bé 1';
+        var avt = getProfileAvtKey();
+        var qs = pickQuestions(selectedGrade);
+        var init = {
+          tp: true,
+          grade: selectedGrade,
+          phase: 'waiting',
+          questions: qs,
+          players: [
+            { id: getPlayerId(), name: name, avt: avt, score: 0, ok: 0, step: 0, done: false, sec: 0 },
+            null
+          ]
+        };
+        sb.from('phom_rooms').insert({ code: tpRoomCode, state: init, version: 1 }).select().single().then(function (res) {
+          if (res.error) return showOnlineMsg('Lỗi tạo phòng: ' + res.error.message);
+          tpState = res.data.state;
+          tpRoomVersion = res.data.version || 1;
+          el('waitRoomCode').textContent = shortCode;
+          setView('wait');
+          subscribeTpRoom(tpRoomCode);
+        });
+      }
+
+      function joinTpRoom() {
+        if (!sb) return showOnlineMsg('Chưa kết nối được Supabase!');
+        el('onlineMsg').classList.add('hidden');
+        var raw = el('joinTpCodeInput').value.trim().toUpperCase().replace(/^TP-/, '');
+        if (raw.length < 4) return showOnlineMsg('Nhập đủ mã phòng 4 ký tự!');
+        tpRoomCode = 'TP-' + raw;
+        sb.from('phom_rooms').select('*').eq('code', tpRoomCode).maybeSingle().then(function (res) {
+          if (res.error || !res.data || !res.data.state || !res.data.state.tp) {
+            return showOnlineMsg('Không tìm thấy phòng ' + raw + '!');
+          }
+          var st = res.data.state;
+          if (st.phase !== 'waiting') return showOnlineMsg('Phòng này đã bắt đầu rồi!');
+          tpSlot = 1;
+          var name = el('onlineNameInput').value.trim() || 'Bé 2';
+          var avt = getProfileAvtKey() === st.players[0].avt ? 'girl1' : getProfileAvtKey();
+          st.players[1] = { id: getPlayerId(), name: name, avt: avt, score: 0, ok: 0, step: 0, done: false, sec: 0 };
+          st.phase = 'playing';
+          selectedGrade = st.grade || selectedGrade;
+          sb.from('phom_rooms').update({ state: st, version: (res.data.version || 1) + 1 }).eq('code', tpRoomCode).then(function (u) {
+            if (u.error) return showOnlineMsg('Không vào được phòng!');
+            tpState = st;
+            questions = st.questions;
+            step = 0; tpMyScore = 0; tpMyCorrect = 0; tpMyDone = false;
+            tpStartTs = Date.now();
+            el('duelAvt0').innerHTML = avtImg(st.players[0].avt || 'boy1', st.players[0].name);
+            el('duelAvt1').innerHTML = avtImg(st.players[1].avt || 'girl1', st.players[1].name);
+            setView('game');
+            renderQuestion();
+            subscribeTpRoom(tpRoomCode);
+          });
+        });
+      }
+
+      // Lifelines
+      el('life50Btn').addEventListener('click', function () {
+        if (used50 || locked || gameMode !== 'solo') return;
+        used50 = true; el('life50Btn').disabled = true;
+        var correctIdx = currentQ()[5];
+        var wrongs = shuffle([0, 1, 2, 3].filter(function (i) { return i !== correctIdx; }));
+        var btns = el('answersWrap').querySelectorAll('.ans-btn');
+        btns[wrongs[0]].className += ' elim'; btns[wrongs[1]].className += ' elim';
+        playTone([440, 587], 0.08);
+      });
+
+      el('lifeHintBtn').addEventListener('click', function () {
+        if (usedHint || locked || gameMode !== 'solo') return;
+        usedHint = true; el('lifeHintBtn').disabled = true;
+        var box = el('helpBox');
+        box.textContent = '👩‍🏫 Cô giáo gợi ý: ' + currentQ()[6];
+        box.classList.remove('hidden');
+        playTone([494, 659], 0.08);
+      });
+
+      el('lifePollBtn').addEventListener('click', function () {
+        if (usedPoll || locked || gameMode !== 'solo') return;
+        usedPoll = true; el('lifePollBtn').disabled = true;
+        var correctIdx = currentQ()[5];
+        var pcts = [0, 0, 0, 0];
+        var cPct = 48 + Math.floor(Math.random() * 24);
+        pcts[correctIdx] = cPct;
+        var rem = 100 - cPct;
+        var others = [0, 1, 2, 3].filter(function (i) { return i !== correctIdx; });
+        pcts[others[0]] = Math.floor(rem * 0.5);
+        pcts[others[1]] = Math.floor((rem - pcts[others[0]]) * 0.6);
+        pcts[others[2]] = rem - pcts[others[0]] - pcts[others[1]];
+        var box = el('helpBox');
+        box.innerHTML = '<div>👫 Bình chọn của các bạn nhỏ:</div>';
+        for (var i = 0; i < 4; i++) {
+          var row = document.createElement('div'); row.className = 'poll-row';
+          var l = document.createElement('strong'); l.textContent = LETTERS[i]; l.style.width = '14px';
+          var tr = document.createElement('div'); tr.className = 'poll-track';
+          var fl = document.createElement('div'); fl.className = 'poll-fill'; fl.style.width = pcts[i] + '%';
+          tr.appendChild(fl);
+          var p = document.createElement('span'); p.textContent = pcts[i] + '%'; p.style.width = '34px'; p.style.textAlign = 'right';
+          row.appendChild(l); row.appendChild(tr); row.appendChild(p);
+          box.appendChild(row);
+        }
+        box.classList.remove('hidden');
+        playTone([523, 587], 0.08);
+      });
+
+      // Mode & grade buttons
+      var mBtns = document.querySelectorAll('.mode-btn');
+      for (var m = 0; m < mBtns.length; m++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            gameMode = btn.getAttribute('data-mode');
+            stopOnlineSync();
+            for (var j = 0; j < mBtns.length; j++) mBtns[j].classList.remove('active');
+            btn.classList.add('active');
+            el('duelSetup').classList.toggle('hidden', gameMode !== 'duel');
+            el('onlineSetup').classList.toggle('hidden', gameMode !== 'online');
+            el('startBtn').classList.toggle('hidden', gameMode === 'online');
+            if (gameMode === 'duel') {
+              el('modeRuleBox').innerHTML = '• <strong>Chơi trọn lượt:</strong> Bé 1 làm 5 câu → chuyển máy cho Bé 2 làm 5 câu khác (không trùng)<br/>• <strong>Tính điểm:</strong> Dễ +10đ • Vừa +20đ • Hóc búa +30đ<br/>• Cuối trận có <strong>Bục vinh danh Hạng 1 / Hạng 2</strong>!';
+            } else if (gameMode === 'online') {
+              el('modeRuleBox').innerHTML = '• <strong>2 máy cùng lúc:</strong> cùng 1 bộ 10 câu hỏi qua mã phòng <strong>TP-XXXX</strong><br/>• Điểm đối thủ nhảy trực tiếp theo thời gian thực!<br/>• Dùng lại bảng <code>phom_rooms</code> sẵn có — không cần chạy thêm SQL.';
+            } else {
+              el('modeRuleBox').innerHTML = '• <strong>10 câu tăng độ khó:</strong> 3 Dễ → 4 Vừa → 3 Hóc búa<br/>• <strong>Mốc an toàn:</strong> Câu 5 (<strong>100.000đ</strong>) &amp; Câu 10 (<strong>1.000.000đ</strong>)<br/>• <strong>3 trợ giúp:</strong> 50:50, Hỏi Cô Giáo, Hỏi Bạn Bè';
+            }
+          });
+        })(mBtns[m]);
+      }
+
+      var gBtns = document.querySelectorAll('.seg-btn');
+      for (var i = 0; i < gBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            selectedGrade = Number(btn.getAttribute('data-grade')) || 1;
+            for (var j = 0; j < gBtns.length; j++) gBtns[j].classList.remove('active');
+            btn.classList.add('active');
+          });
+        })(gBtns[i]);
+      }
+
+      el('soundToggleBtn').addEventListener('click', function () {
+        soundOn = !soundOn;
+        el('soundToggleBtn').textContent = soundOn ? '🔊 Tiếng: Bật' : '🔇 Tiếng: Tắt';
+      });
+
+      el('speakBtn').addEventListener('click', function () {
+        var q = currentQ();
+        if (!q) return;
+        speakText(q[3] + '. A: ' + q[4][0] + '. B: ' + q[4][1] + '. C: ' + q[4][2] + '. D: ' + q[4][3]);
+      });
+
+      function startGame() {
+        stopOnlineSync();
+        step = 0; used50 = false; usedHint = false; usedPoll = false;
+        if (gameMode === 'duel') {
+          duelTurnPlayer = 0;
+          duelSubStep = 0;
+          duelScores = [0, 0];
+          duelCorrect = [0, 0];
+          duelNames = [el('p1NameInput').value.trim() || 'Bé 1', el('p2NameInput').value.trim() || 'Bé 2'];
+          duelAvts = [getProfileAvtKey(), getProfileAvtKey() === 'girl1' ? 'boy1' : 'girl1'];
+          duelQSets = pickDuelSets(selectedGrade);
+          el('duelAvt0').innerHTML = avtImg(duelAvts[0], duelNames[0]);
+          el('duelAvt1').innerHTML = avtImg(duelAvts[1], duelNames[1]);
+        } else {
+          questions = pickQuestions(selectedGrade);
+        }
+        setView('game');
+        renderQuestion();
+      }
+
+      el('startBtn').addEventListener('click', startGame);
+      el('createTpRoomBtn').addEventListener('click', createTpRoom);
+      el('joinTpRoomBtn').addEventListener('click', joinTpRoom);
+      el('cancelWaitBtn').addEventListener('click', function () { stopOnlineSync(); setView('lobby'); });
+      el('handoffGoBtn').addEventListener('click', function () {
+        duelTurnPlayer = 1;
+        duelSubStep = 0;
+        setView('game');
+        renderQuestion();
+      });
+      el('playAgainBtn').addEventListener('click', function () {
+        if (gameMode === 'online') { stopOnlineSync(); setView('lobby'); }
+        else startGame();
+      });
+      el('backLobbyBtn').addEventListener('click', function () { stopOnlineSync(); setView('lobby'); });
+      el('nextBtn').addEventListener('click', function () {
+        if (gameMode === 'duel') {
+          if (duelSubStep < 4) { duelSubStep++; renderQuestion(); }
+        } else {
+          if (step < PRIZES.length - 1) { step++; renderQuestion(); }
+        }
+      });
+      el('stopBtn').addEventListener('click', function () {
+        var earned = step > 0 ? PRIZES[step - 1] : 0;
+        finishSolo(false, earned);
+      });
+
+      el('lobbyAvt').innerHTML = avtImg(getProfileAvtKey(), 'Avatar bé');
+      refreshWallet();
+    })();
+  </script>
+</body>
+</html>
