@@ -491,6 +491,7 @@
         <div id="matchStatus" style="font-size:12px;font-weight:900;color:#0369a1;margin-bottom:8px;">Tự động tìm & ghép 3 người cùng chế độ</div>
         <div id="matchWaitActions" class="hidden" style="display:flex;gap:6px;justify-content:center;">
           <button id="cancelMatchBtn" type="button" class="pill-btn" style="padding:7px 12px;">Hủy tìm</button>
+          <button id="startTwoBtn" type="button" class="hero-btn hidden" style="padding:7px 14px;font-size:12px;">▶ Bắt đầu luôn (2 người)</button>
           <button id="fillBotsBtn" type="button" class="pill-btn" style="background:#fef08a;border-color:#f59e0b;color:#78350f;padding:7px 12px;">Ghép Bot chơi ngay</button>
         </div>
       </div>
@@ -1841,6 +1842,12 @@
               el('lobbyView').classList.add('hidden');
               toast(st.msg || 'Bắt đầu ván!');
               renderHud(); drawTable();
+            } else if (!st.started && isSearching && st.players) {
+              players = st.players;
+              el('startTwoBtn').classList.toggle('hidden', players.length < 2);
+              el('matchStatus').textContent = players.length === 2
+                ? 'Đã có 2/3 người! Bấm "Bắt đầu luôn (2 người)" hoặc chờ thêm...'
+                : 'Đang chờ ghép Online (' + players.length + '/3)...';
             } else if (gameActive && turn !== mySlot && st.turn === mySlot) {
               balls = st.balls; players = st.players; turn = st.turn;
               toast(st.msg || 'Tới lượt bạn!');
@@ -1856,6 +1863,7 @@
         matchTimer = null;
         stopOnline();
         el('matchWaitActions').classList.add('hidden');
+        el('startTwoBtn').classList.add('hidden');
         el('startBtn').classList.remove('hidden');
       }
 
@@ -1944,7 +1952,10 @@
                   toast(fst.msg); renderHud(); drawTable();
                 } else {
                   players = fst.players;
-                  el('matchStatus').textContent = 'Đã vào hàng chờ ' + label + ' (' + players.length + '/3)...';
+                  el('startTwoBtn').classList.toggle('hidden', players.length < 2);
+                  el('matchStatus').textContent = players.length === 2
+                    ? 'Đã có 2/3 người! Bấm "Bắt đầu luôn (2 người)" hoặc chờ thêm...'
+                    : 'Đã vào hàng chờ ' + label + ' (' + players.length + '/3)...';
                 }
                 startOnlinePoll();
               });
@@ -2094,6 +2105,31 @@
       });
       el('startBtn').addEventListener('click', startGame);
       el('cancelMatchBtn').addEventListener('click', stopSearch);
+      function startOnlineTwoNow() {
+        if (!sb || !roomCode || players.length < 2) return;
+        sb.from('phom_rooms').select('*').eq('code', roomCode).maybeSingle().then(function (r) {
+          if (!r.data || !r.data.state || !r.data.state.bia || r.data.state.started) return;
+          var st = r.data.state;
+          if (!st.players || st.players.length < 2) return;
+          players = st.players;
+          balls = st.balls;
+          tState = null;
+          dealCards(); // automatically deals 7 cards each for 2 players!
+          st.players = players;
+          st.started = true;
+          st.msg = 'Bắt đầu trận Online ' + players.length + ' người (không Bot)!';
+          sb.from('phom_rooms').update({ state: st, version: (r.data.version || 1) + 1 }).eq('code', roomCode).then(function () {
+            stopSearch();
+            isOnlineMatch = true;
+            gameActive = true; turn = 0; ballInHand = true;
+            el('lobbyView').classList.add('hidden');
+            toast(st.msg);
+            renderHud(); drawTable();
+            startOnlinePoll();
+          });
+        });
+      }
+      el('startTwoBtn').addEventListener('click', startOnlineTwoNow);
       el('fillBotsBtn').addEventListener('click', startWithBotsNow);
       el('shootBtn').addEventListener('click', function () {
         fireShot(aimAngle, Number(el('powerRange').value) || 72);
