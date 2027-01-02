@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bi-a Lá Bài — LoveChain</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="./images/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #fffaf4 0%, #fcefe2 55%, #f2e4d8 100%);
+      color: #3a231c;
+    }
+    .hidden { display: none !important; }
+
+    /* True 90-degree CSS landscape rotation for iPhone Safari */
+    #stage {
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+    body.force-rotate #stage,
+    body.force-rotate #lobbyView {
+      position: fixed;
+      top: 50%; left: 50%;
+      right: auto; bottom: auto;
+      width: 100dvh;
+      height: 100vw;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+      padding: 8px 16px;
+    }
+    body.force-rotate #lobbyView .cream-card {
+      max-width: 560px;
+      padding: 14px 18px;
+    }
+
+    /* Tactile Cream Pills & Buttons */
+    .pill-btn {
+      border: 1.5px solid #ead4c2;
+      background: linear-gradient(180deg, #ffffff 0%, #fff6ee 100%);
+      color: #5c3a2e;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 #e6ccb7, 0 5px 12px rgba(138, 86, 56, 0.12);
+      transition: transform 0.08s ease;
+    }
+    .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e6ccb7; }
+    .icon-pill { width: 34px; height: 34px; padding: 0; font-size: 15px; }
+    .coin-pill {
+      background: linear-gradient(180deg, #fff5cc 0%, #fde293 100%);
+      border-color: #f3c65f;
+      color: #78350f;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #dfa941, 0 5px 12px rgba(217, 149, 24, 0.18);
+    }
+
+    .shoot-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 9px 18px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 15px;
+      color: #fff;
+      background: linear-gradient(180deg, #ff8f8f 0%, #f95f62 100%);
+      box-shadow: 0 4px 0 #d13e42, 0 8px 16px rgba(249, 95, 98, 0.30), inset 0 2px 0 rgba(255,255,255,0.45);
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .shoot-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #d13e42; }
+    .shoot-btn:disabled { opacity: 0.48; cursor: not-allowed; filter: grayscale(0.25); }
+    .shoot-cue-dot {
+      width: 14px; height: 14px; border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f5efe6 65%, #d6cab8 100%);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+      display: inline-block;
+    }
+
+    .hero-btn {
+      border: none; border-radius: 999px;
+      padding: 12px 18px;
+      font-family: inherit; font-weight: 900; font-size: 14px;
+      color: #fff;
+      background: linear-gradient(180deg, #ff8f8f 0%, #f95f62 100%);
+      box-shadow: 0 4px 0 #d13e42, 0 8px 18px rgba(249, 95, 98, 0.25);
+      cursor: pointer;
+    }
+    .hero-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #d13e42; }
+
+    /* Lobby */
+    #lobbyView {
+      position: fixed; inset: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at 20% 10%, #fffaf4 0%, #fcefe2 55%, #e8f5f3 100%);
+      overflow-y: auto;
+    }
+    .cream-card {
+      width: 100%; max-width: 430px;
+      background: #fffdfb;
+      border: 2.5px solid #f0dac8;
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 14px 32px rgba(154, 96, 62, 0.14);
+    }
+    .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .seg-btn {
+      border: 2px solid #ecd6c4; background: #fff9f3; color: #6b4738;
+      border-radius: 15px; padding: 9px 4px;
+      font-family: inherit; font-weight: 900; font-size: 12px; cursor: pointer;
+      box-shadow: 0 3px 0 #ead1bc;
+    }
+    .seg-btn.active {
+      background: linear-gradient(180deg, #2fb5a6 0%, #198276 100%);
+      border-color: #146a60; color: #fff; box-shadow: 0 3px 0 #0f524a;
+    }
+    .bet-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 14px; }
+    .bet-btn {
+      border: 2px solid #ecd6c4; background: #fff; color: #6b4738;
+      border-radius: 13px; padding: 7px 4px; font-family: inherit;
+      font-weight: 900; font-size: 12px; cursor: pointer;
+      box-shadow: 0 2px 0 #ead1bc;
+    }
+    .bet-btn.active {
+      background: linear-gradient(180deg, #fff1b8 0%, #fbd267 100%);
+      border-color: #e3a72e; color: #78350f;
+      box-shadow: 0 2px 0 #cf911c;
+    }
+    .toy-input {
+      width: 100%; padding: 9px 12px; border-radius: 13px;
+      border: 2px solid #ecd6c4; background: #fff;
+      font-family: inherit; font-size: 13px; font-weight: 800; color: #3a231c; outline: none;
+    }
+
+    /* TOP HUD — Warm cream scoreboard card with golden ribbon */
+    .hud-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 4px; flex-shrink: 0;
+      position: relative;
+      padding-top: 6px;
+    }
+    .scoreboard-wrap {
+      flex: 1; min-width: 0; position: relative; display: flex; justify-content: center;
+    }
+    .bet-ribbon {
+      position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+      z-index: 3;
+      background: linear-gradient(180deg, #f8cc68 0%, #dfa138 100%);
+      border: 1.5px solid #b87c1e;
+      color: #4f2c05;
+      font-size: 10px; font-weight: 900;
+      padding: 1px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(138, 86, 20, 0.25);
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+    .scoreboard {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px;
+      width: 100%; max-width: 600px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff7ef 100%);
+      border: 2px solid #eed9c8;
+      border-radius: 18px;
+      padding: 5px 10px 4px 10px;
+      box-shadow: 0 4px 0 #e7d0bc, 0 8px 18px rgba(138, 86, 56, 0.12);
+    }
+    .p-pod {
+      display: flex; align-items: center; gap: 6px;
+      flex: 1; min-width: 0;
+      padding: 2px 6px 2px 3px;
+      border-radius: 13px;
+      border: 2px solid transparent;
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .p-pod.active {
+      background: #fff8de;
+      border-color: #f3bd49;
+      box-shadow: 0 0 0 2px rgba(243, 189, 73, 0.25);
+    }
+    .p-avt {
+      width: 32px; height: 32px; border-radius: 999px; overflow: hidden; flex-shrink: 0;
+      border: 2px solid #f0d7c2; background: #fff4e8;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+    .p-pod.active .p-avt {
+      border-color: #f3b738;
+      box-shadow: 0 0 0 2px rgba(243, 183, 56, 0.35);
+    }
+    .p-avt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .p-meta { min-width: 0; line-height: 1.05; flex: 1; }
+    .p-name {
+      font-size: 11px; font-weight: 900; color: #3a231c;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .p-dots {
+      display: flex; align-items: center; gap: 3px; margin-top: 2px; flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .p-dot {
+      width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0;
+      box-shadow: inset -1px -1px 2px rgba(0,0,0,0.28), inset 1px 1px 1px rgba(255,255,255,0.45);
+    }
+    .p-turn-lbl {
+      font-size: 9px; font-weight: 800; color: #9c725e; margin-top: 1px;
+    }
+    .p-pod.active .p-turn-lbl { color: #b45309; }
+    .p-sep { width: 1px; height: 28px; background: #edd8c7; flex-shrink: 0; }
+
+    /* Table Canvas Wrapper */
+    .table-wrap {
+      flex: 1; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      padding: 2px 0;
+    }
+    #poolCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      touch-action: none;
+      border-radius: 22px;
+      filter: drop-shadow(0 10px 22px rgba(74, 42, 24, 0.22));
+    }
+    #statusToast {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(58, 35, 28, 0.84);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #fffdf7;
+      font-size: 11px; font-weight: 800;
+      padding: 4px 13px; border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 86%;
+      overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    }
+
+    /* BOTTOM HUD — Tactile card tray + glossy power meter + Shoot button */
+    .hud-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 4px; flex-shrink: 0;
+    }
+    .tray-pill {
+      flex: 1; min-width: 0;
+      display: flex; align-items: center; gap: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff7ef 100%);
+      border: 2px solid #eed9c8;
+      border-radius: 16px;
+      padding: 4px 8px;
+      box-shadow: 0 3px 0 #e7d0bc, 0 6px 14px rgba(138, 86, 56, 0.10);
+      overflow-x: auto;
+    }
+    .cards-tray {
+      display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0;
+    }
+    .b-card {
+      width: 34px; height: 42px; flex-shrink: 0;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #fdf6ee 100%);
+      border: 2px solid #e3ccb6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-weight: 900; font-size: 12px; color: #3a231c;
+      position: relative;
+      box-shadow: 0 2px 0 #dcc2aa, inset 0 1px 0 #fff;
+    }
+    .b-card.done {
+      opacity: 0.42;
+      background: #e6f9ef;
+      border-color: #34d399;
+      box-shadow: none;
+    }
+    .b-card.done::after {
+      content: '✓';
+      position: absolute; top: -5px; right: -5px;
+      width: 14px; height: 14px; border-radius: 999px;
+      background: #10b981; color: #fff;
+      font-size: 9px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .b-ball-mini {
+      width: 16px; height: 16px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 900; color: #18181b;
+      position: relative;
+      box-shadow: inset -2px -2px 3px rgba(0,0,0,0.32), inset 2px 2px 3px rgba(255,255,255,0.45), 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .b-ball-mini span {
+      width: 9px; height: 9px; border-radius: 999px;
+      background: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 7px; line-height: 1;
+    }
+
+    /* Custom Power Gauge matching mockup */
+    .power-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff7ef 100%);
+      border: 2px solid #eed9c8;
+      border-radius: 16px;
+      padding: 5px 12px 7px 12px;
+      width: 156px; flex-shrink: 0;
+      box-shadow: 0 3px 0 #e7d0bc, 0 6px 14px rgba(138, 86, 56, 0.10);
+    }
+    .power-lbl {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 10px; font-weight: 900; color: #5c3a2e; margin-bottom: 4px;
+    }
+    .power-track {
+      position: relative; height: 14px; border-radius: 999px;
+      background: #efe2d5;
+      box-shadow: inset 0 2px 4px rgba(92, 58, 46, 0.18);
+      cursor: pointer;
+      touch-action: none;
+    }
+    .power-fill {
+      position: absolute; top: 1px; left: 1px; bottom: 1px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e 0%, #facc15 55%, #f97316 85%, #ef4444 100%);
+      width: 72%;
+      pointer-events: none;
+    }
+    .power-thumb {
+      position: absolute; top: 50%; left: 72%;
+      transform: translate(-50%, -50%);
+      width: 20px; height: 20px; border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #ffd27d 0%, #f59e0b 75%, #c27803 100%);
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+      pointer-events: none;
+    }
+    #powerRange {
+      position: absolute; inset: -6px 0; width: 100%; height: 26px;
+      opacity: 0; margin: 0; cursor: pointer;
+    }
+
+    /* Spin ("Xoáy") Button & Cue-Ball Hit-Point Picker */
+    .spin-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #fff7ef 100%);
+      border: 2px solid #eed9c8;
+      border-radius: 16px;
+      padding: 4px 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 3px 0 #e7d0bc, 0 6px 14px rgba(138, 86, 56, 0.10);
+      font-family: inherit; font-weight: 900; font-size: 10px; color: #5c3a2e;
+    }
+    .spin-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e7d0bc; }
+    .spin-mini {
+      width: 24px; height: 24px; border-radius: 999px; position: relative;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f4ede3 70%, #d4c6b2 100%);
+      box-shadow: inset -1px -1px 2px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.16);
+    }
+    .spin-mini-dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: #e11d48;
+      border: 1px solid #fff;
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .spin-pad {
+      width: 152px; height: 152px; border-radius: 999px;
+      margin: 8px auto 10px auto; position: relative;
+      background: radial-gradient(circle at 35% 28%, #ffffff 0%, #f7f0e6 68%, #cfc1ad 100%);
+      border: 3px solid #e5d1be;
+      box-shadow: inset -8px -10px 18px rgba(110, 82, 58, 0.18), 0 8px 20px rgba(0,0,0,0.15);
+      touch-action: none; cursor: crosshair;
+    }
+    .spin-cross-h, .spin-cross-v {
+      position: absolute; background: rgba(140, 102, 74, 0.22); pointer-events: none;
+    }
+    .spin-cross-h { left: 16%; right: 16%; top: 50%; height: 1.5px; }
+    .spin-cross-v { top: 16%; bottom: 16%; left: 50%; width: 1.5px; }
+    .spin-hit-dot {
+      width: 22px; height: 22px; border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #fb7185 0%, #e11d48 75%, #9f1239 100%);
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* 8-player Knockout Bracket */
+    .bracket-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+      align-items: center; text-align: left;
+    }
+    .br-col-title {
+      font-size: 9px; font-weight: 900; color: #8a6a58; text-align: center; margin-bottom: 4px; text-transform: uppercase;
+    }
+    .br-match {
+      background: #fff; border: 1.5px solid #edd8c7; border-radius: 9px;
+      padding: 4px 6px; margin-bottom: 5px; font-size: 10px; font-weight: 800; color: #4a2e22;
+      box-shadow: 0 2px 0 rgba(186,114,86,0.12);
+    }
+    .br-match.mine { border-color: #f59e0b; background: #fffbeb; }
+    .br-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .br-row.win { color: #0f766e; font-weight: 900; }
+    .br-row.lose { opacity: 0.48; text-decoration: line-through; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(58, 35, 28, 0.52);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    body.force-rotate .modal-bg { position: absolute; }
+    .modal-card {
+      width: 100%; max-width: 350px;
+      background: #fffdfb; border: 3px solid #f3bd49; border-radius: 26px;
+      padding: 20px; text-align: center;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.24);
+    }
+
+    @media (max-width: 640px) {
+      .power-card { width: 120px; padding: 4px 9px 6px 9px; }
+      .shoot-btn { padding: 8px 13px; font-size: 13px; }
+      .p-avt { width: 26px; height: 26px; }
+      .p-name { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOBBY -->
+  <div id="lobbyView">
+    <div class="cream-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <a href="./index.html#hub" class="pill-btn">← Kho game</a>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="pill-btn" style="background:#fef9c3;border-color:#facc15;color:#854d0e;font-weight:900;">🏆 <span id="lobbyCups">0</span></div>
+          <div class="pill-btn coin-pill">🪙 <span id="lobbyBal">0đ</span></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:44px;line-height:1;filter:drop-shadow(0 4px 6px rgba(15,118,110,0.25));">🎱</div>
+        <h1 style="margin:6px 0 2px 0;font-size:25px;font-weight:900;color:#116e63;">Bi-a Lá Bài</h1>
+        <p style="margin:0;font-size:12px;font-weight:700;color:#7d5b4d;">3 người • Chia bài bắn theo số bi • Màn hình ngang</p>
+      </div>
+
+      <div style="font-size:11px;font-weight:900;color:#7d5b4d;margin-bottom:5px;">Chế độ chơi:</div>
+      <div class="seg-row">
+        <button type="button" data-mode="bot" class="seg-btn active">🤖 Đấu với máy</button>
+        <button type="button" data-mode="tournament" class="seg-btn">🏆 Đấu giải</button>
+        <button type="button" data-mode="online" class="seg-btn">📱 Online</button>
+      </div>
+
+      <div style="font-size:11px;font-weight:900;color:#7d5b4d;margin-bottom:5px;">Mức cược xu ảo:</div>
+      <div class="bet-row">
+        <button type="button" data-bet="50000" class="bet-btn active">50k</button>
+        <button type="button" data-bet="100000" class="bet-btn">100k</button>
+        <button type="button" data-bet="200000" class="bet-btn">200k</button>
+        <button type="button" data-bet="500000" class="bet-btn">500k</button>
+      </div>
+
+      <div id="matchBox" class="hidden" style="background:#f0f9ff;border:2px solid #bae6fd;border-radius:16px;padding:11px;margin-bottom:12px;text-align:center;">
+        <div id="matchStatus" style="font-size:12px;font-weight:900;color:#0369a1;margin-bottom:8px;">Tự động tìm & ghép 3 người cùng chế độ</div>
+        <div id="matchWaitActions" class="hidden" style="display:flex;gap:6px;justify-content:center;">
+          <button id="cancelMatchBtn" type="button" class="pill-btn" style="padding:7px 12px;">Hủy tìm</button>
+          <button id="fillBotsBtn" type="button" class="pill-btn" style="background:#fef08a;border-color:#f59e0b;color:#78350f;padding:7px 12px;">Ghép Bot chơi ngay</button>
+        </div>
+      </div>
+
+      <button id="startBtn" type="button" class="hero-btn" style="width:100%;font-size:15px;padding:13px;">Bắt đầu chơi ▶</button>
+    </div>
+  </div>
+
+  <!-- GAME STAGE -->
+  <div id="stage">
+    <div class="hud-top">
+      <button id="backBtn" type="button" class="pill-btn">← Kho</button>
+      <div class="scoreboard-wrap">
+        <div class="bet-ribbon" id="betRibbon" style="cursor:pointer;" title="Bấm xem bảng điểm giải đấu">Cược: 50k</div>
+        <div class="scoreboard" id="playersStrip"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+        <button id="rotateBtn" type="button" class="pill-btn icon-pill" title="Xoay ngang">↻</button>
+        <button id="soundBtn" type="button" class="pill-btn icon-pill" title="Âm thanh">🔊</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <canvas id="poolCanvas"></canvas>
+      <div id="statusToast">Chạm/kéo trên bàn để ngắm</div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="tray-pill">
+        <button id="peekCardsBtn" type="button" class="pill-btn hidden" style="padding:6px 10px;font-size:11px;">👁 Xem bài</button>
+        <div class="cards-tray" id="cardsTray"></div>
+      </div>
+      <div class="power-card">
+        <div class="power-lbl">
+          <span>Lực đánh</span>
+          <span id="powerPct" style="color:#c2410c;">72%</span>
+        </div>
+        <div class="power-track">
+          <div class="power-fill" id="powerFill"></div>
+          <div class="power-thumb" id="powerThumb"></div>
+          <input id="powerRange" type="range" min="20" max="100" value="72" />
+        </div>
+      </div>
+      <button id="spinBtn" type="button" class="spin-btn" title="Chỉnh điểm chạm bi cái (Xoáy)">
+        <span class="spin-mini"><span class="spin-mini-dot" id="spinMiniDot"></span></span>
+        <span>Xoáy</span>
+      </button>
+      <button id="shootBtn" type="button" class="shoot-btn"><span class="shoot-cue-dot"></span> Bắn</button>
+    </div>
+
+    <!-- Spin Picker Modal -->
+    <div id="spinModal" class="modal-bg hidden">
+      <div class="modal-card" style="max-width:290px;padding:16px;">
+        <div style="font-size:16px;font-weight:900;color:#116e63;margin-bottom:2px;">Chỉnh điểm chạm bi cái</div>
+        <div id="spinLabel" style="font-size:11px;font-weight:800;color:#8a6a58;">Giữa bi (không xoáy)</div>
+        <div class="spin-pad" id="spinPad">
+          <div class="spin-cross-h"></div>
+          <div class="spin-cross-v"></div>
+          <div class="spin-hit-dot" id="spinHitDot"></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button id="spinResetBtn" type="button" class="pill-btn" style="padding:8px 14px;">Giữa bi</button>
+          <button id="spinCloseBtn" type="button" class="hero-btn" style="padding:8px 18px;font-size:13px;">Xong</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Tournament Standings Modal -->
+    <div id="standingsModal" class="modal-bg hidden">
+      <div class="modal-card" style="max-width:520px;padding:14px 16px;">
+        <div style="font-size:17px;font-weight:900;color:#116e63;margin-bottom:2px;">🏆 Sơ đồ nhánh Đấu giải (8 người)</div>
+        <div id="standingsSub" style="font-size:11px;font-weight:800;color:#8a6a58;margin-bottom:10px;">Bạn + 7 Bot • Tứ kết → Bán kết → Chung kết</div>
+        <div id="liveStandingsList" style="background:#fff7ed;border:2px solid #fed7aa;border-radius:14px;padding:8px 10px;margin-bottom:12px;text-align:left;font-size:12px;font-weight:800;color:#5c3a2e;"></div>
+        <button id="standingsCloseBtn" type="button" class="hero-btn" style="padding:8px 20px;font-size:13px;">Đóng</button>
+      </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="winModal" class="modal-bg hidden">
+      <div class="modal-card">
+        <div style="font-size:44px;line-height:1;">🏆</div>
+        <h2 id="winTitle" style="margin:6px 0 4px 0;font-size:22px;font-weight:900;color:#116e63;">Chiến thắng!</h2>
+        <p id="winSub" style="margin:0 0 10px 0;font-size:13px;font-weight:800;color:#6b4738;"></p>
+        <div id="cupTableBox" class="hidden" style="background:#fff7ed;border:2px solid #fed7aa;border-radius:14px;padding:8px 10px;margin:0 0 12px 0;text-align:left;font-size:12px;font-weight:800;color:#5c3a2e;"></div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button id="rematchBtn" type="button" class="hero-btn">Chơi lại</button>
+          <button id="exitModalBtn" type="button" class="pill-btn" style="padding:10px 16px;">Về sảnh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var SUPABASE_URL = 'https://qerwxzxctnbdstxgcpkh.supabase.co';
+      var SUPABASE_ANON_KEY = 'sb_publishable_y52OOPARjIMzPmvALb5XFg_dk8K3kg5';
+      var sb = (window.supabase && window.supabase.createClient)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      // Exact geometry calibrated to ./images/bia-table.png (1040x579)
+      var TW = 1040, TH = 579;
+      var RAIL = 50;
+      var CUSHION = 18;
+      var PLAY_L = 70;
+      var PLAY_R = 970;
+      var PLAY_T = 66;
+      var PLAY_B = 508;
+      var BAULK_X = 293;
+      var MID_Y = 287;
+      var R = 16;
+      var POCKET_R = 27;
+      var POCKETS = [
+        { x: 63, y: 61 },
+        { x: 519, y: 46 },
+        { x: 975, y: 60 },
+        { x: 61, y: 510 },
+        { x: 518, y: 526 },
+        { x: 977, y: 511 }
+      ];
+
+      var tableImg = new Image();
+      var tableImgReady = false;
+      tableImg.onload = function () {
+        tableImgReady = true;
+        drawTable();
+      };
+      tableImg.src = './images/bia-table.png';
+
+      var BALL_COLORS = {
+        0: '#fffdf7',
+        1: '#f5c024', 2: '#2962dc', 3: '#e13b3b', 4: '#7c3fd8', 5: '#f97316',
+        6: '#179b52', 7: '#8f2222', 8: '#232327', 9: '#f5c024', 10: '#2962dc',
+        11: '#e13b3b', 12: '#7c3fd8', 13: '#f97316', 14: '#179b52', 15: '#8f2222'
+      };
+
+      var canvas = document.getElementById('poolCanvas');
+      var ctx = canvas.getContext('2d');
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = TW * dpr;
+      canvas.height = TH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var mode = 'bot'; // bot | local | online
+      var bet = 50000;
+      var soundOn = true;
+      var audioCtx = null;
+
+      var balls = [];
+      var players = [];
+      var turn = 0;
+      var moving = false;
+      var aimAngle = 0;
+      var ballInHand = false;
+      var draggingCueBall = false;
+      var matchTimer = null;
+      var waitSec = 0;
+      var isSearching = false;
+      var isOnlineMatch = false;
+      // Tournament progression: 2 qualifier rounds (3p, +3/+1/0 pts) -> Solo Final (Top 2 -> Cup!)
+      var tState = null; // { round: 1|2|'final', scores: { id: { name, avt, isBot, pts, remSum } }, finalists: [p0, p1] }
+      var hideCardsLocal = false;
+      var shotState = null;
+      var spinX = 0; // -1 (trái) .. +1 (phải)
+      var spinY = 0; // -1 (trô/giật lùi) .. +1 (bắn cao/đẩy tới)
+      var pendingSpin = null; // applied on first object-ball contact
+      var animId = null;
+      var botTimer = null;
+
+      var roomCode = '';
+      var mySlot = 0;
+      var pollTimer = null;
+      var gameActive = false;
+
+      function el(id) { return document.getElementById(id); }
+      function fmtVnd(n) { return (Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+      function fmtShortBet(n) { return Math.round(n / 1000) + 'k'; }
+      function getPid() {
+        try {
+          var id = localStorage.getItem('ntty_pid');
+          if (!id) { id = 'p_' + Math.random().toString(36).slice(2, 10); localStorage.setItem('ntty_pid', id); }
+          return id;
+        } catch (e) { return 'p_' + Math.random().toString(36).slice(2, 10); }
+      }
+      function getProfile() {
+        try {
+          var p = JSON.parse(localStorage.getItem('lovechain_profile') || 'null');
+          if (p && p.name) return p;
+        } catch (e) {}
+        return { name: 'Bạn', avatar: 'boy1' };
+      }
+
+      function getCups() {
+        try { return Number(localStorage.getItem('bia_trophies') || 0) || 0; } catch (e) { return 0; }
+      }
+      function addCup() {
+        var next = getCups() + 1;
+        try { localStorage.setItem('bia_trophies', String(next)); } catch (e) {}
+        if (el('lobbyCups')) el('lobbyCups').textContent = String(next);
+        return next;
+      }
+      function refreshCupsUI() {
+        if (el('lobbyCups')) el('lobbyCups').textContent = String(getCups());
+      }
+
+      var BOT_POOL = [
+        { name: 'Bot Na', avt: 'bot' },
+        { name: 'Bot Cáo', avt: 'fox' },
+        { name: 'Minh Anh', avt: 'girl1' },
+        { name: 'Hải Nam', avt: 'boy2' },
+        { name: 'Gấu Bông', avt: 'bear' },
+        { name: 'Mèo Kem', avt: 'cat' },
+        { name: 'Cún Vàng', avt: 'dog' }
+      ];
+
+      function initBracket8(me) {
+        var entrants = [me];
+        for (var i = 0; i < 7; i++) {
+          entrants.push({
+            id: 'tbot_' + i,
+            name: BOT_POOL[i].name,
+            avt: BOT_POOL[i].avt,
+            isBot: true,
+            cards: []
+          });
+        }
+        // Seed me into QF1 slot 0; shuffle the other 7
+        var others = shuffle(entrants.slice(1));
+        var seeded = [entrants[0]].concat(others);
+        tState = {
+          stage: 'QF', // 'QF' | 'SF' | 'FINAL'
+          qf: [
+            { p0: seeded[0], p1: seeded[1], winner: null },
+            { p0: seeded[2], p1: seeded[3], winner: null },
+            { p0: seeded[4], p1: seeded[5], winner: null },
+            { p0: seeded[6], p1: seeded[7], winner: null }
+          ],
+          sf: [
+            { p0: null, p1: null, winner: null },
+            { p0: null, p1: null, winner: null }
+          ],
+          final: { p0: null, p1: null, winner: null },
+          myMatchIdx: 0
+        };
+      }
+
+      function simMatch(m) {
+        if (!m || !m.p0 || !m.p1 || m.winner) return m ? m.winner : null;
+        m.winner = Math.random() < 0.5 ? m.p0 : m.p1;
+        return m.winner;
+      }
+
+      function stageLabel() {
+        if (!tState) return '';
+        if (tState.stage === 'QF') return 'Tứ kết (8 người)';
+        if (tState.stage === 'SF') return 'Bán kết (4 người)';
+        return 'CHUNG KẾT SOLO';
+      }
+
+      function getCurrentBracketMatch() {
+        if (!tState) return null;
+        if (tState.stage === 'QF') return tState.qf[tState.myMatchIdx];
+        if (tState.stage === 'SF') return tState.sf[tState.myMatchIdx];
+        return tState.final;
+      }
+
+      function renderBracketHTML(container) {
+        if (!tState || !container) return;
+        var myId = getPid();
+        function matchCard(m, label) {
+          var div = document.createElement('div');
+          var isMine = m && ((m.p0 && m.p0.id === myId) || (m.p1 && m.p1.id === myId));
+          div.className = 'br-match' + (isMine ? ' mine' : '');
+          var p0 = m && m.p0 ? m.p0 : null;
+          var p1 = m && m.p1 ? m.p1 : null;
+          var wId = m && m.winner ? m.winner.id : null;
+          var r0 = document.createElement('div');
+          r0.className = 'br-row' + (wId ? (p0 && p0.id === wId ? ' win' : ' lose') : '');
+          r0.textContent = p0 ? ((p0.id === myId ? '★ ' : (p0.isBot ? '🤖 ' : '')) + p0.name) : (label || 'Chờ...');
+          var r1 = document.createElement('div');
+          r1.className = 'br-row' + (wId ? (p1 && p1.id === wId ? ' win' : ' lose') : '');
+          r1.textContent = p1 ? ((p1.id === myId ? '★ ' : (p1.isBot ? '🤖 ' : '')) + p1.name) : (label || 'Chờ...');
+          div.appendChild(r0);
+          div.appendChild(r1);
+          return div;
+        }
+        container.innerHTML = '';
+        var grid = document.createElement('div');
+        grid.className = 'bracket-grid';
+
+        var c1 = document.createElement('div');
+        var t1 = document.createElement('div'); t1.className = 'br-col-title'; t1.textContent = 'Tứ kết'; c1.appendChild(t1);
+        for (var i = 0; i < 4; i++) c1.appendChild(matchCard(tState.qf[i], '—'));
+
+        var c2 = document.createElement('div');
+        var t2 = document.createElement('div'); t2.className = 'br-col-title'; t2.textContent = 'Bán kết'; c2.appendChild(t2);
+        c2.appendChild(matchCard(tState.sf[0], 'Chờ TK'));
+        c2.appendChild(matchCard(tState.sf[1], 'Chờ TK'));
+
+        var c3 = document.createElement('div');
+        var t3 = document.createElement('div'); t3.className = 'br-col-title'; t3.textContent = 'Chung kết 🏆'; c3.appendChild(t3);
+        c3.appendChild(matchCard(tState.final, 'Chờ BK'));
+
+        grid.appendChild(c1); grid.appendChild(c2); grid.appendChild(c3);
+        container.appendChild(grid);
+      }
+
+      function startBracketMatch() {
+        var m = getCurrentBracketMatch();
+        if (!m || !m.p0 || !m.p1) return;
+        setupBalls();
+        players = [
+          { id: m.p0.id, name: m.p0.name, avt: m.p0.avt, isBot: m.p0.isBot, cards: [] },
+          { id: m.p1.id, name: m.p1.name, avt: m.p1.avt, isBot: m.p1.isBot, cards: [] }
+        ];
+        dealCards();
+        turn = 0; ballInHand = true; draggingCueBall = false; gameActive = true;
+        el('winModal').classList.add('hidden');
+        el('standingsModal').classList.add('hidden');
+        toast('🏆 ' + stageLabel() + ' (7 lá/người)! Kéo bi trắng đặt vị trí rồi phá bi!');
+        renderHud();
+        drawTable();
+        if (players[turn].isBot) botTimer = setTimeout(runBotShot, 950);
+      }
+
+      function advanceBracketAfterMyWin(winnerId) {
+        var m = getCurrentBracketMatch();
+        m.winner = (m.p0.id === winnerId) ? m.p0 : m.p1;
+        if (tState.stage === 'QF') {
+          for (var i = 0; i < 4; i++) {
+            if (!tState.qf[i].winner) simMatch(tState.qf[i]);
+          }
+          tState.sf[0].p0 = tState.qf[0].winner;
+          tState.sf[0].p1 = tState.qf[1].winner;
+          tState.sf[1].p0 = tState.qf[2].winner;
+          tState.sf[1].p1 = tState.qf[3].winner;
+          if (m.winner.id === getPid()) {
+            tState.stage = 'SF';
+            tState.myMatchIdx = 0;
+            return 'SF';
+          }
+          return 'ELIM';
+        }
+        if (tState.stage === 'SF') {
+          for (var j = 0; j < 2; j++) {
+            if (!tState.sf[j].winner) simMatch(tState.sf[j]);
+          }
+          tState.final.p0 = tState.sf[0].winner;
+          tState.final.p1 = tState.sf[1].winner;
+          if (m.winner.id === getPid()) {
+            tState.stage = 'FINAL';
+            tState.myMatchIdx = 0;
+            return 'FINAL';
+          }
+          return 'ELIM';
+        }
+        return m.winner.id === getPid() ? 'CHAMP' : 'RUNNERUP';
+      }
+
+      function refreshWallet() {
+        if (!sb) return;
+        sb.from('wallets').select('balance').eq('player_id', getPid()).maybeSingle().then(function (r) {
+          if (r.data && typeof r.data.balance !== 'undefined') {
+            el('lobbyBal').textContent = fmtVnd(r.data.balance);
+          }
+        }, function () {});
+      }
+
+      function toast(msg) { el('statusToast').textContent = msg; }
+
+      function updatePowerUI() {
+        var val = Number(el('powerRange').value) || 72;
+        var pct = Math.max(0, Math.min(100, val));
+        el('powerFill').style.width = pct + '%';
+        el('powerThumb').style.left = pct + '%';
+        el('powerPct').textContent = pct + '%';
+      }
+
+      function playClack(gainVal) {
+        if (!soundOn) return;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(680 + Math.random() * 200, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.06);
+          g.gain.setValueAtTime(Math.min(0.18, gainVal || 0.08), audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.075);
+        } catch (e) {}
+      }
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function setupBalls() {
+        balls = [{ n: 0, x: BAULK_X, y: MID_Y, vx: 0, vy: 0, pocketed: false }];
+        var nums = shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
+        var idx = 0;
+        var startX = 720;
+        var startY = MID_Y;
+        for (var col = 0; col < 5; col++) {
+          for (var row = 0; row <= col; row++) {
+            var x = startX + col * (R * 1.77);
+            var y = startY + (row - col / 2) * (R * 2.06);
+            balls.push({ n: nums[idx++], x: x, y: y, vx: 0, vy: 0, pocketed: false });
+          }
+        }
+      }
+
+      function dealCards() {
+        var deck = shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
+        var perPlayer = (players.length === 2) ? 7 : 5;
+        for (var i = 0; i < players.length; i++) {
+          players[i].cards = [];
+          for (var k = 0; k < perPlayer; k++) {
+            players[i].cards.push({ num: deck.pop(), done: false });
+          }
+        }
+      }
+
+      function activeNumsOnTable() {
+        var out = [];
+        for (var i = 0; i < balls.length; i++) {
+          if (balls[i].n !== 0 && !balls[i].pocketed) out.push(balls[i].n);
+        }
+        return out;
+      }
+
+      function drawPenaltyCard(pIdx) {
+        var onTable = activeNumsOnTable();
+        if (onTable.length === 0) return null;
+        var p = players[pIdx];
+        var owned = {};
+        for (var i = 0; i < p.cards.length; i++) {
+          if (!p.cards[i].done) owned[p.cards[i].num] = true;
+        }
+        var pool = onTable.filter(function (n) { return !owned[n]; });
+        if (pool.length === 0) pool = onTable;
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        p.cards.push({ num: pick, done: false });
+        return pick;
+      }
+
+      function remainCount(p) {
+        var c = 0;
+        for (var i = 0; i < p.cards.length; i++) { if (!p.cards[i].done) c++; }
+        return c;
+      }
+
+      function markBallPocketed(num) {
+        for (var i = 0; i < players.length; i++) {
+          for (var j = 0; j < players[i].cards.length; j++) {
+            if (players[i].cards[j].num === num && !players[i].cards[j].done) {
+              players[i].cards[j].done = true;
+            }
+          }
+        }
+      }
+
+      function getViewerCardSet() {
+        var map = {};
+        if (!players.length) return map;
+        if (mode === 'local' && hideCardsLocal) return map;
+        var vIdx = isOnlineMatch ? mySlot : 0;
+        var p = players[vIdx];
+        if (!p || !p.cards) return map;
+        for (var i = 0; i < p.cards.length; i++) {
+          if (!p.cards[i].done) map[p.cards[i].num] = true;
+        }
+        return map;
+      }
+
+      function renderHud() {
+        if (mode === 'tournament' && tState) {
+          el('betRibbon').textContent = '🏆 ' + stageLabel() + ' • Sơ đồ ▾';
+        } else {
+          el('betRibbon').textContent = 'Cược: ' + fmtShortBet(bet);
+        }
+        var strip = el('playersStrip');
+        strip.innerHTML = '';
+        for (var i = 0; i < players.length; i++) {
+          if (i > 0) {
+            var sep = document.createElement('div');
+            sep.className = 'p-sep';
+            strip.appendChild(sep);
+          }
+          var p = players[i];
+          var pod = document.createElement('div');
+          pod.className = 'p-pod' + (i === turn ? ' active' : '');
+          var av = document.createElement('div');
+          av.className = 'p-avt';
+          var img = document.createElement('img');
+          img.src = './images/avt-' + p.avt + '.png';
+          img.alt = '';
+          av.appendChild(img);
+
+          var meta = document.createElement('div');
+          meta.className = 'p-meta';
+          var nm = document.createElement('div');
+          nm.className = 'p-name';
+          nm.textContent = p.name;
+
+          var dots = document.createElement('div');
+          dots.className = 'p-dots';
+          var rem = remainCount(p);
+          var dotPalette = ['#e13b3b', '#f5c024', '#2962dc', '#179b52', '#7c3fd8', '#232327', '#f97316'];
+          var showDots = Math.min(rem, 7);
+          for (var d = 0; d < showDots; d++) {
+            var dot = document.createElement('span');
+            dot.className = 'p-dot';
+            dot.style.background = dotPalette[(i * 2 + d) % dotPalette.length];
+            dots.appendChild(dot);
+          }
+          if (rem > 7) {
+            var plus = document.createElement('span');
+            plus.style.cssText = 'font-size:8px;font-weight:900;color:#7d5b4d;';
+            plus.textContent = '+' + (rem - 7);
+            dots.appendChild(plus);
+          }
+
+          var lbl = document.createElement('div');
+          lbl.className = 'p-turn-lbl';
+          lbl.textContent = (i === turn ? 'Lượt • ' : '') + rem + ' lá';
+
+          meta.appendChild(nm);
+          meta.appendChild(dots);
+          meta.appendChild(lbl);
+          pod.appendChild(av);
+          pod.appendChild(meta);
+          strip.appendChild(pod);
+        }
+
+        // Card tray
+        var tray = el('cardsTray');
+        tray.innerHTML = '';
+        var viewIdx = isOnlineMatch ? mySlot : 0;
+        el('peekCardsBtn').classList.add('hidden');
+        if (mode === 'local' && hideCardsLocal) {
+          var msg = document.createElement('div');
+          msg.style.cssText = 'font-size:11px;font-weight:900;color:#8a6a58;padding:0 6px;white-space:nowrap;';
+          msg.textContent = 'Bấm "Xem bài" (' + players[turn].name + ')';
+          tray.appendChild(msg);
+        } else {
+          var cs = (players[viewIdx] && players[viewIdx].cards) || [];
+          for (var c = 0; c < cs.length; c++) {
+            var num = cs[c].num;
+            var card = document.createElement('div');
+            card.className = 'b-card' + (cs[c].done ? ' done' : '');
+            var ballMini = document.createElement('div');
+            ballMini.className = 'b-ball-mini';
+            var col = BALL_COLORS[num] || '#333';
+            ballMini.style.background = num >= 9
+              ? 'linear-gradient(180deg,#fff 0%,#fff 22%,' + col + ' 22%,' + col + ' 78%,#fff 78%,#fff 100%)'
+              : col;
+            var inner = document.createElement('span');
+            inner.textContent = String(num);
+            ballMini.appendChild(inner);
+            var nLbl = document.createElement('div');
+            nLbl.style.cssText = 'font-size:10px;font-weight:900;line-height:1;';
+            nLbl.textContent = String(num);
+            card.appendChild(ballMini);
+            card.appendChild(nLbl);
+            tray.appendChild(card);
+          }
+        }
+
+        var isMyTurn = !moving && gameActive && (
+          mode === 'local' ||
+          (!players[turn] || !players[turn].isBot) && (!isOnlineMatch || turn === mySlot)
+        );
+        el('shootBtn').disabled = !isMyTurn;
+      }
+
+      // Helper: rounded rect path
+      function roundRectPath(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // Helper: find first ball collision along aim ray for ghost-ball guide
+      function traceAimRay(cue, angle) {
+        var dx = Math.cos(angle), dy = Math.sin(angle);
+        var bestT = 2000;
+        var hitBall = null;
+
+        // Check rails
+        if (dx > 0.0001) bestT = Math.min(bestT, (PLAY_R - R - cue.x) / dx);
+        if (dx < -0.0001) bestT = Math.min(bestT, (PLAY_L + R - cue.x) / dx);
+        if (dy > 0.0001) bestT = Math.min(bestT, (PLAY_B - R - cue.y) / dy);
+        if (dy < -0.0001) bestT = Math.min(bestT, (PLAY_T + R - cue.y) / dy);
+
+        // Check balls
+        var twoR = R * 2;
+        for (var i = 1; i < balls.length; i++) {
+          var b = balls[i];
+          if (b.pocketed) continue;
+          var fx = cue.x - b.x;
+          var fy = cue.y - b.y;
+          var proj = -(fx * dx + fy * dy);
+          if (proj <= 0) continue;
+          var perpSq = (fx * fx + fy * fy) - proj * proj;
+          if (perpSq < twoR * twoR) {
+            var thc = Math.sqrt(twoR * twoR - perpSq);
+            var t = proj - thc;
+            if (t >= 0 && t < bestT) {
+              bestT = t;
+              hitBall = b;
+            }
+          }
+        }
+        return {
+          x: cue.x + dx * bestT,
+          y: cue.y + dy * bestT,
+          hitBall: hitBall
+        };
+      }
+
+      function drawPoolBall(ball, isTarget) {
+        var x = ball.x, y = ball.y;
+        // Grounded soft shadow on felt
+        ctx.fillStyle = 'rgba(10, 36, 33, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(x + 2.5, y + 4.5, R * 0.98, R * 0.85, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Highlight halo if ball belongs to viewer's secret hand
+        if (isTarget) {
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.95)';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(x, y, R + 3.2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Base ball clip
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, R, 0, Math.PI * 2);
+        ctx.clip();
+
+        if (ball.n === 0) {
+          var cg = ctx.createRadialGradient(x - R * 0.35, y - R * 0.35, R * 0.1, x, y, R * 1.15);
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.68, '#f5eee4');
+          cg.addColorStop(1, '#c9baa6');
+          ctx.fillStyle = cg;
+          ctx.fillRect(x - R, y - R, R * 2, R * 2);
+        } else if (ball.n >= 9) {
+          // Stripe ball: ivory body + colored middle band
+          ctx.fillStyle = '#faf6ee';
+          ctx.fillRect(x - R, y - R, R * 2, R * 2);
+          ctx.fillStyle = BALL_COLORS[ball.n] || '#e13b3b';
+          ctx.fillRect(x - R, y - R * 0.52, R * 2, R * 1.04);
+        } else {
+          ctx.fillStyle = BALL_COLORS[ball.n] || '#e13b3b';
+          ctx.fillRect(x - R, y - R, R * 2, R * 2);
+        }
+
+        // 3D spherical shading overlay
+        if (ball.n > 0) {
+          var sh = ctx.createRadialGradient(x - R * 0.35, y - R * 0.38, R * 0.08, x, y, R * 1.08);
+          sh.addColorStop(0, 'rgba(255,255,255,0.42)');
+          sh.addColorStop(0.45, 'rgba(255,255,255,0.0)');
+          sh.addColorStop(0.82, 'rgba(0,0,0,0.22)');
+          sh.addColorStop(1, 'rgba(0,0,0,0.44)');
+          ctx.fillStyle = sh;
+          ctx.fillRect(x - R, y - R, R * 2, R * 2);
+
+          // Crisp white number badge
+          ctx.fillStyle = '#fffdf9';
+          ctx.beginPath();
+          ctx.arc(x, y, R * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#18181b';
+          ctx.font = '900 12px Nunito, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(ball.n), x, y + 0.6);
+        }
+
+        // Glossy top-left specular dot
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.beginPath();
+        ctx.ellipse(x - R * 0.34, y - R * 0.36, R * 0.24, R * 0.14, -0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawCueStick(cue, angle, pull) {
+        ctx.save();
+        ctx.translate(cue.x, cue.y);
+        ctx.rotate(angle);
+
+        // Soft cast shadow on felt
+        ctx.strokeStyle = 'rgba(10, 36, 33, 0.28)';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-pull - 2, 5);
+        ctx.lineTo(-pull - 245, 7);
+        ctx.stroke();
+
+        // Main tapered maple shaft (from tip -pull to mid -pull-125)
+        ctx.beginPath();
+        ctx.moveTo(-pull, -2.5);
+        ctx.lineTo(-pull - 125, -4.4);
+        ctx.lineTo(-pull - 125, 4.4);
+        ctx.lineTo(-pull, 2.5);
+        ctx.closePath();
+        var maple = ctx.createLinearGradient(0, -4.4, 0, 4.4);
+        maple.addColorStop(0, '#fff2d2');
+        maple.addColorStop(0.5, '#e6b87d');
+        maple.addColorStop(1, '#b68049');
+        ctx.fillStyle = maple;
+        ctx.fill();
+
+        // Walnut butt section (-pull-125 to -pull-250)
+        ctx.beginPath();
+        ctx.moveTo(-pull - 125, -4.4);
+        ctx.lineTo(-pull - 250, -6.2);
+        ctx.lineTo(-pull - 250, 6.2);
+        ctx.lineTo(-pull - 125, 4.4);
+        ctx.closePath();
+        var walnut = ctx.createLinearGradient(0, -6.2, 0, 6.2);
+        walnut.addColorStop(0, '#a66d46');
+        walnut.addColorStop(0.5, '#6d3e23');
+        walnut.addColorStop(1, '#442312');
+        ctx.fillStyle = walnut;
+        ctx.fill();
+
+        // Brass collar ring
+        ctx.fillStyle = '#e5bc69';
+        ctx.fillRect(-pull - 127, -4.5, 4, 9);
+
+        // Cream ferrule + blue chalked leather tip
+        ctx.fillStyle = '#fff9f0';
+        ctx.fillRect(-pull - 6, -2.6, 5, 5.2);
+        ctx.fillStyle = '#2f6d9e';
+        ctx.fillRect(-pull - 1, -2.4, 3, 4.8);
+
+        ctx.restore();
+      }
+
+      function drawTable() {
+        ctx.clearRect(0, 0, TW, TH);
+
+        // Use exact illustrated table image matching the LoveChain mockup
+        if (tableImgReady) {
+          ctx.drawImage(tableImg, 0, 0, TW, TH);
+        } else {
+        // Fallback while image loads
+        // 1. Outer wood frame with warm walnut gradient
+        roundRectPath(0, 0, TW, TH, 28);
+        var woodG = ctx.createLinearGradient(0, 0, 0, TH);
+        woodG.addColorStop(0, '#b57849');
+        woodG.addColorStop(0.18, '#8f552f');
+        woodG.addColorStop(0.82, '#7d4826');
+        woodG.addColorStop(1, '#5e341a');
+        ctx.fillStyle = woodG;
+        ctx.fill();
+
+        // Subtle outer wood bevel highlight
+        ctx.strokeStyle = 'rgba(255, 224, 186, 0.38)';
+        ctx.lineWidth = 2;
+        roundRectPath(2, 2, TW - 4, TH - 4, 26);
+        ctx.stroke();
+
+        // 2. Subtle wood grain lines
+        ctx.save();
+        roundRectPath(0, 0, TW, TH, 28);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(60, 28, 12, 0.14)';
+        ctx.lineWidth = 1.5;
+        for (var gy = 8; gy < TH; gy += 14) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.bezierCurveTo(TW * 0.3, gy + 2, TW * 0.7, gy - 2, TW, gy + 1);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Cushions (darker teal-emerald border around felt)
+        roundRectPath(RAIL, RAIL, TW - RAIL * 2, TH - RAIL * 2, 12);
+        var cushG = ctx.createLinearGradient(0, RAIL, 0, TH - RAIL);
+        cushG.addColorStop(0, '#165a54');
+        cushG.addColorStop(1, '#1f746d');
+        ctx.fillStyle = cushG;
+        ctx.fill();
+
+        // 4. Playable teal-emerald felt surface
+        roundRectPath(PLAY_L, PLAY_T, PLAY_R - PLAY_L, PLAY_B - PLAY_T, 6);
+        var feltG = ctx.createRadialGradient(TW * 0.48, TH * 0.46, 30, TW / 2, TH / 2, TW * 0.56);
+        feltG.addColorStop(0, '#369b93');
+        feltG.addColorStop(0.55, '#27827b');
+        feltG.addColorStop(1, '#1c6560');
+        ctx.fillStyle = feltG;
+        ctx.fill();
+
+        // Inner ambient rail shadow onto felt
+        ctx.save();
+        roundRectPath(PLAY_L, PLAY_T, PLAY_R - PLAY_L, PLAY_B - PLAY_T, 6);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(8, 34, 31, 0.36)';
+        ctx.lineWidth = 10;
+        roundRectPath(PLAY_L - 1, PLAY_T - 1, PLAY_R - PLAY_L + 2, PLAY_B - PLAY_T + 2, 6);
+        ctx.stroke();
+
+        // 5. Authentic Baulk line & D-arc on left + subtle foot spot
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(220, PLAY_T);
+        ctx.lineTo(220, PLAY_B);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(220, TH / 2, 56, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.arc(220, TH / 2, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(590, TH / 2, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 6. Brass corner plates & side brackets
+        var brassG = ctx.createLinearGradient(0, 0, TW, TH);
+        brassG.addColorStop(0, '#f3d48c');
+        brassG.addColorStop(0.5, '#cf9c46');
+        brassG.addColorStop(1, '#9e6f25');
+
+        ctx.fillStyle = brassG;
+        // 4 corner brass caps
+        var cornerSize = 46;
+        roundRectPath(0, 0, cornerSize, cornerSize, 22); ctx.fill();
+        roundRectPath(TW - cornerSize, 0, cornerSize, cornerSize, 22); ctx.fill();
+        roundRectPath(0, TH - cornerSize, cornerSize, cornerSize, 22); ctx.fill();
+        roundRectPath(TW - cornerSize, TH - cornerSize, cornerSize, cornerSize, 22); ctx.fill();
+        // 2 side pocket brass caps
+        roundRectPath(TW / 2 - 26, 0, 52, 22, 10); ctx.fill();
+        roundRectPath(TW / 2 - 26, TH - 22, 52, 22, 10); ctx.fill();
+
+        // Brass diamond sights along top/bottom & left/right rails
+        var sightPositionsX = [135, 220, 315, 525, 620, 705];
+        for (var sx = 0; sx < sightPositionsX.length; sx++) {
+          drawBrassDot(sightPositionsX[sx], 19);
+          drawBrassDot(sightPositionsX[sx], TH - 19);
+        }
+        var sightPositionsY = [135, TH / 2, TH - 135];
+        for (var sy = 0; sy < sightPositionsY.length; sy++) {
+          drawBrassDot(19, sightPositionsY[sy]);
+          drawBrassDot(TW - 19, sightPositionsY[sy]);
+        }
+
+        // 7. Deep dark pocket wells
+        for (var i = 0; i < POCKETS.length; i++) {
+          var pk = POCKETS[i];
+          ctx.fillStyle = '#332016';
+          ctx.beginPath(); ctx.arc(pk.x, pk.y, POCKET_R + 3, 0, Math.PI * 2); ctx.fill();
+          var wellG = ctx.createRadialGradient(pk.x, pk.y, 4, pk.x, pk.y, POCKET_R);
+          wellG.addColorStop(0, '#050808');
+          wellG.addColorStop(1, '#142120');
+          ctx.fillStyle = wellG;
+          ctx.beginPath(); ctx.arc(pk.x, pk.y, POCKET_R, 0, Math.PI * 2); ctx.fill();
+        }
+
+        }
+
+        // 8. Aim guide with ghost-ball & deflection preview
+        var cue = balls[0];
+        var showGuide = !moving && gameActive && cue && !cue.pocketed && (
+          (mode === 'local') ||
+          (!players[turn] || !players[turn].isBot) && (!isOnlineMatch || turn === mySlot)
+        );
+        if (showGuide) {
+          var ray = traceAimRay(cue, aimAngle);
+          ctx.save();
+          ctx.setLineDash([7, 7]);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(cue.x, cue.y);
+          ctx.lineTo(ray.x, ray.y);
+          ctx.stroke();
+
+          // Ghost ball ring at impact point
+          ctx.setLineDash([]);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ray.x, ray.y, R, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Target ball direction arrow
+          if (ray.hitBall) {
+            var nx = ray.hitBall.x - ray.x;
+            var ny = ray.hitBall.y - ray.y;
+            var nLen = Math.hypot(nx, ny) || 1;
+            nx /= nLen; ny /= nLen;
+            var ax = ray.hitBall.x + nx * 64;
+            var ay = ray.hitBall.y + ny * 64;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.92)';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(ray.hitBall.x, ray.hitBall.y);
+            ctx.lineTo(ax, ay);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            var angT = Math.atan2(ny, nx);
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ax - Math.cos(angT - 0.5) * 9, ay - Math.sin(angT - 0.5) * 9);
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ax - Math.cos(angT + 0.5) * 9, ay - Math.sin(angT + 0.5) * 9);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Visual guide when player can reposition the cue ball (ball-in-hand after scratch)
+        if (ballInHand && !moving && gameActive && cue && !cue.pocketed) {
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.92)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cue.x, cue.y, R + 7, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 9. Draw balls
+        var myMap = getViewerCardSet();
+        for (var b = 0; b < balls.length; b++) {
+          if (balls[b].pocketed) continue;
+          drawPoolBall(balls[b], balls[b].n > 0 && !!myMap[balls[b].n]);
+        }
+
+        // 10. Cue stick on top (behind cue ball)
+        if (showGuide) {
+          var pull = 18 + (Number(el('powerRange').value) / 100) * 30;
+          drawCueStick(cue, aimAngle, pull);
+        }
+      }
+
+      function drawBrassDot(x, y) {
+        var dg = ctx.createRadialGradient(x - 1.5, y - 1.5, 0.5, x, y, 4.5);
+        dg.addColorStop(0, '#fff0b8');
+        dg.addColorStop(0.65, '#c9933a');
+        dg.addColorStop(1, '#7f5516');
+        ctx.fillStyle = dg;
+        ctx.beginPath();
+        ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function stepPhysics() {
+        var anyMoving = false;
+        var friction = 0.985;
+        var i, j;
+
+        for (i = 0; i < balls.length; i++) {
+          var b = balls[i];
+          if (b.pocketed) continue;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vx *= friction;
+          b.vy *= friction;
+          if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; }
+          else anyMoving = true;
+
+          if (b.x < PLAY_L + R) { b.x = PLAY_L + R; b.vx = Math.abs(b.vx) * 0.88; if (b.n === 0 && pendingSpin) { b.vy += pendingSpin.x * 1.4; } playClack(0.05); }
+          if (b.x > PLAY_R - R) { b.x = PLAY_R - R; b.vx = -Math.abs(b.vx) * 0.88; playClack(0.05); }
+          if (b.y < PLAY_T + R) { b.y = PLAY_T + R; b.vy = Math.abs(b.vy) * 0.88; if (b.n === 0 && pendingSpin) { b.vx -= pendingSpin.x * 1.4; } playClack(0.05); }
+          if (b.y > PLAY_B - R) { b.y = PLAY_B - R; b.vy = -Math.abs(b.vy) * 0.88; playClack(0.05); }
+
+          for (var p = 0; p < POCKETS.length; p++) {
+            if (Math.hypot(b.x - POCKETS[p].x, b.y - POCKETS[p].y) < POCKET_R + 2) {
+              b.pocketed = true; b.vx = 0; b.vy = 0;
+              playClack(0.14);
+              if (b.n === 0) shotState.scratched = true;
+              else shotState.pocketedNums.push(b.n);
+              break;
+            }
+          }
+        }
+
+        for (i = 0; i < balls.length; i++) {
+          for (j = i + 1; j < balls.length; j++) {
+            var a = balls[i], c = balls[j];
+            if (a.pocketed || c.pocketed) continue;
+            var dx = c.x - a.x, dy = c.y - a.y;
+            var dist = Math.hypot(dx, dy);
+            if (dist > 0 && dist < R * 2) {
+              var nx = dx / dist, ny = dy / dist;
+              var overlap = (R * 2 - dist) / 2;
+              a.x -= nx * overlap; a.y -= ny * overlap;
+              c.x += nx * overlap; c.y += ny * overlap;
+
+              var rvx = c.vx - a.vx, rvy = c.vy - a.vy;
+              var velAlongNormal = rvx * nx + rvy * ny;
+              if (velAlongNormal < 0) {
+                var imp = -(1 + 0.94) * velAlongNormal / 2;
+                a.vx -= imp * nx; a.vy -= imp * ny;
+                c.vx += imp * nx; c.vy += imp * ny;
+                if (shotState.firstHit === null && (a.n === 0 || c.n === 0)) {
+                  shotState.firstHit = a.n === 0 ? c.n : a.n;
+                  if (pendingSpin && Math.abs(pendingSpin.y) > 0.08) {
+                    var cueRef = a.n === 0 ? a : c;
+                    cueRef.vx += pendingSpin.dirX * pendingSpin.y * pendingSpin.spd * 0.42;
+                    cueRef.vy += pendingSpin.dirY * pendingSpin.y * pendingSpin.spd * 0.42;
+                    pendingSpin.y = 0;
+                  }
+                }
+                playClack(Math.min(0.16, Math.abs(velAlongNormal) * 0.02));
+              }
+            }
+          }
+        }
+
+        drawTable();
+        if (anyMoving) {
+          animId = requestAnimationFrame(stepPhysics);
+        } else {
+          moving = false;
+          onShotComplete();
+        }
+      }
+
+      function fireShot(angle, powerPct) {
+        if (moving || !gameActive) return;
+        var cue = balls[0];
+        if (cue.pocketed) { cue.pocketed = false; cue.x = BAULK_X; cue.y = MID_Y; }
+        ballInHand = false;
+        draggingCueBall = false;
+        var speed = 4.2 + (powerPct / 100) * 14.8;
+        cue.vx = Math.cos(angle) * speed;
+        cue.vy = Math.sin(angle) * speed;
+        pendingSpin = {
+          x: spinX,
+          y: spinY,
+          dirX: Math.cos(angle),
+          dirY: Math.sin(angle),
+          spd: speed
+        };
+        shotState = { firstHit: null, pocketedNums: [], scratched: false };
+        moving = true;
+        playClack(0.12);
+        renderHud();
+        animId = requestAnimationFrame(stepPhysics);
+      }
+
+      function onShotComplete() {
+        pendingSpin = null;
+        var actor = players[turn];
+        var hitMine = false;
+        for (var i = 0; i < shotState.pocketedNums.length; i++) {
+          var num = shotState.pocketedNums[i];
+          var wasMine = false;
+          for (var j = 0; j < actor.cards.length; j++) {
+            if (actor.cards[j].num === num && !actor.cards[j].done) wasMine = true;
+          }
+          if (wasMine) hitMine = true;
+          markBallPocketed(num);
+        }
+
+        for (var w = 0; w < players.length; w++) {
+          if (remainCount(players[w]) === 0) {
+            finishGame(w);
+            return;
+          }
+        }
+
+        var msg = '';
+        var keepTurn = false;
+        if (shotState.scratched) {
+          balls[0].pocketed = false; balls[0].x = BAULK_X; balls[0].y = MID_Y;
+          ballInHand = true;
+          var d1 = drawPenaltyCard(turn);
+          msg = actor.name + ' chết bi cái! Bốc phạt lá ' + (d1 || '—') + ' và mất lượt.';
+        } else if (shotState.firstHit === null) {
+          var d2 = drawPenaltyCard(turn);
+          msg = actor.name + ' bắn không chạm bi! Bốc phạt lá ' + (d2 || '—') + ' và mất lượt.';
+        } else if (hitMine) {
+          keepTurn = true;
+          msg = actor.name + ' ăn đúng bi của mình! Được bắn tiếp!';
+        } else if (shotState.pocketedNums.length > 0) {
+          msg = actor.name + ' rơi bi ' + shotState.pocketedNums.join(', ') + ' của bạn khác! Mất lượt.';
+        } else {
+          msg = 'Hết lượt ' + actor.name + '.';
+        }
+
+        if (!keepTurn) {
+          turn = (turn + 1) % players.length;
+          
+        }
+
+        toast(msg);
+        renderHud();
+        drawTable();
+        if (isOnlineMatch) pushOnlineState(msg);
+        if (players[turn].isBot) {
+          botTimer = setTimeout(runBotShot, 950);
+        }
+      }
+
+      function runBotShot() {
+        if (!gameActive || moving || !players[turn].isBot) return;
+        var cue = balls[0];
+        var myTargets = [];
+        for (var i = 0; i < players[turn].cards.length; i++) {
+          if (!players[turn].cards[i].done) {
+            var n = players[turn].cards[i].num;
+            for (var b = 0; b < balls.length; b++) {
+              if (balls[b].n === n && !balls[b].pocketed) myTargets.push(balls[b]);
+            }
+          }
+        }
+        var target = myTargets.length > 0 ? myTargets[0] : null;
+        if (!target) {
+          for (var k = 1; k < balls.length; k++) {
+            if (!balls[k].pocketed) { target = balls[k]; break; }
+          }
+        }
+        if (!target) return;
+        var baseAng = Math.atan2(target.y - cue.y, target.x - cue.x);
+        var jitter = (Math.random() - 0.5) * 0.22;
+        aimAngle = baseAng + jitter;
+        var pwr = 58 + Math.random() * 28;
+        toast(players[turn].name + ' đang ngắm bi ' + target.n + '...');
+        fireShot(aimAngle, pwr);
+      }
+
+      function finishGame(winIdx) {
+        gameActive = false;
+        clearTimeout(botTimer);
+        var winner = players[winIdx];
+        var myId = getPid();
+        el('cupTableBox').classList.add('hidden');
+        el('rematchBtn').textContent = 'Chơi lại';
+        el('rematchBtn').onclick = null;
+
+        if (mode === 'tournament' && tState) {
+          var outcome = advanceBracketAfterMyWin(winner.id);
+          renderBracketHTML(el('cupTableBox'));
+          el('cupTableBox').classList.remove('hidden');
+
+          if (outcome === 'CHAMP') {
+            var totalCupWin = Math.round(bet * 4);
+            var totalCups = addCup();
+            el('winTitle').textContent = '🏆 ' + winner.name + ' VÔ ĐỊCH!';
+            el('winSub').textContent = 'Nhận Cúp Vô Địch Giải Đấu (Tổng: ' + totalCups + ' Cúp) • +' + fmtVnd(totalCupWin);
+            if (sb) sb.rpc('lc_adjust_wallet', { p_player: myId, p_delta: totalCupWin }).then(function () { refreshWallet(); }, function () {});
+            el('rematchBtn').textContent = 'Đấu giải mới';
+            tState = null;
+          } else if (outcome === 'SF') {
+            el('winTitle').textContent = 'Thắng Tứ kết! Vào Bán kết!';
+            el('winSub').textContent = 'Đã cập nhật nhánh đấu. Đối thủ Bán kết: ' + tState.sf[0].p1.name;
+            el('rematchBtn').textContent = 'Đánh Bán kết ▶';
+            el('rematchBtn').onclick = function () { startBracketMatch(); };
+          } else if (outcome === 'FINAL') {
+            el('winTitle').textContent = 'Thắng Bán kết! Vào Chung kết!';
+            el('winSub').textContent = 'Trận cuối tranh Cúp gặp: ' + tState.final.p1.name;
+            el('rematchBtn').textContent = 'Vào Chung kết ▶';
+            el('rematchBtn').onclick = function () { startBracketMatch(); };
+          } else if (outcome === 'RUNNERUP') {
+            el('winTitle').textContent = '🥈 Á quân — ' + winner.name + ' đoạt Cúp';
+            el('winSub').textContent = 'Xuất sắc tiến tới trận Chung kết 8 người!';
+            if (sb) sb.rpc('lc_adjust_wallet', { p_player: myId, p_delta: -bet }).then(function () { refreshWallet(); }, function () {});
+            el('rematchBtn').textContent = 'Đấu giải lại';
+            tState = null;
+          } else {
+            el('winTitle').textContent = 'Dừng bước tại ' + stageLabel();
+            el('winSub').textContent = winner.name + ' giành vé đi tiếp. Thử lại giải mới nhé!';
+            if (sb) sb.rpc('lc_adjust_wallet', { p_player: myId, p_delta: -bet }).then(function () { refreshWallet(); }, function () {});
+            el('rematchBtn').textContent = 'Đấu giải lại';
+            tState = null;
+          }
+          el('winModal').classList.remove('hidden');
+          return;
+        }
+
+        el('winTitle').textContent = winner.name + ' chiến thắng!';
+        var totalWin = bet * (players.length - 1);
+        var myIdx = isOnlineMatch ? mySlot : 0;
+        el('winSub').textContent = 'Hết sạch bài trên tay! Tiền thưởng: +' + fmtVnd(totalWin);
+        el('winModal').classList.remove('hidden');
+        if (sb) {
+          var delta = winIdx === myIdx ? totalWin : -bet;
+          sb.rpc('lc_adjust_wallet', { p_player: myId, p_delta: delta }).then(function () { refreshWallet(); }, function () {});
+        }
+      }
+
+      function canvasPoint(ev) {
+        var rect = canvas.getBoundingClientRect();
+        var clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        var clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        if (document.body.classList.contains('force-rotate')) {
+          var relX = (clientY - rect.top) / rect.height;
+          var relY = 1 - (clientX - rect.left) / rect.width;
+          return { x: relX * TW, y: relY * TH };
+        }
+        return {
+          x: ((clientX - rect.left) / rect.width) * TW,
+          y: ((clientY - rect.top) / rect.height) * TH
+        };
+      }
+
+      function clampCueBallPos(px, py) {
+        var x = Math.max(PLAY_L + R + 2, Math.min(BAULK_X, px));
+        var y = Math.max(PLAY_T + R + 2, Math.min(PLAY_B - R - 2, py));
+        for (var i = 1; i < balls.length; i++) {
+          if (balls[i].pocketed) continue;
+          var dx = x - balls[i].x, dy = y - balls[i].y;
+          var d = Math.hypot(dx, dy);
+          if (d < R * 2.15 && d > 0.001) {
+            x = balls[i].x + (dx / d) * (R * 2.15);
+            y = balls[i].y + (dy / d) * (R * 2.15);
+          }
+        }
+        balls[0].x = Math.max(PLAY_L + R + 2, Math.min(BAULK_X, x));
+        balls[0].y = Math.max(PLAY_T + R + 2, Math.min(PLAY_B - R - 2, y));
+      }
+
+      function canLocalControl() {
+        if (moving || !gameActive || !players[turn]) return false;
+        if (players[turn].isBot) return false;
+        if (isOnlineMatch && turn !== mySlot) return false;
+        return true;
+      }
+
+      function onTableDown(ev) {
+        if (!canLocalControl()) return;
+        var pt = canvasPoint(ev);
+        if (ballInHand && Math.hypot(pt.x - balls[0].x, pt.y - balls[0].y) <= R * 2.4) {
+          draggingCueBall = true;
+          clampCueBallPos(pt.x, pt.y);
+          toast('Kéo bi trắng tới vị trí muốn đặt trong vạch baulk');
+          drawTable();
+          return;
+        }
+        draggingCueBall = false;
+        aimAngle = Math.atan2(pt.y - balls[0].y, pt.x - balls[0].x);
+        drawTable();
+      }
+
+      function onTableMove(ev) {
+        if (!canLocalControl()) return;
+        var pt = canvasPoint(ev);
+        if (draggingCueBall && ballInHand) {
+          clampCueBallPos(pt.x, pt.y);
+          drawTable();
+          return;
+        }
+        aimAngle = Math.atan2(pt.y - balls[0].y, pt.x - balls[0].x);
+        drawTable();
+      }
+
+      function onTableUp() {
+        draggingCueBall = false;
+      }
+
+      canvas.addEventListener('pointerdown', onTableDown);
+      canvas.addEventListener('pointermove', function (ev) { if (ev.buttons === 1 || draggingCueBall) onTableMove(ev); });
+      window.addEventListener('pointerup', onTableUp);
+      canvas.addEventListener('touchstart', function (ev) { onTableDown(ev); }, { passive: true });
+      canvas.addEventListener('touchmove', function (ev) { ev.preventDefault(); onTableMove(ev); }, { passive: false });
+      canvas.addEventListener('touchend', onTableUp);
+
+      // Online sync (reuses phom_rooms with BA-XXXX prefix)
+      function stopOnline() { clearInterval(pollTimer); pollTimer = null; }
+      function pushOnlineState(msg) {
+        if (!sb || !roomCode) return;
+        var st = { bia: true, bet: bet, balls: balls, players: players, turn: turn, msg: msg || '', started: true };
+        sb.from('phom_rooms').update({ state: st, version: Date.now() % 100000 }).eq('code', roomCode).then(function () {}, function () {});
+      }
+      function startOnlinePoll() {
+        stopOnline();
+        pollTimer = setInterval(function () {
+          if (!sb || !roomCode || moving) return;
+          sb.from('phom_rooms').select('*').eq('code', roomCode).maybeSingle().then(function (r) {
+            if (!r.data || !r.data.state || !r.data.state.bia) return;
+            var st = r.data.state;
+            if (st.started && !gameActive) {
+              balls = st.balls; players = st.players; turn = st.turn; gameActive = true; ballInHand = true; stopSearch(); isOnlineMatch = true;
+              el('lobbyView').classList.add('hidden');
+              toast(st.msg || 'Bắt đầu ván!');
+              renderHud(); drawTable();
+            } else if (gameActive && turn !== mySlot && st.turn === mySlot) {
+              balls = st.balls; players = st.players; turn = st.turn;
+              toast(st.msg || 'Tới lượt bạn!');
+              renderHud(); drawTable();
+            }
+          }, function () {});
+        }, 2000);
+      }
+
+      function stopSearch() {
+        isSearching = false;
+        clearInterval(matchTimer);
+        matchTimer = null;
+        stopOnline();
+        el('matchWaitActions').classList.add('hidden');
+        el('startBtn').classList.remove('hidden');
+      }
+
+      function startWithBotsNow() {
+        stopSearch();
+        isOnlineMatch = false;
+        var prof = getProfile();
+        setupBalls();
+        players = [
+          { id: getPid(), name: prof.name || 'Bạn', avt: prof.avatar || 'boy1', isBot: false, cards: [] },
+          { id: 'bot1', name: 'Bot Na', avt: 'bot', isBot: true, cards: [] },
+          { id: 'bot2', name: 'Bot Cáo', avt: 'fox', isBot: true, cards: [] }
+        ];
+        dealCards();
+        turn = 0; ballInHand = true; draggingCueBall = false; gameActive = true;
+        el('winModal').classList.add('hidden');
+        el('lobbyView').classList.add('hidden');
+        toast('Kéo bi trắng trong vạch baulk để chỉnh vị trí đánh đầu, chạm chỗ khác để ngắm!');
+        renderHud();
+        drawTable();
+      }
+
+      function findAutoMatch(queueType) {
+        if (!sb) {
+          el('matchStatus').textContent = 'Chưa kết nối Supabase — bấm Ghép Bot chơi ngay nhé!';
+          el('matchWaitActions').classList.remove('hidden');
+          return;
+        }
+        stopSearch();
+        isSearching = true;
+        isOnlineMatch = true;
+        waitSec = 0;
+        el('startBtn').classList.add('hidden');
+        el('matchWaitActions').classList.remove('hidden');
+        var prefix = queueType === 'tournament' ? 'BAT-' : 'BAQ-';
+        var label = queueType === 'tournament' ? 'Đấu giải' : 'Online';
+        el('matchStatus').textContent = 'Đang tìm người chơi ' + label + '...';
+
+        matchTimer = setInterval(function () {
+          waitSec += 1;
+          if (!isSearching) return;
+          if (players.length > 0 && roomCode) {
+            el('matchStatus').textContent = 'Đang chờ ghép ' + label + ' (' + players.length + '/3) • ' + waitSec + 's';
+          }
+        }, 1000);
+
+        sb.from('phom_rooms')
+          .select('*')
+          .like('code', prefix + '%')
+          .order('updated_at', { ascending: false })
+          .limit(12)
+          .then(function (res) {
+            if (!isSearching) return;
+            var rows = (res && res.data) || [];
+            var found = null;
+            var nowMs = Date.now();
+            for (var i = 0; i < rows.length; i++) {
+              var st = rows[i].state;
+              if (!st || !st.bia || st.started || st.queue !== queueType) continue;
+              if (!st.players || st.players.length >= 3) continue;
+              var ts = st.ts || 0;
+              if (ts && (nowMs - ts) > 120000) continue; // ignore stale queues >2m
+              found = rows[i];
+              break;
+            }
+            var prof = getProfile();
+            var me = { id: getPid(), name: prof.name || 'Bạn', avt: prof.avatar || 'boy1', isBot: false, cards: [] };
+
+            if (found) {
+              roomCode = found.code;
+              var fst = found.state;
+              mySlot = fst.players.length;
+              fst.players.push(me);
+              fst.ts = nowMs;
+              if (fst.players.length === 3) {
+                players = fst.players; balls = fst.balls; tState = null; dealCards();
+                fst.players = players; fst.started = true;
+                fst.msg = 'Đã ghép đủ 3 người! Kéo bi trắng chỉnh vị trí rồi bắn!';
+              }
+              sb.from('phom_rooms').update({ state: fst, version: (found.version || 1) + 1 }).eq('code', roomCode).then(function () {
+                if (fst.started) {
+                  stopSearch();
+                  isOnlineMatch = true;
+                  gameActive = true; turn = 0; ballInHand = true;
+                  el('lobbyView').classList.add('hidden');
+                  toast(fst.msg); renderHud(); drawTable();
+                } else {
+                  players = fst.players;
+                  el('matchStatus').textContent = 'Đã vào hàng chờ ' + label + ' (' + players.length + '/3)...';
+                }
+                startOnlinePoll();
+              });
+            } else {
+              var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+              var code = '';
+              for (var c = 0; c < 4; c++) code += chars[Math.floor(Math.random() * chars.length)];
+              roomCode = prefix + code;
+              mySlot = 0;
+              setupBalls();
+              players = [me];
+              var nst = {
+                bia: true,
+                queue: queueType,
+                bet: bet,
+                balls: balls,
+                players: players,
+                turn: 0,
+                ts: nowMs,
+                msg: 'Đang ghép ' + label + '...',
+                started: false
+              };
+              sb.from('phom_rooms').insert({ code: roomCode, state: nst, version: 1 }).then(function (ins) {
+                if (ins.error) {
+                  el('matchStatus').textContent = 'Không tạo được hàng chờ — thử Ghép Bot nhé!';
+                  return;
+                }
+                el('matchStatus').textContent = 'Đang chờ ghép ' + label + ' (1/3)...';
+                startOnlinePoll();
+              });
+            }
+          }, function () {
+            el('matchStatus').textContent = 'Lỗi mạng khi tìm trận — bấm Ghép Bot chơi ngay!';
+          });
+      }
+
+      function startGame() {
+        clearTimeout(botTimer);
+        if (mode === 'bot') {
+          startWithBotsNow();
+        } else if (mode === 'tournament') {
+          stopSearch();
+          isOnlineMatch = false;
+          var prof = getProfile();
+          var me = { id: getPid(), name: prof.name || 'Bạn', avt: prof.avatar || 'boy1', isBot: false, cards: [] };
+          initBracket8(me);
+          el('lobbyView').classList.add('hidden');
+          startBracketMatch();
+        } else {
+          findAutoMatch('online');
+        }
+      }
+
+      // UI Events
+      var mBtns = document.querySelectorAll('.seg-btn');
+      for (var i = 0; i < mBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            mode = btn.getAttribute('data-mode');
+            for (var j = 0; j < mBtns.length; j++) mBtns[j].classList.remove('active');
+            btn.classList.add('active');
+            stopSearch();
+            el('matchBox').classList.toggle('hidden', mode !== 'online');
+            el('matchStatus').textContent = 'Tự động tìm & ghép 3 người cùng vào Online';
+            el('startBtn').textContent = mode === 'online' ? '🔍 Tìm trận Online' : (mode === 'tournament' ? '🏆 Bắt đầu Giải 8 người' : 'Bắt đầu chơi ▶');
+          });
+        })(mBtns[i]);
+      }
+      var bBtns = document.querySelectorAll('.bet-btn');
+      for (var k = 0; k < bBtns.length; k++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            bet = Number(btn.getAttribute('data-bet')) || 50000;
+            for (var j = 0; j < bBtns.length; j++) bBtns[j].classList.remove('active');
+            btn.classList.add('active');
+          });
+        })(bBtns[k]);
+      }
+
+      function updateSpinUI() {
+        var mx = 50 + spinX * 34;
+        var my = 50 - spinY * 34;
+        el('spinMiniDot').style.left = mx + '%';
+        el('spinMiniDot').style.top = my + '%';
+        el('spinHitDot').style.left = (50 + spinX * 38) + '%';
+        el('spinHitDot').style.top = (50 - spinY * 38) + '%';
+        var tags = [];
+        if (spinY > 0.2) tags.push('Bắn cao (tới)');
+        else if (spinY < -0.2) tags.push('Trô (giật lùi)');
+        if (spinX < -0.2) tags.push('Xoáy trái');
+        else if (spinX > 0.2) tags.push('Xoáy phải');
+        el('spinLabel').textContent = tags.length ? tags.join(' • ') : 'Giữa bi (không xoáy)';
+      }
+
+      function handleSpinPick(ev) {
+        var pad = el('spinPad');
+        var rect = pad.getBoundingClientRect();
+        var clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        var clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        var dx, dy;
+        if (document.body.classList.contains('force-rotate')) {
+          dx = ((clientY - rect.top) / rect.height) * 2 - 1;
+          dy = 1 - ((clientX - rect.left) / rect.width) * 2;
+        } else {
+          dx = ((clientX - rect.left) / rect.width) * 2 - 1;
+          dy = 1 - ((clientY - rect.top) / rect.height) * 2;
+        }
+        var len = Math.hypot(dx, dy);
+        if (len > 0.85) { dx = (dx / len) * 0.85; dy = (dy / len) * 0.85; }
+        spinX = Math.round(dx * 100) / 100;
+        spinY = Math.round(dy * 100) / 100;
+        updateSpinUI();
+      }
+
+      el('betRibbon').addEventListener('click', function () {
+        if (mode !== 'tournament' || !tState) return;
+        renderBracketHTML(el('liveStandingsList'));
+        el('standingsModal').classList.remove('hidden');
+      });
+      el('standingsCloseBtn').addEventListener('click', function () {
+        el('standingsModal').classList.add('hidden');
+      });
+
+      el('spinBtn').addEventListener('click', function () {
+        el('spinModal').classList.remove('hidden');
+      });
+      el('spinCloseBtn').addEventListener('click', function () {
+        el('spinModal').classList.add('hidden');
+      });
+      el('spinResetBtn').addEventListener('click', function () {
+        spinX = 0; spinY = 0; updateSpinUI();
+      });
+      el('spinPad').addEventListener('pointerdown', handleSpinPick);
+      el('spinPad').addEventListener('pointermove', function (ev) { if (ev.buttons === 1) handleSpinPick(ev); });
+      el('spinPad').addEventListener('touchmove', function (ev) { ev.preventDefault(); handleSpinPick(ev); }, { passive: false });
+      updateSpinUI();
+
+      el('powerRange').addEventListener('input', function () {
+        updatePowerUI();
+        drawTable();
+      });
+      el('startBtn').addEventListener('click', startGame);
+      el('cancelMatchBtn').addEventListener('click', stopSearch);
+      el('fillBotsBtn').addEventListener('click', startWithBotsNow);
+      el('shootBtn').addEventListener('click', function () {
+        fireShot(aimAngle, Number(el('powerRange').value) || 72);
+      });
+      el('peekCardsBtn').addEventListener('click', function () {
+        hideCardsLocal = !hideCardsLocal;
+        renderHud();
+        drawTable();
+      });
+      var manualRotateOverride = false;
+      function applyAutoLandscape() {
+        if (manualRotateOverride) return;
+        var isPortrait = window.innerHeight > window.innerWidth;
+        document.body.classList.toggle('force-rotate', isPortrait);
+      }
+      window.addEventListener('resize', applyAutoLandscape);
+      window.addEventListener('orientationchange', applyAutoLandscape);
+      applyAutoLandscape();
+
+      el('rotateBtn').addEventListener('click', function () {
+        manualRotateOverride = true;
+        document.body.classList.toggle('force-rotate');
+      });
+      el('soundBtn').addEventListener('click', function () {
+        soundOn = !soundOn;
+        el('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+      });
+      el('backBtn').addEventListener('click', function () {
+        gameActive = false; stopOnline(); clearTimeout(botTimer);
+        el('lobbyView').classList.remove('hidden');
+      });
+      el('rematchBtn').addEventListener('click', function () {
+        if (typeof el('rematchBtn').onclick === 'function') return;
+        startGame();
+      });
+      el('exitModalBtn').addEventListener('click', function () {
+        el('winModal').classList.add('hidden');
+        el('lobbyView').classList.remove('hidden');
+      });
+
+      updatePowerUI();
+      refreshCupsUI();
+      refreshWallet();
+      setupBalls();
+      drawTable();
+    })();
+  </script>
+</body>
+</html>

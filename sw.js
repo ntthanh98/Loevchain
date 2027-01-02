@@ -1,5 +1,5 @@
 // LoveChain v8 PWA Service Worker (network-first để luôn nhận code mới nhất)
-const CACHE_NAME = "lovechain-v8.11-shell";
+const CACHE_NAME = "lovechain-v8.21-shell";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,8 @@ const SHELL_ASSETS = [
   "./bom.html",
   "./phom.html",
   "./trieuphu.html",
+  "./bia.html",
+  "./images/bia-table.png",
   "./data.js",
   "./jenga3d.js",
   "./manifest.json",
